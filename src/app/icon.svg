@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#18181D" />
+      <stop offset="100%" stop-color="#09090B" />
+    </linearGradient>
+    <radialGradient id="glow" cx="32" cy="14" r="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="emerald" x1="16" y1="18" x2="48" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="rim" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.28" />
+    </linearGradient>
+  </defs>
+
+  <!-- Apple/Linear Squircle Base -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)" />
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#glow)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" stroke="url(#rim)" stroke-width="1.5" />
+
+  <!-- Architectural Monogram "M" (White Pillars) -->
+  <path
+    d="M16.5 45.5V19.5C16.5 18.4 17.4 17.5 18.5 17.5H21.2C22.1 17.5 22.9 18.0 23.3 18.8L25.5 23.2V45.5C25.5 46.6 24.6 47.5 23.5 47.5H18.5C17.4 47.5 16.5 46.6 16.5 45.5Z"
+    fill="#FAFAFA"
+  />
+  <path
+    d="M38.5 23.2L40.7 18.8C41.1 18.0 41.9 17.5 42.8 17.5H45.5C46.6 17.5 47.5 18.4 47.5 19.5V45.5C47.5 46.6 46.6 47.5 45.5 47.5H40.5C39.4 47.5 38.5 46.6 38.5 45.5V23.2Z"
+    fill="#FAFAFA"
+  />
+
+  <!-- Emerald Precision V-Core / Pulse -->
+  <path
+    d="M21.8 18.2L32 34.4L42.2 18.2C42.6 17.6 43.4 17.5 44.0 17.9L45.8 19.1C46.4 19.5 46.5 20.3 46.1 20.9L34.3 39.2C33.2 40.9 30.8 40.9 29.7 39.2L17.9 20.9C17.5 20.3 17.6 19.5 18.2 19.1L20.0 17.9C20.6 17.5 21.4 17.6 21.8 18.2Z"
+    fill="url(#emerald)"
+  />
+
+  <!-- Active OS Signal Dot -->
+  <circle cx="51" cy="13" r="3" fill="#10B981" />
+  <circle cx="51" cy="13" r="5" fill="#10B981" fill-opacity="0.22" />
+</svg>
