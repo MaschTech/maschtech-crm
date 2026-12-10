@@ -108,43 +108,43 @@ export const LEAD_STAGES: {
     id: "mapeado",
     label: "Mapeado",
     shortLabel: "Mapeado",
-    description: "Lead encontrado no Maps/Instagram",
-    dotColor: "bg-zinc-400",
+    description: "Encontrado no Maps ou Instagram",
+    dotColor: "bg-[#64748B]",
   },
   {
     id: "abordado",
     label: "Abordado",
     shortLabel: "Abordado",
-    description: "Primeira mensagem enviada",
-    dotColor: "bg-sky-400",
+    description: "Primeiro contato enviado",
+    dotColor: "bg-[#94A3B8]",
   },
   {
     id: "reuniao_demo",
     label: "Reunião / Demo",
     shortLabel: "Reunião",
     description: "Conversa em andamento",
-    dotColor: "bg-violet-400",
+    dotColor: "bg-[#475569]",
   },
   {
     id: "proposta_enviada",
     label: "Proposta Enviada",
     shortLabel: "Proposta",
-    description: "Orçamento na mesa",
-    dotColor: "bg-amber-400",
+    description: "Orçamento enviado",
+    dotColor: "bg-amber-500",
   },
   {
     id: "fechado",
     label: "Fechado",
     shortLabel: "Fechado",
-    description: "Convertido — enviar para Produção",
-    dotColor: "bg-emerald-500",
+    description: "Pronto para produção",
+    dotColor: "bg-green-600",
   },
   {
     id: "perdido",
     label: "Perdido",
     shortLabel: "Perdido",
-    description: "Descartado / sem retorno",
-    dotColor: "bg-red-500",
+    description: "Encerrado sem fechamento",
+    dotColor: "bg-red-700",
   },
 ];
 
@@ -172,11 +172,11 @@ export const DEFAULT_NICHES = [
 ] as const;
 
 export const DEFAULT_PROJECT_CHECKLIST: ChecklistItem[] = [
-  { id: "briefing", label: "Briefing aprovado", done: false },
-  { id: "design", label: "Design/UI", done: false },
+  { id: "briefing", label: "Briefing", done: false },
+  { id: "design", label: "UI/Design", done: false },
   { id: "dev", label: "Desenvolvimento", done: false },
   { id: "mobile", label: "Testes mobile", done: false },
-  { id: "deploy", label: "Domínio e Deploy", done: false },
+  { id: "deploy", label: "Deploy & Domínio", done: false },
 ];
 
 export const PROJECT_TYPES: ProjectType[] = [

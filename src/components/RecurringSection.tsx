@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   AlertTriangle,
-  CheckCircle2,
+  Check,
   Clock,
   ExternalLink,
   LifeBuoy,
@@ -26,6 +26,7 @@ import {
   formatElapsedSLA,
   normalizeUrl,
 } from "@/lib/format";
+import { APPLE_FAST } from "@/lib/motion";
 
 interface RecurringSectionProps {
   clients: RecurringClient[];
@@ -42,22 +43,25 @@ interface RecurringSectionProps {
 
 const SYSTEM_STATUS_UI: Record<
   SystemStatus,
-  { label: string; dot: string; pill: string }
+  { label: string; color: string; bg: string; border: string }
 > = {
   online: {
     label: "Online",
-    dot: "bg-emerald-500",
-    pill: "bg-emerald-500/12 text-emerald-400 border-emerald-500/25",
+    color: "var(--status-ok-text)",
+    bg: "var(--status-ok-bg)",
+    border: "var(--status-ok-border)",
   },
   manutencao: {
     label: "Manutenção",
-    dot: "bg-amber-500",
-    pill: "bg-amber-500/12 text-amber-400 border-amber-500/25",
+    color: "var(--status-warn-text)",
+    bg: "var(--status-warn-bg)",
+    border: "var(--status-warn-border)",
   },
   instavel: {
     label: "Instável",
-    dot: "bg-red-500",
-    pill: "bg-red-500/12 text-red-400 border-red-500/25",
+    color: "var(--status-danger-text)",
+    bg: "var(--status-danger-bg)",
+    border: "var(--status-danger-border)",
   },
 };
 
@@ -73,9 +77,9 @@ export function RecurringSection({
   onToggleTicketStatus,
   onDeleteTicket,
 }: RecurringSectionProps) {
-  const [ticketFilter, setTicketFilter] = useState<"aberto" | "resolvido" | "all">(
-    "aberto"
-  );
+  const [ticketFilter, setTicketFilter] = useState<
+    "aberto" | "resolvido" | "all"
+  >("aberto");
   const [deletingClientId, setDeletingClientId] = useState<string | null>(null);
 
   const activeClients = clients
@@ -102,63 +106,63 @@ export function RecurringSection({
     <div className="space-y-6">
       {/* Carteira Recorrente */}
       <section className="space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-              Carteira Recorrente (Mensalidades)
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2">
+            <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+              Carteira recorrente
             </h2>
-            <p className="text-xs text-[var(--text-muted)]">
-              Clique no status do pagamento para alternar Pago/Pendente com 1
-              clique
-            </p>
+            <span className="font-mono text-[11px] text-[var(--text-muted)]">
+              {activeClients.length}
+            </span>
           </div>
+
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => onOpenNewTicket(activeClients[0]?.id)}
               disabled={activeClients.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] disabled:opacity-40 px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] disabled:opacity-40 px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
             >
-              <LifeBuoy className="h-3.5 w-3.5 text-amber-500" />
-              <span>Abrir Chamado SLA</span>
+              <LifeBuoy className="h-3.5 w-3.5" />
+              <span>Abrir chamado</span>
             </button>
             <button
               type="button"
               onClick={onOpenNewClient}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] px-3.5 py-2 text-xs font-semibold text-zinc-950 shadow-[0_4px_16px_rgba(16,185,129,0.25)] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] active:scale-[0.99] px-3 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>Novo Cliente</span>
+              <span>Novo cliente</span>
             </button>
           </div>
         </div>
 
         {activeClients.length === 0 ? (
-          <div className="rounded-2xl bg-[var(--bg-surface)] border border-dashed border-[var(--border-strong)] py-12 px-6 text-center">
-            <CheckCircle2 className="mx-auto h-8 w-8 text-[var(--text-muted)]/60 mb-3" />
-            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-              Nenhum cliente recorrente cadastrado
-            </h3>
-            <p className="mt-1 text-xs text-[var(--text-muted)] max-w-md mx-auto">
-              Conclua um projeto em produção ou cadastre um cliente ativo para
-              acompanhar MRR, vencimentos e SLA.
+          <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] py-10 px-6 text-center">
+            <p className="text-xs font-medium text-[var(--text-secondary)]">
+              Nenhum cliente recorrente cadastrado.
+            </p>
+            <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+              Conclua um projeto em produção ou cadastre um cliente ativo acima.
             </p>
           </div>
         ) : (
           <>
-            {/* Desktop Clean Table */}
-            <div className="hidden md:block overflow-hidden rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)]">
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-hidden rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)]">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[var(--border-hairline)] text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                      <th className="py-3 px-4">Cliente</th>
-                      <th className="py-3 px-4">Plano / Serviço</th>
-                      <th className="py-3 px-4">Valor Mensal</th>
-                      <th className="py-3 px-4">Vencimento</th>
-                      <th className="py-3 px-4">Pagamento do Mês</th>
-                      <th className="py-3 px-4">Sistema</th>
-                      <th className="py-3 px-4 text-right">Ações</th>
+                    <tr className="border-b border-[var(--border-hairline)] font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                      <th className="py-2.5 px-4 font-medium">Cliente</th>
+                      <th className="py-2.5 px-4 font-medium">Plano</th>
+                      <th className="py-2.5 px-4 font-medium">Mensal</th>
+                      <th className="py-2.5 px-4 font-medium">Venc.</th>
+                      <th className="py-2.5 px-4 font-medium">Mês</th>
+                      <th className="py-2.5 px-4 font-medium">Sistema</th>
+                      <th className="py-2.5 px-4 font-medium text-right">
+                        Ações
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-hairline)] text-xs">
@@ -183,105 +187,131 @@ export function RecurringSection({
                       return (
                         <tr
                           key={client.id}
-                          className="group hover:bg-[var(--bg-subtle)] transition"
+                          className="hover:bg-[var(--bg-subtle)] transition-colors"
                         >
-                          <td className="py-3.5 px-4">
-                            <div className="flex items-center gap-2">
-                              <div>
-                                <div className="flex items-center gap-1.5">
-                                  <span className="font-semibold text-[var(--text-primary)]">
-                                    {client.client_name}
-                                  </span>
-                                  {liveHref && (
-                                    <a
-                                      href={liveHref}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      title="Abrir site/sistema em produção"
-                                      className="text-[var(--text-muted)] hover:text-emerald-500 transition"
-                                    >
-                                      <ExternalLink className="h-3 w-3" />
-                                    </a>
-                                  )}
-                                  {openForClient > 0 && (
-                                    <span className="rounded-md bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 font-mono text-[10px] text-amber-400">
-                                      {openForClient} SLA
-                                    </span>
-                                  )}
-                                </div>
-                                {client.contact_name && (
-                                  <p className="text-[11px] text-[var(--text-muted)]">
-                                    {client.contact_name}
-                                  </p>
-                                )}
-                              </div>
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-medium text-[var(--text-primary)]">
+                                {client.client_name}
+                              </span>
+                              {liveHref && (
+                                <a
+                                  href={liveHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title="Abrir sistema"
+                                  className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+                                >
+                                  <ExternalLink className="h-3 w-3" />
+                                </a>
+                              )}
+                              {openForClient > 0 && (
+                                <span
+                                  className="rounded border px-1.5 py-0.5 font-mono text-[10px]"
+                                  style={{
+                                    color: "var(--status-warn-text)",
+                                    backgroundColor: "var(--status-warn-bg)",
+                                    borderColor: "var(--status-warn-border)",
+                                  }}
+                                >
+                                  {openForClient} SLA
+                                </span>
+                              )}
                             </div>
+                            {client.contact_name && (
+                              <p className="text-[11px] text-[var(--text-muted)]">
+                                {client.contact_name}
+                              </p>
+                            )}
                           </td>
-                          <td className="py-3.5 px-4 text-[var(--text-secondary)]">
+                          <td className="py-3 px-4 text-[var(--text-secondary)]">
                             {client.plan_service}
                           </td>
-                          <td className="py-3.5 px-4 font-mono font-medium text-[var(--text-primary)]">
+                          <td className="py-3 px-4 font-mono font-medium text-[var(--text-primary)]">
                             {formatCurrency(Number(client.monthly_value || 0))}
                           </td>
-                          <td className="py-3.5 px-4 font-mono text-[var(--text-secondary)]">
+                          <td className="py-3 px-4 font-mono text-[var(--text-secondary)]">
                             <span
-                              className={isLate ? "text-red-400 font-medium" : ""}
+                              style={
+                                isLate
+                                  ? { color: "var(--status-danger-text)" }
+                                  : undefined
+                              }
                             >
                               Dia {String(client.billing_day).padStart(2, "0")}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4">
+                          <td className="py-3 px-4">
                             <button
                               type="button"
                               onClick={() => onTogglePayment(client)}
-                              title="Clique para alternar Pago / Pendente"
-                              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition active:scale-[0.97] cursor-pointer ${
+                              title="Alternar Pago / Pendente"
+                              className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium transition active:scale-[0.98] cursor-pointer"
+                              style={
                                 client.payment_status === "pago"
-                                  ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25"
+                                  ? {
+                                      color: "var(--status-ok-text)",
+                                      backgroundColor: "var(--status-ok-bg)",
+                                      borderColor: "var(--status-ok-border)",
+                                    }
                                   : isLate
-                                  ? "bg-red-500/15 border-red-500/30 text-red-400 hover:bg-red-500/25"
-                                  : "bg-amber-500/15 border-amber-500/30 text-amber-400 hover:bg-amber-500/25"
-                              }`}
+                                  ? {
+                                      color: "var(--status-danger-text)",
+                                      backgroundColor:
+                                        "var(--status-danger-bg)",
+                                      borderColor:
+                                        "var(--status-danger-border)",
+                                    }
+                                  : {
+                                      color: "var(--status-warn-text)",
+                                      backgroundColor: "var(--status-warn-bg)",
+                                      borderColor: "var(--status-warn-border)",
+                                    }
+                              }
                             >
                               {client.payment_status === "pago" ? (
                                 <>
-                                  <CheckCircle2 className="h-3 w-3" />
+                                  <Check className="h-3 w-3" />
                                   <span>Pago</span>
                                 </>
                               ) : (
                                 <>
                                   <Clock className="h-3 w-3" />
-                                  <span>{isLate ? "Em Atraso" : "Pendente"}</span>
+                                  <span>
+                                    {isLate ? "Atrasado" : "Pendente"}
+                                  </span>
                                 </>
                               )}
                             </button>
                           </td>
-                          <td className="py-3.5 px-4">
+                          <td className="py-3 px-4">
                             <button
                               type="button"
                               onClick={() => onCycleSystemStatus(client)}
-                              title="Clique para alternar status do sistema"
-                              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition cursor-pointer ${sys.pill}`}
+                              title="Alternar status do sistema"
+                              className="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium transition cursor-pointer"
+                              style={{
+                                color: sys.color,
+                                backgroundColor: sys.bg,
+                                borderColor: sys.border,
+                              }}
                             >
                               <span
-                                className={`h-1.5 w-1.5 rounded-full ${sys.dot} ${
-                                  client.system_status === "online"
-                                    ? "animate-pulse"
-                                    : ""
-                                }`}
+                                className="h-1.5 w-1.5 rounded-full"
+                                style={{ backgroundColor: sys.color }}
                               />
                               <span>{sys.label}</span>
                             </button>
                           </td>
-                          <td className="py-3.5 px-4">
-                            <div className="flex items-center justify-end gap-1.5">
+                          <td className="py-3 px-4">
+                            <div className="flex items-center justify-end gap-1">
                               {waUrl && (
                                 <a
                                   href={waUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  title="WhatsApp do cliente"
-                                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-emerald-500 hover:bg-emerald-500/15 transition"
+                                  title="WhatsApp"
+                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
                                 >
                                   <MessageCircle className="h-3.5 w-3.5" />
                                 </a>
@@ -289,8 +319,8 @@ export function RecurringSection({
                               <button
                                 type="button"
                                 onClick={() => onOpenNewTicket(client.id)}
-                                title="Registrar chamado SLA"
-                                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-amber-400 hover:border-amber-500/30 transition cursor-pointer"
+                                title="Registrar chamado"
+                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                               >
                                 <LifeBuoy className="h-3.5 w-3.5" />
                               </button>
@@ -298,7 +328,7 @@ export function RecurringSection({
                                 type="button"
                                 onClick={() => onEditClient(client)}
                                 title="Editar cliente"
-                                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition cursor-pointer"
+                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                               </button>
@@ -309,16 +339,21 @@ export function RecurringSection({
                                     await onDeleteClient(client.id);
                                     setDeletingClientId(null);
                                   }}
-                                  className="rounded-lg bg-red-500/15 border border-red-500/40 px-2 py-1 text-[10px] font-medium text-red-400 hover:bg-red-500 hover:text-white transition cursor-pointer"
+                                  className="rounded-md border px-2 py-1 text-[10px] font-medium cursor-pointer"
+                                  style={{
+                                    color: "var(--status-danger-text)",
+                                    backgroundColor: "var(--status-danger-bg)",
+                                    borderColor: "var(--status-danger-border)",
+                                  }}
                                 >
-                                  Excluir?
+                                  Confirmar
                                 </button>
                               ) : (
                                 <button
                                   type="button"
                                   onClick={() => setDeletingClientId(client.id)}
                                   title="Remover cliente"
-                                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-red-400 hover:border-red-500/30 transition cursor-pointer"
+                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -334,7 +369,7 @@ export function RecurringSection({
             </div>
 
             {/* Mobile Cards */}
-            <div className="grid grid-cols-1 gap-3 md:hidden">
+            <div className="grid grid-cols-1 gap-2.5 md:hidden">
               {activeClients.map((client) => {
                 const sys =
                   SYSTEM_STATUS_UI[client.system_status] ??
@@ -346,23 +381,31 @@ export function RecurringSection({
                 return (
                   <div
                     key={client.id}
-                    className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-4 space-y-3"
+                    className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-3.5 space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                      <div className="min-w-0">
+                        <h3 className="font-display text-sm font-semibold text-[var(--text-primary)] truncate">
                           {client.client_name}
                         </h3>
-                        <p className="text-xs text-[var(--text-muted)]">
+                        <p className="text-[11px] text-[var(--text-muted)] truncate">
                           {client.plan_service}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => onCycleSystemStatus(client)}
-                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[10px] font-medium ${sys.pill}`}
+                        className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium shrink-0 cursor-pointer"
+                        style={{
+                          color: sys.color,
+                          backgroundColor: sys.bg,
+                          borderColor: sys.border,
+                        }}
                       >
-                        <span className={`h-1.5 w-1.5 rounded-full ${sys.dot}`} />
+                        <span
+                          className="h-1.5 w-1.5 rounded-full"
+                          style={{ backgroundColor: sys.color }}
+                        />
                         {sys.label}
                       </button>
                     </div>
@@ -372,7 +415,7 @@ export function RecurringSection({
                         <p className="font-mono text-sm font-semibold text-[var(--text-primary)]">
                           {formatCurrency(Number(client.monthly_value || 0))}
                         </p>
-                        <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                        <p className="font-mono text-[10px] text-[var(--text-muted)]">
                           Venc. Dia {String(client.billing_day).padStart(2, "0")}
                         </p>
                       </div>
@@ -381,27 +424,44 @@ export function RecurringSection({
                         <button
                           type="button"
                           onClick={() => onTogglePayment(client)}
-                          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
+                          className="rounded-md border px-2.5 py-1 font-mono text-[11px] font-medium cursor-pointer"
+                          style={
                             client.payment_status === "pago"
-                              ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
+                              ? {
+                                  color: "var(--status-ok-text)",
+                                  backgroundColor: "var(--status-ok-bg)",
+                                  borderColor: "var(--status-ok-border)",
+                                }
                               : isLate
-                              ? "bg-red-500/15 border-red-500/30 text-red-400"
-                              : "bg-amber-500/15 border-amber-500/30 text-amber-400"
-                          }`}
+                              ? {
+                                  color: "var(--status-danger-text)",
+                                  backgroundColor: "var(--status-danger-bg)",
+                                  borderColor: "var(--status-danger-border)",
+                                }
+                              : {
+                                  color: "var(--status-warn-text)",
+                                  backgroundColor: "var(--status-warn-bg)",
+                                  borderColor: "var(--status-warn-border)",
+                                }
+                          }
                         >
-                          {client.payment_status === "pago" ? "Pago" : "Pendente"}
+                          {client.payment_status === "pago"
+                            ? "Pago"
+                            : isLate
+                            ? "Atrasado"
+                            : "Pendente"}
                         </button>
                         <button
                           type="button"
                           onClick={() => onOpenNewTicket(client.id)}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-amber-400"
+                          className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-secondary)] cursor-pointer"
                         >
                           <LifeBuoy className="h-3.5 w-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => onEditClient(client)}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-secondary)]"
+                          className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-secondary)] cursor-pointer"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
@@ -415,65 +475,53 @@ export function RecurringSection({
         )}
       </section>
 
-      {/* Histórico & Registro de Chamados SLA */}
+      {/* Chamados & Pós-Venda (SLA) */}
       <section className="space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-              Pós-Venda &amp; Chamados (SLA)
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2">
+            <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+              Chamados &amp; pós-venda
             </h2>
-            <p className="text-xs text-[var(--text-muted)]">
-              Controle de ajustes, manutenção e tempo de resposta por cliente
-            </p>
+            <span className="font-mono text-[11px] text-[var(--text-muted)]">
+              {openTicketsCount} abertos
+            </span>
           </div>
 
-          <div className="inline-flex items-center rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-1 self-start">
-            <button
-              type="button"
-              onClick={() => setTicketFilter("aberto")}
-              className={`rounded-lg px-3 py-1 text-xs font-medium transition cursor-pointer ${
-                ticketFilter === "aberto"
-                  ? "bg-[var(--bg-surface-hover)] text-[var(--text-primary)]"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              Abertos{" "}
-              <span className="ml-1 font-mono text-[10px]">
-                {openTicketsCount}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setTicketFilter("resolvido")}
-              className={`rounded-lg px-3 py-1 text-xs font-medium transition cursor-pointer ${
-                ticketFilter === "resolvido"
-                  ? "bg-[var(--bg-surface-hover)] text-[var(--text-primary)]"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              Resolvidos{" "}
-              <span className="ml-1 font-mono text-[10px]">
-                {resolvedTicketsCount}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setTicketFilter("all")}
-              className={`rounded-lg px-3 py-1 text-xs font-medium transition cursor-pointer ${
-                ticketFilter === "all"
-                  ? "bg-[var(--bg-surface-hover)] text-[var(--text-primary)]"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              Todos
-            </button>
+          <div className="inline-flex items-center rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-0.5 self-start">
+            {(
+              [
+                { id: "aberto", label: "Abertos", count: openTicketsCount },
+                {
+                  id: "resolvido",
+                  label: "Resolvidos",
+                  count: resolvedTicketsCount,
+                },
+                { id: "all", label: "Todos", count: tickets.length },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setTicketFilter(tab.id)}
+                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                  ticketFilter === tab.id
+                    ? "bg-[var(--bg-surface-hover)] text-[var(--text-primary)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {tab.label}{" "}
+                <span className="ml-1 font-mono text-[10px] opacity-75">
+                  {tab.count}
+                </span>
+              </button>
+            ))}
           </div>
         </div>
 
         {visibleTickets.length === 0 ? (
-          <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] py-8 px-4 text-center">
+          <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] py-8 px-4 text-center">
             <p className="text-xs text-[var(--text-muted)]">
-              Nenhum chamado SLA nesta visualização.
+              Nenhum chamado neste filtro.
             </p>
           </div>
         ) : (
@@ -486,36 +534,51 @@ export function RecurringSection({
                 <motion.div
                   key={ticket.id}
                   layout
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className={`rounded-2xl bg-[var(--bg-surface)] border p-4 flex flex-col justify-between gap-3 ${
-                    isOpen && ticket.priority === "urgente"
-                      ? "border-red-500/35"
-                      : "border-[var(--border-hairline)]"
-                  }`}
+                  transition={APPLE_FAST}
+                  className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-4 flex flex-col justify-between gap-3"
+                  style={{
+                    borderColor:
+                      isOpen && ticket.priority === "urgente"
+                        ? "var(--status-danger-border)"
+                        : undefined,
+                  }}
                 >
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           {ticket.priority === "urgente" && (
-                            <AlertTriangle className="h-3.5 w-3.5 text-red-500 shrink-0" />
+                            <AlertTriangle
+                              className="h-3.5 w-3.5 shrink-0"
+                              style={{ color: "var(--status-danger-text)" }}
+                            />
                           )}
-                          <h3 className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                          <h3 className="font-display text-xs font-semibold text-[var(--text-primary)] truncate">
                             {ticket.title}
                           </h3>
                         </div>
-                        <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                        <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
                           {client?.client_name ?? "Cliente removido"}
                         </p>
                       </div>
 
                       <span
-                        className={`shrink-0 rounded-lg border px-2 py-0.5 text-[10px] font-medium ${
+                        className="shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium"
+                        style={
                           isOpen
-                            ? "bg-amber-500/15 border-amber-500/30 text-amber-400"
-                            : "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
-                        }`}
+                            ? {
+                                color: "var(--status-warn-text)",
+                                backgroundColor: "var(--status-warn-bg)",
+                                borderColor: "var(--status-warn-border)",
+                              }
+                            : {
+                                color: "var(--status-ok-text)",
+                                backgroundColor: "var(--status-ok-bg)",
+                                borderColor: "var(--status-ok-border)",
+                              }
+                        }
                       >
                         {isOpen ? "Aberto" : "Resolvido"}
                       </span>
@@ -528,14 +591,11 @@ export function RecurringSection({
 
                   <div className="pt-2.5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 font-mono text-[10px] text-[var(--text-muted)]">
-                      <span>Aberto: {formatDateTimeBR(ticket.opened_at)}</span>
-                      <span>•</span>
-                      <span
-                        className={
-                          isOpen ? "text-amber-400" : "text-emerald-400"
-                        }
-                      >
-                        SLA: {formatElapsedSLA(ticket.opened_at, ticket.resolved_at)}
+                      <span>{formatDateTimeBR(ticket.opened_at)}</span>
+                      <span>·</span>
+                      <span>
+                        SLA:{" "}
+                        {formatElapsedSLA(ticket.opened_at, ticket.resolved_at)}
                       </span>
                     </div>
 
@@ -543,16 +603,12 @@ export function RecurringSection({
                       <button
                         type="button"
                         onClick={() => onToggleTicketStatus(ticket)}
-                        className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition cursor-pointer ${
-                          isOpen
-                            ? "bg-emerald-500/12 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500 hover:text-zinc-950"
-                            : "bg-[var(--bg-subtle)] border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                        }`}
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
                       >
                         {isOpen ? (
                           <>
-                            <CheckCircle2 className="h-3 w-3" />
-                            <span>Marcar Resolvido</span>
+                            <Check className="h-3 w-3" />
+                            <span>Resolver</span>
                           </>
                         ) : (
                           <>
@@ -565,7 +621,7 @@ export function RecurringSection({
                         type="button"
                         onClick={() => onDeleteTicket(ticket.id)}
                         title="Excluir chamado"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-red-400 transition cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>

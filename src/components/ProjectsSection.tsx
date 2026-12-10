@@ -3,8 +3,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
-  AlertTriangle,
-  CalendarClock,
   Check,
   CheckCircle2,
   ExternalLink,
@@ -12,7 +10,6 @@ import {
   Globe,
   Pencil,
   Plus,
-  Rocket,
   Trash2,
   X,
 } from "lucide-react";
@@ -23,6 +20,7 @@ import {
   formatDateBR,
   normalizeUrl,
 } from "@/lib/format";
+import { APPLE_FAST } from "@/lib/motion";
 
 interface ProjectsSectionProps {
   projects: Project[];
@@ -41,10 +39,12 @@ export function ProjectsSection({
   onDeleteProject,
   onOpenCompleteModal,
 }: ProjectsSectionProps) {
-  const [filterStatus, setFilterStatus] = useState<"em_producao" | "concluido" | "all">(
-    "em_producao"
+  const [filterStatus, setFilterStatus] = useState<
+    "em_producao" | "concluido" | "all"
+  >("em_producao");
+  const [newTaskInputs, setNewTaskInputs] = useState<Record<string, string>>(
+    {}
   );
-  const [newTaskInputs, setNewTaskInputs] = useState<Record<string, string>>({});
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const visibleProjects = projects
@@ -92,105 +92,98 @@ export function ProjectsSection({
 
   return (
     <div className="space-y-4">
-      {/* Header & Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="inline-flex items-center rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-1 self-start">
-          <button
-            type="button"
-            onClick={() => setFilterStatus("em_producao")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-              filterStatus === "em_producao"
-                ? "bg-[var(--bg-surface-hover)] text-[var(--text-primary)]"
-                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            Em Produção{" "}
-            <span className="ml-1 font-mono text-[10px] opacity-75">
-              {activeCount}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterStatus("concluido")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-              filterStatus === "concluido"
-                ? "bg-[var(--bg-surface-hover)] text-[var(--text-primary)]"
-                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            Entregues{" "}
-            <span className="ml-1 font-mono text-[10px] opacity-75">
-              {doneCount}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterStatus("all")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-              filterStatus === "all"
-                ? "bg-[var(--bg-surface-hover)] text-[var(--text-primary)]"
-                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            Todos
-          </button>
+      {/* Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="inline-flex items-center rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-0.5 self-start">
+          {(
+            [
+              { id: "em_producao", label: "Em produção", count: activeCount },
+              { id: "concluido", label: "Entregues", count: doneCount },
+              { id: "all", label: "Todos", count: projects.length },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilterStatus(tab.id)}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                filterStatus === tab.id
+                  ? "bg-[var(--bg-surface-hover)] text-[var(--text-primary)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              {tab.label}{" "}
+              <span className="ml-1 font-mono text-[10px] opacity-75">
+                {tab.count}
+              </span>
+            </button>
+          ))}
         </div>
 
         <button
           type="button"
           onClick={onOpenNewProject}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] px-3.5 py-2 text-xs font-semibold text-zinc-950 shadow-[0_4px_16px_rgba(16,185,129,0.25)] transition cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] active:scale-[0.99] px-3.5 py-2 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
         >
           <Plus className="h-3.5 w-3.5" />
-          <span>Novo Projeto</span>
+          <span>Novo projeto</span>
         </button>
       </div>
 
       {/* Empty State */}
       {visibleProjects.length === 0 ? (
-        <div className="rounded-2xl bg-[var(--bg-surface)] border border-dashed border-[var(--border-strong)] py-14 px-6 text-center">
-          <Rocket className="mx-auto h-8 w-8 text-[var(--text-muted)]/60 mb-3" />
-          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+        <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] py-12 px-6 text-center">
+          <p className="text-xs font-medium text-[var(--text-secondary)]">
             {filterStatus === "em_producao"
-              ? "Nenhum projeto em produção no momento"
-              : "Nenhum projeto encontrado neste filtro"}
-          </h3>
-          <p className="mt-1 text-xs text-[var(--text-muted)] max-w-md mx-auto">
-            Cadastre um novo projeto diretamente ou converta um lead da coluna
-            &ldquo;Fechado&rdquo; no Funil de Prospecção.
+              ? "Nenhum projeto em produção."
+              : "Nenhum projeto neste filtro."}
+          </p>
+          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+            Crie um projeto acima ou converta um lead fechado no funil.
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-          {visibleProjects.map((project, index) => {
+          {visibleProjects.map((project) => {
             const daysLeft = diffDaysFromToday(project.due_date) ?? 0;
             const totalItems = project.checklist.length;
             const completedItems = project.checklist.filter((c) => c.done).length;
             const progressPct =
-              totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
+              totalItems > 0
+                ? Math.round((completedItems / totalItems) * 100)
+                : 0;
 
             const isCompleted = project.status === "concluido";
-            const deadlineTone: "emerald" | "amber" | "red" = isCompleted
-              ? "emerald"
+            const deadlineStyle = isCompleted
+              ? {
+                  color: "var(--status-ok-text)",
+                  backgroundColor: "var(--status-ok-bg)",
+                  borderColor: "var(--status-ok-border)",
+                }
               : daysLeft < 0
-              ? "red"
+              ? {
+                  color: "var(--status-danger-text)",
+                  backgroundColor: "var(--status-danger-bg)",
+                  borderColor: "var(--status-danger-border)",
+                }
               : daysLeft <= 5
-              ? "amber"
-              : "emerald";
+              ? {
+                  color: "var(--status-warn-text)",
+                  backgroundColor: "var(--status-warn-bg)",
+                  borderColor: "var(--status-warn-border)",
+                }
+              : {
+                  color: "var(--status-ok-text)",
+                  backgroundColor: "var(--status-ok-bg)",
+                  borderColor: "var(--status-ok-border)",
+                };
 
-            const badgeClass =
-              deadlineTone === "red"
-                ? "bg-red-500/15 text-red-400 border-red-500/30"
-                : deadlineTone === "amber"
-                ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
-                : "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
-
-            const barClass =
-              deadlineTone === "red"
-                ? "bg-red-500"
-                : deadlineTone === "amber"
-                ? "bg-amber-500"
-                : "bg-emerald-500";
+            const barColor =
+              !isCompleted && daysLeft < 0
+                ? "var(--status-danger-text)"
+                : !isCompleted && daysLeft <= 5
+                ? "var(--status-warn-text)"
+                : "var(--text-primary)";
 
             const githubHref = normalizeUrl(project.github_url);
             const stagingHref = normalizeUrl(project.staging_url);
@@ -199,158 +192,141 @@ export function ProjectsSection({
               <motion.article
                 key={project.id}
                 layout
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.22, delay: index * 0.03 }}
-                className={`rounded-2xl bg-[var(--bg-surface)] border p-5 flex flex-col justify-between gap-4 transition ${
-                  deadlineTone === "red" && !isCompleted
-                    ? "border-red-500/35"
-                    : "border-[var(--border-hairline)] hover:border-[var(--border-strong)]"
-                }`}
+                transition={APPLE_FAST}
+                className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-4 flex flex-col justify-between gap-4"
+                style={{
+                  borderColor:
+                    !isCompleted && daysLeft < 0
+                      ? "var(--status-danger-border)"
+                      : undefined,
+                }}
               >
-                {/* Top Info */}
-                <div className="space-y-4">
+                <div className="space-y-3.5">
+                  {/* Top Row */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-semibold text-[var(--text-primary)] truncate">
+                        <h3 className="font-display text-sm font-bold text-[var(--text-primary)] truncate">
                           {project.client_name}
                         </h3>
-                        <span className="inline-flex items-center rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+                        <span className="rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
                           {project.project_type}
                         </span>
                       </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-                        {project.decision_maker && (
-                          <span>{project.decision_maker}</span>
+                      <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
+                        Entrega: {formatDateBR(project.due_date)}
+                        {Number(project.setup_value || 0) > 0 && (
+                          <>
+                            {" "}
+                            · Setup{" "}
+                            {formatCurrencyCompact(Number(project.setup_value))}
+                          </>
                         )}
-                        {project.decision_maker && <span>•</span>}
-                        <span className="font-mono text-[11px] text-[var(--text-secondary)]">
-                          Setup {formatCurrencyCompact(Number(project.setup_value || 0))}
-                        </span>
                         {Number(project.monthly_value || 0) > 0 && (
-                          <span className="font-mono text-[11px] text-emerald-500">
-                            + {formatCurrencyCompact(Number(project.monthly_value))}/mês
-                          </span>
+                          <>
+                            {" "}
+                            ·{" "}
+                            {formatCurrencyCompact(
+                              Number(project.monthly_value)
+                            )}
+                            /m
+                          </>
                         )}
-                      </div>
+                      </p>
                     </div>
 
-                    {/* Deadline Countdown Badge */}
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 font-mono text-xs font-medium ${badgeClass}`}
+                        className="rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium"
+                        style={deadlineStyle}
                       >
-                        {isCompleted ? (
-                          <>
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            <span>Entregue</span>
-                          </>
-                        ) : (
-                          <>
-                            {deadlineTone === "red" ? (
-                              <AlertTriangle className="h-3.5 w-3.5" />
-                            ) : (
-                              <CalendarClock className="h-3.5 w-3.5" />
-                            )}
-                            {daysLeft < 0
-                              ? `${Math.abs(daysLeft)}d atrasado`
-                              : daysLeft === 0
-                              ? "Entrega HOJE"
-                              : `${daysLeft}d restantes`}
-                          </>
-                        )}
+                        {isCompleted
+                          ? "Entregue"
+                          : daysLeft < 0
+                          ? `${Math.abs(daysLeft)}d atraso`
+                          : daysLeft === 0
+                          ? "HOJE"
+                          : `${daysLeft}d`}
                       </span>
                       <button
                         type="button"
                         onClick={() => onEditProject(project)}
                         title="Editar projeto"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
 
-                  {/* Progress Bar & Promised Date */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-[var(--text-secondary)]">
-                        Progresso da entrega (
-                        <span className="font-mono">
-                          {completedItems}/{totalItems}
-                        </span>
-                        )
+                  {/* Progress Bar */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
+                      <span>
+                        Etapas: {completedItems}/{totalItems}
                       </span>
-                      <span className="font-mono text-[var(--text-muted)]">
-                        Prazo:{" "}
-                        <strong className="text-[var(--text-primary)]">
-                          {formatDateBR(project.due_date)}
-                        </strong>{" "}
-                        • {progressPct}%
-                      </span>
+                      <span>{progressPct}%</span>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-[var(--bg-subtle)] border border-[var(--border-hairline)] overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-[var(--bg-subtle)] overflow-hidden">
                       <motion.div
                         initial={false}
                         animate={{ width: `${progressPct}%` }}
-                        transition={{ duration: 0.3, ease: "easeOut" }}
-                        className={`h-full rounded-full ${barClass}`}
+                        transition={APPLE_FAST}
+                        className="h-full rounded-full"
+                        style={{ backgroundColor: barColor }}
                       />
                     </div>
                   </div>
 
-                  {/* Customizable Checklist */}
-                  <div className="space-y-1.5">
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                      Checklist Operacional
-                    </p>
-                    <div className="space-y-1">
-                      {project.checklist.map((item) => (
-                        <div
-                          key={item.id}
-                          className="group flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 hover:bg-[var(--bg-subtle)] transition"
+                  {/* Checklist */}
+                  <div className="space-y-1">
+                    {project.checklist.map((item) => (
+                      <div
+                        key={item.id}
+                        className="group flex items-center justify-between gap-2 rounded-md px-2 py-1 hover:bg-[var(--bg-subtle)] transition-colors"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => toggleChecklistItem(project, item.id)}
+                          className="flex flex-1 items-center gap-2.5 text-left cursor-pointer"
                         >
-                          <button
-                            type="button"
-                            onClick={() => toggleChecklistItem(project, item.id)}
-                            className="flex flex-1 items-center gap-2.5 text-left cursor-pointer"
+                          <span
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                              item.done
+                                ? "bg-[var(--accent-bg)] border-transparent text-[var(--accent-fg)]"
+                                : "border-[var(--border-strong)] bg-[var(--bg-input)]"
+                            }`}
                           >
-                            <span
-                              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-md border transition ${
-                                item.done
-                                  ? "bg-emerald-500 border-emerald-500 text-zinc-950"
-                                  : "border-[var(--border-strong)] bg-[var(--bg-input)]"
-                              }`}
-                            >
-                              {item.done && <Check className="h-3 w-3 stroke-[3]" />}
-                            </span>
-                            <span
-                              className={`text-xs transition ${
-                                item.done
-                                  ? "line-through text-[var(--text-muted)]"
-                                  : "text-[var(--text-primary)]"
-                              }`}
-                            >
-                              {item.label}
-                            </span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => removeChecklistItem(project, item.id)}
-                            title="Remover item"
-                            className="opacity-0 group-hover:opacity-100 text-[var(--text-muted)] hover:text-red-400 transition cursor-pointer"
+                            {item.done && (
+                              <Check className="h-3 w-3 stroke-[2.5]" />
+                            )}
+                          </span>
+                          <span
+                            className={`text-xs transition-colors ${
+                              item.done
+                                ? "line-through text-[var(--text-muted)]"
+                                : "text-[var(--text-primary)]"
+                            }`}
                           >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
+                            {item.label}
+                          </span>
+                        </button>
 
-                    {/* Inline Add Checklist Item */}
+                        <button
+                          type="button"
+                          onClick={() => removeChecklistItem(project, item.id)}
+                          title="Remover etapa"
+                          className="opacity-0 group-hover:opacity-100 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition cursor-pointer"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+
                     {!isCompleted && (
-                      <div className="flex items-center gap-2 pt-1">
+                      <div className="flex items-center gap-1.5 pt-1">
                         <input
                           type="text"
                           value={newTaskInputs[project.id] ?? ""}
@@ -366,14 +342,14 @@ export function ProjectsSection({
                               addChecklistItem(project);
                             }
                           }}
-                          placeholder="Adicionar etapa personalizada ao checklist..."
-                          className="flex-1 rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-emerald-500/50"
+                          placeholder="Adicionar etapa..."
+                          className="flex-1 rounded-md bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)]"
                         />
                         <button
                           type="button"
                           onClick={() => addChecklistItem(project)}
-                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] transition cursor-pointer"
-                          title="Adicionar etapa"
+                          className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] transition-colors cursor-pointer"
+                          title="Adicionar"
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
@@ -382,25 +358,25 @@ export function ProjectsSection({
                   </div>
                 </div>
 
-                {/* Footer: Quick Links & Complete Action */}
-                <div className="pt-3.5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2.5">
-                  <div className="flex flex-wrap items-center gap-2">
+                {/* Footer */}
+                <div className="pt-3 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
                     {githubHref ? (
                       <a
                         href={githubHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border-hairline)] hover:border-[var(--border-strong)] px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                       >
-                        <GitBranch className="h-3.5 w-3.5" />
+                        <GitBranch className="h-3 w-3" />
                         <span>GitHub</span>
-                        <ExternalLink className="h-3 w-3 opacity-60" />
+                        <ExternalLink className="h-2.5 w-2.5 opacity-60" />
                       </a>
                     ) : (
                       <button
                         type="button"
                         onClick={() => onEditProject(project)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-[var(--border-hairline)] px-2.5 py-1.5 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-md border border-dashed border-[var(--border-hairline)] px-2 py-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                       >
                         <GitBranch className="h-3 w-3" />
                         <span>+ GitHub</span>
@@ -412,25 +388,25 @@ export function ProjectsSection({
                         href={stagingHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border-hairline)] hover:border-[var(--border-strong)] px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                       >
-                        <Globe className="h-3.5 w-3.5 text-emerald-500" />
+                        <Globe className="h-3 w-3" />
                         <span>Homologação</span>
-                        <ExternalLink className="h-3 w-3 opacity-60" />
+                        <ExternalLink className="h-2.5 w-2.5 opacity-60" />
                       </a>
                     ) : (
                       <button
                         type="button"
                         onClick={() => onEditProject(project)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-[var(--border-hairline)] px-2.5 py-1.5 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-md border border-dashed border-[var(--border-hairline)] px-2 py-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                       >
                         <Globe className="h-3 w-3" />
-                        <span>+ Vercel URL</span>
+                        <span>+ URL</span>
                       </button>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     {deletingId === project.id ? (
                       <button
                         type="button"
@@ -438,7 +414,12 @@ export function ProjectsSection({
                           await onDeleteProject(project.id);
                           setDeletingId(null);
                         }}
-                        className="rounded-xl bg-red-500/15 border border-red-500/40 px-2.5 py-1.5 text-[11px] font-medium text-red-400 hover:bg-red-500 hover:text-white transition cursor-pointer"
+                        className="rounded-md border px-2 py-1 text-[11px] font-medium cursor-pointer"
+                        style={{
+                          color: "var(--status-danger-text)",
+                          backgroundColor: "var(--status-danger-bg)",
+                          borderColor: "var(--status-danger-border)",
+                        }}
                       >
                         Confirmar
                       </button>
@@ -447,7 +428,7 @@ export function ProjectsSection({
                         type="button"
                         onClick={() => setDeletingId(project.id)}
                         title="Excluir projeto"
-                        className="flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-red-400 hover:border-red-500/30 transition cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -457,10 +438,10 @@ export function ProjectsSection({
                       <button
                         type="button"
                         onClick={() => onOpenCompleteModal(project)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] px-3 py-1.5 text-xs font-semibold text-zinc-950 shadow-[0_4px_14px_rgba(16,185,129,0.25)] transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] active:scale-[0.99] px-3 py-1.5 font-display text-[11px] font-semibold text-[var(--accent-fg)] transition cursor-pointer"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        <span>Concluir Entrega &amp; Ativar Recorrência</span>
+                        <span>Concluir e mover para recorrente</span>
                       </button>
                     )}
                   </div>

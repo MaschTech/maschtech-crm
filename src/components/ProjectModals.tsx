@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Rocket, Save, X } from "lucide-react";
+import { CheckCircle2, Plus, Save, X } from "lucide-react";
 import {
   DEFAULT_PROJECT_CHECKLIST,
   PROJECT_TYPES,
@@ -12,6 +12,7 @@ import {
   type RecurringClient,
 } from "@/types/database";
 import { getTodayISO } from "@/lib/format";
+import { APPLE_MODAL } from "@/lib/motion";
 
 function addDaysISO(days: number): string {
   const date = new Date();
@@ -44,7 +45,8 @@ export function ProjectFormModal({
   const [clientName, setClientName] = useState("");
   const [decisionMaker, setDecisionMaker] = useState("");
   const [phone, setPhone] = useState("");
-  const [projectType, setProjectType] = useState<ProjectType>("Site Institucional");
+  const [projectType, setProjectType] =
+    useState<ProjectType>("Site Institucional");
   const [setupValue, setSetupValue] = useState("1500");
   const [monthlyValue, setMonthlyValue] = useState("250");
   const [dueDate, setDueDate] = useState(addDaysISO(14));
@@ -143,43 +145,38 @@ export function ProjectFormModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/65 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
           />
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.2 }}
-            className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
+            exit={{ opacity: 0, scale: 0.97, y: 6 }}
+            transition={APPLE_MODAL}
+            className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-4">
-              <div>
-                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                  {editingProject
-                    ? "Editar Projeto em Produção"
-                    : convertingLead
-                    ? "Enviar Lead para Produção"
-                    : "Novo Projeto em Produção"}
-                </h2>
-                <p className="text-[11px] text-[var(--text-muted)]">
-                  Defina o prazo prometido e os links técnicos da entrega
-                </p>
-              </div>
+            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-3.5">
+              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                {editingProject
+                  ? "Editar projeto"
+                  : convertingLead
+                  ? "Mover lead para produção"
+                  : "Novo projeto"}
+              </h2>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
+                className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-5 space-y-4">
+            <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Nome do Cliente *
+                    Cliente *
                   </label>
                   <input
                     type="text"
@@ -188,19 +185,19 @@ export function ProjectFormModal({
                     value={clientName}
                     onChange={(e) => setClientName(e.target.value)}
                     placeholder="Ex: Clínica Odonto Vida"
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Tipo de Projeto *
+                    Tipo *
                   </label>
                   <select
                     value={projectType}
                     onChange={(e) =>
                       setProjectType(e.target.value as ProjectType)
                     }
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   >
                     {PROJECT_TYPES.map((t) => (
                       <option key={t} value={t}>
@@ -214,25 +211,25 @@ export function ProjectFormModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Responsável / Decisor
+                    Responsável
                   </label>
                   <input
                     type="text"
                     value={decisionMaker}
                     onChange={(e) => setDecisionMaker(e.target.value)}
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Data de Entrega Prometida *
+                    Data de entrega *
                   </label>
                   <input
                     type="date"
                     required
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
               </div>
@@ -248,12 +245,12 @@ export function ProjectFormModal({
                     step="0.01"
                     value={setupValue}
                     onChange={(e) => setSetupValue(e.target.value)}
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Mensalidade Futura (R$)
+                    Mensal (R$)
                   </label>
                   <input
                     type="number"
@@ -261,7 +258,7 @@ export function ProjectFormModal({
                     step="0.01"
                     value={monthlyValue}
                     onChange={(e) => setMonthlyValue(e.target.value)}
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
                 <div className="space-y-1">
@@ -273,7 +270,7 @@ export function ProjectFormModal({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="11999998888"
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
               </div>
@@ -287,61 +284,61 @@ export function ProjectFormModal({
                     type="text"
                     value={githubUrl}
                     onChange={(e) => setGithubUrl(e.target.value)}
-                    placeholder="https://github.com/maschtech/cliente"
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    placeholder="https://github.com/..."
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    URL Homologação (Vercel)
+                    URL Homologação
                   </label>
                   <input
                     type="text"
                     value={stagingUrl}
                     onChange={(e) => setStagingUrl(e.target.value)}
                     placeholder="https://cliente.vercel.app"
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
                 <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Observações técnicas
+                  Observações
                 </label>
                 <textarea
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Domínio, acessos DNS, escopo combinado..."
-                  className="w-full resize-none rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                  placeholder="Domínio, acessos DNS, escopo..."
+                  className="w-full resize-none rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-hairline)]">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-hairline)]">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-xl border border-[var(--border-hairline)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
+                  className="rounded-lg border border-[var(--border-hairline)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 px-4 py-2 text-xs font-semibold text-zinc-950 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
                 >
                   {editingProject ? (
                     <Save className="h-3.5 w-3.5" />
                   ) : (
-                    <Rocket className="h-3.5 w-3.5" />
+                    <Plus className="h-3.5 w-3.5" />
                   )}
                   <span>
                     {submitting
                       ? "Salvando..."
                       : editingProject
-                      ? "Salvar Projeto"
-                      : "Iniciar Produção"}
+                      ? "Salvar"
+                      : "Iniciar produção"}
                   </span>
                 </button>
               </div>
@@ -375,7 +372,7 @@ export function CompleteProjectModal({
 
   useEffect(() => {
     if (!project) return;
-    setPlanService(`${project.project_type} • Hospedagem & SLA`);
+    setPlanService(`${project.project_type} · Manutenção & SLA`);
     setMonthlyValue(String(project.monthly_value || 250));
     setBillingDay("10");
     setLiveUrl(project.staging_url ?? "");
@@ -415,52 +412,52 @@ export function CompleteProjectModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/65 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
           />
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.2 }}
-            className="relative z-10 w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
+            exit={{ opacity: 0, scale: 0.97, y: 6 }}
+            transition={APPLE_MODAL}
+            className="relative z-10 w-full max-w-md rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-4">
+            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-3.5">
               <div>
-                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                  Concluir Entrega &amp; Ativar Recorrência
+                <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                  Concluir entrega e mover para recorrente
                 </h2>
                 <p className="text-[11px] text-[var(--text-muted)]">
-                  {project.client_name} será movido para a Carteira Recorrente
+                  {project.client_name}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-5 space-y-4">
+            <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
               <div className="space-y-1">
                 <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Plano / Serviço Recorrente *
+                  Plano / Serviço *
                 </label>
                 <input
                   type="text"
                   required
                   value={planService}
                   onChange={(e) => setPlanService(e.target.value)}
-                  className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Valor Mensal (R$) *
+                    Valor mensal (R$) *
                   </label>
                   <input
                     type="number"
@@ -469,12 +466,12 @@ export function CompleteProjectModal({
                     step="0.01"
                     value={monthlyValue}
                     onChange={(e) => setMonthlyValue(e.target.value)}
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Dia de Vencimento *
+                    Dia vencimento *
                   </label>
                   <input
                     type="number"
@@ -483,39 +480,39 @@ export function CompleteProjectModal({
                     max="31"
                     value={billingDay}
                     onChange={(e) => setBillingDay(e.target.value)}
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
                 <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  URL em Produção
+                  URL em produção
                 </label>
                 <input
                   type="text"
                   value={liveUrl}
                   onChange={(e) => setLiveUrl(e.target.value)}
                   placeholder="https://cliente.com.br"
-                  className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-hairline)]">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-hairline)]">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-xl border border-[var(--border-hairline)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  className="rounded-lg border border-[var(--border-hairline)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 px-4 py-2 text-xs font-semibold text-zinc-950 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>{submitting ? "Ativando..." : "Ativar Recorrência"}</span>
+                  <span>{submitting ? "Salvando..." : "Confirmar"}</span>
                 </button>
               </div>
             </form>

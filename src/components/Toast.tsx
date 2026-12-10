@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, AlertTriangle, X } from "lucide-react";
+import { AlertCircle, Check, X } from "lucide-react";
+import { APPLE_SPRING } from "@/lib/motion";
 
 export interface ToastMessage {
   id: string;
@@ -22,16 +23,22 @@ export function ToastStack({ toasts, onDismiss }: ToastStackProps) {
           <motion.div
             key={toast.id}
             layout
-            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            initial={{ opacity: 0, y: 12, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto flex items-center gap-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] px-3.5 py-2.5 shadow-[0_14px_40px_rgba(0,0,0,0.4)] backdrop-blur-xl"
+            exit={{ opacity: 0, y: 6, scale: 0.97 }}
+            transition={APPLE_SPRING}
+            className="pointer-events-auto flex items-center gap-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] px-3.5 py-2.5 shadow-lg"
           >
             {toast.type === "success" ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+              <Check
+                className="h-3.5 w-3.5 shrink-0"
+                style={{ color: "var(--status-ok-text)" }}
+              />
             ) : (
-              <AlertTriangle className="h-4 w-4 shrink-0 text-red-500" />
+              <AlertCircle
+                className="h-3.5 w-3.5 shrink-0"
+                style={{ color: "var(--status-danger-text)" }}
+              />
             )}
             <p className="flex-1 text-xs font-medium text-[var(--text-primary)]">
               {toast.message}
@@ -39,7 +46,7 @@ export function ToastStack({ toasts, onDismiss }: ToastStackProps) {
             <button
               type="button"
               onClick={() => onDismiss(toast.id)}
-              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition cursor-pointer"
+              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
               aria-label="Fechar aviso"
             >
               <X className="h-3.5 w-3.5" />

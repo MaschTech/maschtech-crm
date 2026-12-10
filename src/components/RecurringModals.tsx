@@ -2,13 +2,14 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { LifeBuoy, Plus, Save, X } from "lucide-react";
+import { Plus, Save, X } from "lucide-react";
 import type {
   RecurringClient,
   SupportTicket,
   SystemStatus,
   TicketPriority,
 } from "@/types/database";
+import { APPLE_MODAL } from "@/lib/motion";
 
 interface ClientFormModalProps {
   open: boolean;
@@ -111,41 +112,34 @@ export function ClientFormModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/65 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
           />
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.2 }}
-            className="relative z-10 w-full max-w-lg rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
+            exit={{ opacity: 0, scale: 0.97, y: 6 }}
+            transition={APPLE_MODAL}
+            className="relative z-10 w-full max-w-lg rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-4">
-              <div>
-                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                  {editingClient
-                    ? "Editar Cliente Recorrente"
-                    : "Novo Cliente Recorrente"}
-                </h2>
-                <p className="text-[11px] text-[var(--text-muted)]">
-                  Controle de mensalidade, vencimento e monitoramento do sistema
-                </p>
-              </div>
+            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-3.5">
+              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                {editingClient ? "Editar cliente" : "Novo cliente recorrente"}
+              </h2>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-5 space-y-4">
+            <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Nome do Cliente *
+                    Cliente *
                   </label>
                   <input
                     type="text"
@@ -154,19 +148,19 @@ export function ClientFormModal({
                     value={clientName}
                     onChange={(e) => setClientName(e.target.value)}
                     placeholder="Ex: Studio Beleza Real"
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Contato / Responsável
+                    Contato
                   </label>
                   <input
                     type="text"
                     value={contactName}
                     onChange={(e) => setContactName(e.target.value)}
                     placeholder="Ex: Mariana Costa"
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
               </div>
@@ -181,8 +175,7 @@ export function ClientFormModal({
                     required
                     value={planService}
                     onChange={(e) => setPlanService(e.target.value)}
-                    placeholder="Ex: Site + Hospedagem + SLA"
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
                 <div className="space-y-1">
@@ -194,7 +187,7 @@ export function ClientFormModal({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="11999998888"
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
               </div>
@@ -202,7 +195,7 @@ export function ClientFormModal({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Valor Mensal (R$) *
+                    Mensal (R$) *
                   </label>
                   <input
                     type="number"
@@ -211,12 +204,12 @@ export function ClientFormModal({
                     step="0.01"
                     value={monthlyValue}
                     onChange={(e) => setMonthlyValue(e.target.value)}
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Dia Vencimento *
+                    Dia venc. *
                   </label>
                   <input
                     type="number"
@@ -225,19 +218,19 @@ export function ClientFormModal({
                     max="31"
                     value={billingDay}
                     onChange={(e) => setBillingDay(e.target.value)}
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Status do Sistema
+                    Sistema
                   </label>
                   <select
                     value={systemStatus}
                     onChange={(e) =>
                       setSystemStatus(e.target.value as SystemStatus)
                     }
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   >
                     <option value="online">Online</option>
                     <option value="manutencao">Manutenção</option>
@@ -248,29 +241,29 @@ export function ClientFormModal({
 
               <div className="space-y-1">
                 <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  URL em Produção
+                  URL em produção
                 </label>
                 <input
                   type="text"
                   value={liveUrl}
                   onChange={(e) => setLiveUrl(e.target.value)}
                   placeholder="https://cliente.com.br"
-                  className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-hairline)]">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-hairline)]">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-xl border border-[var(--border-hairline)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  className="rounded-lg border border-[var(--border-hairline)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 px-4 py-2 text-xs font-semibold text-zinc-950 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
                 >
                   {editingClient ? (
                     <Save className="h-3.5 w-3.5" />
@@ -281,8 +274,8 @@ export function ClientFormModal({
                     {submitting
                       ? "Salvando..."
                       : editingClient
-                      ? "Salvar Cliente"
-                      : "Adicionar Cliente"}
+                      ? "Salvar"
+                      : "Adicionar"}
                   </span>
                 </button>
               </div>
@@ -354,36 +347,30 @@ export function SupportTicketModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/65 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
           />
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.2 }}
-            className="relative z-10 w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
+            exit={{ opacity: 0, scale: 0.97, y: 6 }}
+            transition={APPLE_MODAL}
+            className="relative z-10 w-full max-w-md rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-4">
-              <div>
-                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                  Registrar Chamado (SLA)
-                </h2>
-                <p className="text-[11px] text-[var(--text-muted)]">
-                  Horário de abertura registrado automaticamente para controle
-                  de pós-venda
-                </p>
-              </div>
+            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-3.5">
+              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                Abrir chamado de suporte
+              </h2>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-5 space-y-4">
+            <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
@@ -393,7 +380,7 @@ export function SupportTicketModal({
                     required
                     value={clientId}
                     onChange={(e) => setClientId(e.target.value)}
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   >
                     {clients.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -411,7 +398,7 @@ export function SupportTicketModal({
                     onChange={(e) =>
                       setPriority(e.target.value as TicketPriority)
                     }
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   >
                     <option value="baixa">Baixa</option>
                     <option value="normal">Normal</option>
@@ -422,7 +409,7 @@ export function SupportTicketModal({
 
               <div className="space-y-1">
                 <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Assunto / Solicitação *
+                  Assunto *
                 </label>
                 <input
                   type="text"
@@ -430,40 +417,40 @@ export function SupportTicketModal({
                   autoFocus
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Ex: Atualizar banner de promoção na home"
-                  className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                  placeholder="Ex: Atualizar banner na página inicial"
+                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                 />
               </div>
 
               <div className="space-y-1">
                 <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Descrição detalhada *
+                  Descrição *
                 </label>
                 <textarea
                   rows={3}
                   required
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Descreva o ajuste solicitado pelo cliente..."
-                  className="w-full resize-none rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                  placeholder="Detalhes do ajuste solicitado..."
+                  className="w-full resize-none rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-hairline)]">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-hairline)]">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-xl border border-[var(--border-hairline)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  className="rounded-lg border border-[var(--border-hairline)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 px-4 py-2 text-xs font-semibold text-zinc-950 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
                 >
-                  <LifeBuoy className="h-3.5 w-3.5" />
-                  <span>{submitting ? "Registrando..." : "Registrar Chamado"}</span>
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>{submitting ? "Salvando..." : "Registrar"}</span>
                 </button>
               </div>
             </form>

@@ -3,17 +3,15 @@
 import { useState, type DragEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  ArrowUpRight,
   Calendar,
+  Check,
   Filter,
   GripVertical,
   MessageCircle,
   Plus,
-  Rocket,
   Search,
-  Sparkles,
-  User,
   X,
-  Check,
 } from "lucide-react";
 import {
   LEAD_STAGES,
@@ -27,6 +25,7 @@ import {
   formatCurrencyCompact,
   formatDateShortBR,
 } from "@/lib/format";
+import { APPLE_FAST } from "@/lib/motion";
 
 interface KanbanBoardProps {
   leads: Lead[];
@@ -52,7 +51,9 @@ export function KanbanBoard({
   const [search, setSearch] = useState("");
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dragOverStage, setDragOverStage] = useState<LeadStage | null>(null);
-  const [mobileStageFilter, setMobileStageFilter] = useState<LeadStage | "all">("all");
+  const [mobileStageFilter, setMobileStageFilter] = useState<LeadStage | "all">(
+    "all"
+  );
 
   const convertedLeadIds = new Set(
     projects.map((p) => p.lead_id).filter((id): id is string => Boolean(id))
@@ -114,9 +115,9 @@ export function KanbanBoard({
       : LEAD_STAGES.filter((s) => s.id === mobileStageFilter);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex flex-1 items-center gap-2">
           <div className="relative flex-1 max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]" />
@@ -124,8 +125,8 @@ export function KanbanBoard({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar empresa, decisor, nicho ou dor..."
-              className="w-full rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] pl-9 pr-8 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-emerald-500/50 transition"
+              placeholder="Buscar empresa, contato, nicho ou dor..."
+              className="w-full rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] pl-9 pr-8 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)] transition-colors"
             />
             {search && (
               <button
@@ -141,36 +142,44 @@ export function KanbanBoard({
           <button
             type="button"
             onClick={onToggleOnlyFollowups}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition cursor-pointer shrink-0 ${
+            className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer shrink-0"
+            style={
               onlyFollowups
-                ? "bg-amber-500/15 border-amber-500/35 text-amber-400"
-                : "bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-            }`}
+                ? {
+                    backgroundColor: "var(--status-warn-bg)",
+                    borderColor: "var(--status-warn-border)",
+                    color: "var(--status-warn-text)",
+                  }
+                : {
+                    backgroundColor: "var(--bg-surface)",
+                    borderColor: "var(--border-hairline)",
+                    color: "var(--text-secondary)",
+                  }
+            }
           >
             <Filter className="h-3.5 w-3.5" />
-            <span className="hidden xs:inline">Follow-ups Hoje</span>
-            <span className="xs:hidden">Hoje</span>
+            <span>Follow-ups hoje</span>
           </button>
         </div>
 
         <button
           type="button"
           onClick={() => onOpenNewLead("mapeado")}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] px-3.5 py-2 text-xs font-semibold text-zinc-950 shadow-[0_4px_16px_rgba(16,185,129,0.25)] transition cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] active:scale-[0.99] px-3.5 py-2 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
         >
           <Plus className="h-3.5 w-3.5" />
-          <span>Novo Lead</span>
+          <span>Novo lead</span>
         </button>
       </div>
 
-      {/* Mobile Stage Pills */}
+      {/* Mobile Stage Filter Pills */}
       <div className="flex md:hidden items-center gap-1.5 overflow-x-auto pb-1">
         <button
           type="button"
           onClick={() => setMobileStageFilter("all")}
-          className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-medium border transition cursor-pointer ${
+          className={`shrink-0 rounded-md px-2.5 py-1 text-[11px] font-medium border transition-colors cursor-pointer ${
             mobileStageFilter === "all"
-              ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-400"
+              ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] border-transparent"
               : "bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-secondary)]"
           }`}
         >
@@ -183,9 +192,9 @@ export function KanbanBoard({
               key={stage.id}
               type="button"
               onClick={() => setMobileStageFilter(stage.id)}
-              className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium border transition cursor-pointer ${
+              className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium border transition-colors cursor-pointer ${
                 mobileStageFilter === stage.id
-                  ? "bg-emerald-500/15 border-emerald-500/35 text-emerald-400"
+                  ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] border-transparent"
                   : "bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-secondary)]"
               }`}
             >
@@ -216,27 +225,27 @@ export function KanbanBoard({
                 if (dragOverStage === stage.id) setDragOverStage(null);
               }}
               onDrop={(e) => handleDrop(e, stage.id)}
-              className={`snap-start shrink-0 w-[86vw] sm:w-[300px] lg:w-[292px] rounded-2xl border transition-all duration-150 flex flex-col max-h-[calc(100vh-280px)] min-h-[420px] ${
+              className={`snap-start shrink-0 w-[86vw] sm:w-[296px] lg:w-[286px] rounded-xl border transition-colors flex flex-col max-h-[calc(100vh-260px)] min-h-[420px] ${
                 isOver
-                  ? "bg-emerald-500/[0.06] border-emerald-500/50 ring-1 ring-emerald-500/30"
-                  : "bg-[var(--bg-surface)]/70 border-[var(--border-hairline)]"
+                  ? "bg-[var(--bg-surface-hover)] border-[var(--border-strong)]"
+                  : "bg-[var(--bg-subtle)] border-[var(--border-hairline)]"
               }`}
             >
               {/* Column Header */}
-              <div className="p-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+              <div className="px-3 py-2.5 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span
                       className={`h-2 w-2 rounded-full shrink-0 ${stage.dotColor}`}
                     />
-                    <h3 className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                    <h3 className="font-display text-xs font-semibold text-[var(--text-primary)] truncate">
                       {stage.label}
                     </h3>
-                    <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
+                    <span className="font-mono text-[11px] text-[var(--text-muted)]">
                       {columnLeads.length}
                     </span>
                   </div>
-                  <p className="mt-1 font-mono text-[10px] text-[var(--text-muted)]">
+                  <p className="mt-0.5 font-mono text-[10px] text-[var(--text-muted)]">
                     {formatCurrencyCompact(columnValue)}
                   </p>
                 </div>
@@ -244,15 +253,15 @@ export function KanbanBoard({
                 <button
                   type="button"
                   onClick={() => onOpenNewLead(stage.id)}
-                  title={`Adicionar lead em ${stage.label}`}
-                  className="flex h-6 w-6 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer"
+                  title={`Adicionar em ${stage.label}`}
+                  className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
               </div>
 
-              {/* Cards Container */}
-              <div className="flex-1 overflow-y-auto p-2.5 space-y-2.5">
+              {/* Column Cards */}
+              <div className="flex-1 overflow-y-auto p-2 space-y-2">
                 <AnimatePresence initial={false}>
                   {columnLeads.map((lead) => {
                     const followupDays = diffDaysFromToday(
@@ -269,44 +278,43 @@ export function KanbanBoard({
                       lead.stage !== "perdido";
                     const waUrl = buildWhatsAppUrl(lead);
                     const alreadyInProduction = convertedLeadIds.has(lead.id);
+                    const primaryPain = lead.pain_points[0];
 
                     return (
                       <motion.div
                         key={lead.id}
                         layout
-                        initial={{ opacity: 0, y: 6 }}
+                        initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ duration: 0.18 }}
+                        exit={{ opacity: 0, scale: 0.98 }}
+                        transition={APPLE_FAST}
                       >
                         <div
                           draggable
                           onDragStart={(e) => handleDragStart(e, lead.id)}
                           onDragEnd={handleDragEnd}
                           onClick={() => onSelectLead(lead)}
-                          className={`group relative rounded-xl bg-[var(--bg-surface)] border p-3 transition-all duration-150 cursor-pointer hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)] ${
-                            draggingId === lead.id
-                              ? "opacity-45 scale-[0.98] border-emerald-500/40"
-                              : isOverdue
-                              ? "border-red-500/35"
-                              : "border-[var(--border-hairline)]"
+                          className={`group rounded-lg bg-[var(--bg-surface)] border p-3 transition-colors cursor-pointer hover:border-[var(--border-strong)] ${
+                            draggingId === lead.id ? "opacity-45" : ""
                           }`}
+                          style={{
+                            borderColor: isOverdue
+                              ? "var(--status-danger-border)"
+                              : undefined,
+                          }}
                         >
-                          {/* Top row: Company + Drag handle + WhatsApp quick action */}
+                          {/* Header: Business + Contact + Direct WhatsApp */}
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5">
-                                <GripVertical className="hidden md:block h-3.5 w-3.5 text-[var(--text-muted)]/50 group-hover:text-[var(--text-muted)] shrink-0 -ml-1 cursor-grab" />
-                                <h4 className="text-[13px] font-semibold text-[var(--text-primary)] truncate">
+                              <div className="flex items-center gap-1">
+                                <GripVertical className="hidden md:block h-3.5 w-3.5 text-[var(--text-muted)]/40 group-hover:text-[var(--text-muted)] shrink-0 -ml-1 cursor-grab" />
+                                <h4 className="font-display text-[13px] font-semibold text-[var(--text-primary)] truncate">
                                   {lead.company_name}
                                 </h4>
                               </div>
-                              <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
-                                <User className="h-3 w-3 text-[var(--text-muted)] shrink-0" />
-                                <span className="truncate">
-                                  {lead.decision_maker}
-                                </span>
-                              </div>
+                              <p className="mt-0.5 text-[11px] text-[var(--text-secondary)] truncate">
+                                {lead.decision_maker}
+                              </p>
                             </div>
 
                             {waUrl ? (
@@ -316,67 +324,87 @@ export function KanbanBoard({
                                 rel="noopener noreferrer"
                                 onClick={(e) => e.stopPropagation()}
                                 title={`Abrir WhatsApp para ${lead.decision_maker}`}
-                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/12 border border-emerald-500/25 text-emerald-500 hover:bg-emerald-500 hover:text-zinc-950 transition"
+                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] transition-colors"
                               >
                                 <MessageCircle className="h-3.5 w-3.5" />
                               </a>
                             ) : (
                               <span
-                                title="Adicione o telefone no card para ativar o WhatsApp"
-                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[var(--text-muted)]/40"
+                                title="Sem telefone cadastrado"
+                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)]/35"
                               >
                                 <MessageCircle className="h-3.5 w-3.5" />
                               </span>
                             )}
                           </div>
 
-                          {/* Niche & Pain Tags */}
-                          <div className="mt-2.5 flex flex-wrap gap-1">
-                            <span className="inline-flex items-center rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                          {/* Niche & Primary Pain */}
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                            <span className="rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
                               {lead.niche}
                             </span>
-                            {lead.pain_points.slice(0, 2).map((pain) => (
-                              <span
-                                key={pain}
-                                className="inline-flex items-center rounded-md bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 text-[10px] font-medium text-amber-400"
-                              >
-                                {pain}
+                            {primaryPain && (
+                              <span className="rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+                                {primaryPain}
                               </span>
-                            ))}
-                            {lead.pain_points.length > 2 && (
-                              <span className="inline-flex items-center rounded-md bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
-                                +{lead.pain_points.length - 2}
+                            )}
+                            {lead.pain_points.length > 1 && (
+                              <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                                +{lead.pain_points.length - 1}
                               </span>
                             )}
                           </div>
 
-                          {/* Financial Values */}
-                          <div className="mt-3 pt-2.5 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 font-mono text-[11px]">
-                              <span className="text-[var(--text-primary)] font-medium">
-                                {formatCurrencyCompact(Number(lead.setup_value || 0))}
+                          {/* Value & Follow-up Date */}
+                          <div className="mt-2.5 pt-2 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2">
+                            <div className="font-mono text-[11px] text-[var(--text-primary)] truncate">
+                              <span>
+                                {formatCurrencyCompact(
+                                  Number(lead.setup_value || 0)
+                                )}
                               </span>
-                              <span className="text-[var(--text-muted)]">+</span>
-                              <span className="text-emerald-500">
-                                {formatCurrencyCompact(Number(lead.monthly_value || 0))}
+                              <span className="text-[var(--text-muted)]">
+                                {" "}
+                                +{" "}
+                                {formatCurrencyCompact(
+                                  Number(lead.monthly_value || 0)
+                                )}
                                 /m
                               </span>
                             </div>
 
-                            {/* Follow-up date badge */}
                             {lead.next_followup_date && (
                               <span
-                                className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium ${
+                                className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium shrink-0"
+                                style={
                                   isOverdue
-                                    ? "bg-red-500/15 text-red-400 border border-red-500/30"
+                                    ? {
+                                        color: "var(--status-danger-text)",
+                                        backgroundColor:
+                                          "var(--status-danger-bg)",
+                                        borderColor:
+                                          "var(--status-danger-border)",
+                                      }
                                     : isToday
-                                    ? "bg-amber-500/15 text-amber-400 border border-amber-500/30"
-                                    : "bg-[var(--bg-subtle)] text-[var(--text-muted)] border border-[var(--border-hairline)]"
-                                }`}
+                                    ? {
+                                        color: "var(--status-warn-text)",
+                                        backgroundColor:
+                                          "var(--status-warn-bg)",
+                                        borderColor:
+                                          "var(--status-warn-border)",
+                                      }
+                                    : {
+                                        color: "var(--text-muted)",
+                                        backgroundColor: "transparent",
+                                        borderColor: "var(--border-hairline)",
+                                      }
+                                }
                               >
                                 <Calendar className="h-2.5 w-2.5" />
                                 {isOverdue
-                                  ? `${formatDateShortBR(lead.next_followup_date)}!`
+                                  ? `${formatDateShortBR(
+                                      lead.next_followup_date
+                                    )}`
                                   : isToday
                                   ? "Hoje"
                                   : formatDateShortBR(lead.next_followup_date)}
@@ -384,46 +412,53 @@ export function KanbanBoard({
                             )}
                           </div>
 
-                          {/* Quick Stage Switcher (ideal for mobile & rapid triage) */}
+                          {/* Mobile Stage Selector */}
                           <div
-                            className="mt-2.5 flex items-center justify-between gap-2 md:hidden"
+                            className="mt-2 md:hidden"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <select
-                              aria-label="Alterar etapa do lead"
+                              aria-label="Mover etapa"
                               value={lead.stage}
                               onChange={(e) =>
                                 onMoveLead(lead.id, e.target.value as LeadStage)
                               }
-                              className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2 py-1 text-[11px] text-[var(--text-secondary)] focus:outline-none focus:border-emerald-500/50"
+                              className="w-full rounded-md bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2 py-1 text-[11px] text-[var(--text-secondary)] focus:outline-none"
                             >
                               {LEAD_STAGES.map((s) => (
                                 <option key={s.id} value={s.id}>
-                                  Etapa: {s.label}
+                                  {s.label}
                                 </option>
                               ))}
                             </select>
                           </div>
 
-                          {/* Fechado -> Send to Production button */}
+                          {/* Fechado -> Converter direto em Projeto em Produção */}
                           {stage.id === "fechado" && (
                             <div
-                              className="mt-2.5 pt-2.5 border-t border-[var(--border-hairline)]"
+                              className="mt-2.5 pt-2 border-t border-[var(--border-hairline)]"
                               onClick={(e) => e.stopPropagation()}
                             >
                               {alreadyInProduction ? (
-                                <div className="flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1.5 text-[11px] font-medium text-emerald-400">
+                                <div
+                                  className="flex items-center justify-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium"
+                                  style={{
+                                    color: "var(--status-ok-text)",
+                                    backgroundColor: "var(--status-ok-bg)",
+                                    borderColor: "var(--status-ok-border)",
+                                  }}
+                                >
                                   <Check className="h-3 w-3" />
-                                  <span>Já em Produção</span>
+                                  <span>Em produção</span>
                                 </div>
                               ) : (
                                 <button
                                   type="button"
                                   onClick={() => onConvertLeadToProject(lead)}
-                                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 px-2.5 py-1.5 text-[11px] font-semibold text-zinc-950 transition cursor-pointer"
+                                  className="w-full inline-flex items-center justify-center gap-1 rounded-md bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-2.5 py-1.5 font-display text-[11px] font-semibold text-[var(--accent-fg)] transition cursor-pointer"
                                 >
-                                  <Rocket className="h-3 w-3" />
-                                  <span>Enviar para Produção</span>
+                                  <span>Converter em produção</span>
+                                  <ArrowUpRight className="h-3 w-3" />
                                 </button>
                               )}
                             </div>
@@ -435,12 +470,9 @@ export function KanbanBoard({
                 </AnimatePresence>
 
                 {columnLeads.length === 0 && (
-                  <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-hairline)] py-8 px-4 text-center">
-                    <Sparkles className="h-4 w-4 text-[var(--text-muted)]/50 mb-1.5" />
-                    <p className="text-[11px] text-[var(--text-muted)]">
-                      Arraste um card ou clique em +
-                    </p>
-                  </div>
+                  <p className="py-6 text-center text-[11px] text-[var(--text-muted)]">
+                    Vazio
+                  </p>
                 )}
               </div>
             </div>

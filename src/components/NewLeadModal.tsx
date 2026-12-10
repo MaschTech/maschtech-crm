@@ -11,6 +11,7 @@ import {
   type LeadStage,
 } from "@/types/database";
 import { getTodayISO } from "@/lib/format";
+import { APPLE_MODAL } from "@/lib/motion";
 
 interface NewLeadModalProps {
   open: boolean;
@@ -105,35 +106,30 @@ export function NewLeadModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/65 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
           />
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
+            exit={{ opacity: 0, scale: 0.97, y: 6 }}
+            transition={APPLE_MODAL}
+            className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-2xl"
           >
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-4">
-              <div>
-                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                  Novo Lead de Prospecção
-                </h2>
-                <p className="text-[11px] text-[var(--text-muted)]">
-                  Adicione uma oportunidade ao funil comercial da Masch Tech
-                </p>
-              </div>
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-3.5">
+              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                Novo lead
+              </h2>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
+                className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-5 space-y-4">
+            <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
@@ -146,12 +142,12 @@ export function NewLeadModal({
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder="Ex: Barbearia Dom Pedro"
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Decisor *
+                    Contato *
                   </label>
                   <input
                     type="text"
@@ -159,7 +155,7 @@ export function NewLeadModal({
                     value={decisionMaker}
                     onChange={(e) => setDecisionMaker(e.target.value)}
                     placeholder="Ex: Ricardo Silva"
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
               </div>
@@ -174,7 +170,7 @@ export function NewLeadModal({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="11999998888"
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
                 <div className="space-y-1">
@@ -186,7 +182,7 @@ export function NewLeadModal({
                     list="new-lead-niches"
                     value={niche}
                     onChange={(e) => setNiche(e.target.value)}
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                   <datalist id="new-lead-niches">
                     {DEFAULT_NICHES.map((n) => (
@@ -196,12 +192,12 @@ export function NewLeadModal({
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Etapa Inicial
+                    Etapa
                   </label>
                   <select
                     value={stage}
                     onChange={(e) => setStage(e.target.value as LeadStage)}
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   >
                     {LEAD_STAGES.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -215,7 +211,7 @@ export function NewLeadModal({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Setup Estimado (R$)
+                    Setup (R$)
                   </label>
                   <input
                     type="number"
@@ -223,12 +219,12 @@ export function NewLeadModal({
                     step="0.01"
                     value={setupValue}
                     onChange={(e) => setSetupValue(e.target.value)}
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Mensalidade (R$)
+                    Mensal (R$)
                   </label>
                   <input
                     type="number"
@@ -236,18 +232,18 @@ export function NewLeadModal({
                     step="0.01"
                     value={monthlyValue}
                     onChange={(e) => setMonthlyValue(e.target.value)}
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Próx. Follow-up
+                    Follow-up
                   </label>
                   <input
                     type="date"
                     value={nextFollowupDate}
                     onChange={(e) => setNextFollowupDate(e.target.value)}
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
               </div>
@@ -262,26 +258,26 @@ export function NewLeadModal({
                     value={instagramUrl}
                     onChange={(e) => setInstagramUrl(e.target.value)}
                     placeholder="@empresa"
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Site atual (se houver)
+                    Site atual
                   </label>
                   <input
                     type="text"
                     value={websiteUrl}
                     onChange={(e) => setWebsiteUrl(e.target.value)}
                     placeholder="https://..."
-                    className="w-full rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-emerald-500/60"
+                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Dor Identificada
+                  Dor principal
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {DEFAULT_PAIN_POINTS.map((tag) => {
@@ -291,10 +287,10 @@ export function NewLeadModal({
                         key={tag}
                         type="button"
                         onClick={() => togglePain(tag)}
-                        className={`rounded-lg px-2.5 py-1 text-[11px] font-medium border transition cursor-pointer ${
+                        className={`rounded-md px-2 py-1 text-[11px] font-medium border transition-colors cursor-pointer ${
                           selected
-                            ? "bg-amber-500/15 border-amber-500/35 text-amber-400"
-                            : "bg-[var(--bg-subtle)] border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                            ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] border-transparent"
+                            : "bg-[var(--bg-subtle)] border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         }`}
                       >
                         {tag}
@@ -306,32 +302,32 @@ export function NewLeadModal({
 
               <div className="space-y-1">
                 <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Anotação Inicial (opcional)
+                  Observação inicial
                 </label>
                 <textarea
                   rows={2}
                   value={initialNote}
                   onChange={(e) => setInitialNote(e.target.value)}
-                  placeholder="Ex: Encontrado no Google Maps com 4.9 estrelas, mas sem link de agendamento."
-                  className="w-full resize-none rounded-xl bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-emerald-500/60"
+                  placeholder="Contexto rápido do lead..."
+                  className="w-full resize-none rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-hairline)]">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-hairline)]">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-xl border border-[var(--border-hairline)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
+                  className="rounded-lg border border-[var(--border-hairline)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 px-4 py-2 text-xs font-semibold text-zinc-950 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>{submitting ? "Criando..." : "Adicionar Lead"}</span>
+                  <span>{submitting ? "Salvando..." : "Criar lead"}</span>
                 </button>
               </div>
             </form>

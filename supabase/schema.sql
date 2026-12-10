@@ -66,11 +66,11 @@ create table if not exists public.projects (
   status text not null default 'em_producao'
     check (status in ('em_producao', 'concluido', 'pausado')),
   checklist jsonb not null default '[
-    {"id":"briefing","label":"Briefing aprovado","done":false},
-    {"id":"design","label":"Design/UI","done":false},
+    {"id":"briefing","label":"Briefing","done":false},
+    {"id":"design","label":"UI/Design","done":false},
     {"id":"dev","label":"Desenvolvimento","done":false},
     {"id":"mobile","label":"Testes mobile","done":false},
-    {"id":"deploy","label":"Domínio e Deploy","done":false}
+    {"id":"deploy","label":"Deploy & Domínio","done":false}
   ]'::jsonb,
   github_url text,
   staging_url text,

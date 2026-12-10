@@ -2,43 +2,43 @@
 
 <br />
 
-# Masch Tech OS
-### CRM Comercial &amp; Gestão Operacional
+# MaschTech CRM
+### Gestão Comercial, Entregas &amp; Pós-Venda
 
-Sistema interno oficial da **Masch Tech** para operação comercial, controle rigoroso de prazos de entrega e gestão de carteira recorrente &amp; SLA.
+Ferramenta interna da **MaschTech** para prospecção, controle de prazos de entrega e acompanhamento de carteira recorrente e chamados.
 
 <br />
 
-![Next.js](https://img.shields.io/badge/Next.js_15-09090B?style=flat-square&logo=next.js&logoColor=FAFAFA)
-![TypeScript](https://img.shields.io/badge/TypeScript-09090B?style=flat-square&logo=typescript&logoColor=10B981)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-09090B?style=flat-square&logo=tailwindcss&logoColor=10B981)
-![Framer Motion](https://img.shields.io/badge/Framer_Motion-09090B?style=flat-square&logo=framer&logoColor=FAFAFA)
-![Supabase](https://img.shields.io/badge/Supabase_Auth_+_RLS-09090B?style=flat-square&logo=supabase&logoColor=10B981)
+![Next.js](https://img.shields.io/badge/Next.js_15-090D16?style=flat-square&logo=next.js&logoColor=F8FAFC)
+![TypeScript](https://img.shields.io/badge/TypeScript-090D16?style=flat-square&logo=typescript&logoColor=94A3B8)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-090D16?style=flat-square&logo=tailwindcss&logoColor=94A3B8)
+![Framer Motion](https://img.shields.io/badge/Framer_Motion-090D16?style=flat-square&logo=framer&logoColor=F8FAFC)
+![Supabase](https://img.shields.io/badge/Supabase_Auth_+_RLS-090D16?style=flat-square&logo=supabase&logoColor=94A3B8)
 
 </div>
 
 ---
 
-## Módulos do Sistema
+## Módulos
 
-| Módulo | Responsabilidade |
+| Módulo | Foco operacional |
 | :--- | :--- |
-| **Visão Geral** | KPIs executivos em tempo real no topo: **MRR**, **Pipeline de Vendas**, **Projetos em Produção** e **Follow-ups de Hoje**. |
-| **Funil de Prospecção** | Kanban de 6 etapas (`Mapeado` → `Fechado` / `Perdido`), drag-and-drop, WhatsApp direto com mensagem contextual, Apple Sheet lateral com histórico de notas e conversão em 1 clique para produção. |
-| **Projetos em Produção** | Garantia de prazo com contagem regressiva semafórica (`> 5d` verde, `<= 5d` âmbar, vencido vermelho), checklist personalizável, links de GitHub/Vercel e ativação direta na recorrência. |
-| **Carteira &amp; SLA** | Gestão de mensalidades com alternância `Pago` / `Pendente` em 1 clique, monitoramento de status do sistema e registro de chamados de pós-venda com tempo decorrido de SLA. |
+| **Hoje** | Resumo operacional no topo (**MRR Ativo**, **Pipeline em Aberto**, **Entregas Ativas** e **Follow-ups Hoje**) + filas diretas do que resolver no dia. |
+| **Prospecção** | Kanban em 6 etapas (`Mapeado` → `Fechado` / `Perdido`), WhatsApp com mensagem pronta, painel lateral com anotações e conversão direta para produção. |
+| **Produção** | Controle de prazos com contagem de dias restantes/atrasados, checklist de etapas, links técnicos e passagem direta para a carteira recorrente. |
+| **Recorrente &amp; SLA** | Tabela de mensalidades com alternância `Pago` / `Pendente` em 1 clique, status do sistema e histórico de chamados de suporte. |
 
 ---
 
-## Arquitetura &amp; Segurança
+## Identidade &amp; Segurança
 
-- **Interface:** estética *Apple Productivity / Linear* em Dark Mode nativo (`#09090B` / `#121215`) com alternância para Light Mode (`#F5F5F7`), tipografia `Inter` + `JetBrains Mono` para métricas e datas, e navegação responsiva para desktop e mobile.
-- **Proteção de Acesso:** autenticação administrativa via **Supabase Auth**, bloqueio de rotas por **Middleware** (`src/middleware.ts`) e políticas de **Row Level Security (RLS)** exclusivas para sessões autenticadas (`supabase/schema.sql`).
+- **Visual:** paleta oficial **MaschTech** (`#090D16`, `#0F172A`, `#475569`, `#94A3B8`, `#F8FAFC`, `#FFFFFF`), tipografia `Plus Jakarta Sans` + `Inter` + `JetBrains Mono` e transições fluidas com Framer Motion.
+- **Acesso:** autenticação administrativa via **Supabase Auth**, proteção de rotas em `src/middleware.ts` e políticas **RLS** em `supabase/schema.sql`.
 
 ---
 
 <div align="center">
 
-<sub>Software interno e proprietário — <strong>Masch Tech</strong>. Acesso restrito à operação administrativa.</sub>
+<sub>Software interno e proprietário — <strong>MaschTech</strong>.</sub>
 
 </div>
