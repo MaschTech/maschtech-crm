@@ -7,6 +7,7 @@ import type { Company } from "@/types/database";
 import { ExecutiveKPIs } from "@/components/ExecutiveKPIs";
 import { OverviewSection } from "@/components/OverviewSection";
 import { LogInteractionModal } from "@/components/LogInteractionModal";
+import { MiniFlowChart } from "@/components/MiniFlowChart";
 import { TaskDetailDrawer } from "@/components/TaskDetailDrawer";
 
 export default function HojePage() {
@@ -19,6 +20,8 @@ export default function HojePage() {
     tickets,
     accounts,
     proposals,
+    financeSettings,
+    fixedCosts,
     openNewTaskModal,
     createInteraction,
     toggleTaskComplete,
@@ -69,6 +72,14 @@ export default function HojePage() {
         onTogglePayment={togglePayment}
         onToggleAccountPaid={toggleAccountPaid}
         onResolveTicket={toggleTicketStatus}
+      />
+
+      <MiniFlowChart
+        accounts={accounts}
+        clients={clients}
+        financeSettings={financeSettings}
+        fixedCosts={fixedCosts}
+        mode="realizado_mrr"
       />
 
       <LogInteractionModal

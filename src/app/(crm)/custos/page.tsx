@@ -1,6 +1,7 @@
 "use client";
 
 import { useCRM } from "@/context/CRMContext";
+import { getCurrentYearMonth } from "@/lib/format";
 import { FinanceCostsSection } from "@/components/FinanceCostsSection";
 
 export default function CustosPage() {
@@ -11,6 +12,7 @@ export default function CustosPage() {
     createFixedCost,
     updateFixedCost,
     deleteFixedCost,
+    generateMonthlyAccountsFromFixedCosts,
   } = useCRM();
 
   return (
@@ -29,6 +31,9 @@ export default function CustosPage() {
         onCreateCost={createFixedCost}
         onUpdateCost={updateFixedCost}
         onDeleteCost={deleteFixedCost}
+        onGenerateMonthlyAccounts={async () => {
+          await generateMonthlyAccountsFromFixedCosts(getCurrentYearMonth());
+        }}
       />
     </div>
   );

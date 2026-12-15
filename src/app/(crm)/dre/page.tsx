@@ -9,6 +9,7 @@ export default function DrePage() {
     fixedCosts,
     services,
     clients,
+    accounts,
     saveFinanceSettings,
   } = useCRM();
 
@@ -17,7 +18,7 @@ export default function DrePage() {
       <div>
         <h1 className="type-page-title text-[var(--text)]">DRE &amp; Meta</h1>
         <p className="mt-1 type-secondary text-[var(--text-muted)]">
-          Meta de 6 clientes recorrentes, ocupação de tempo e resultado mensal
+          Resultado realizado de Contas do mês, ponto de equilíbrio, projeção de 6 clientes e evolução do MRR
         </p>
       </div>
 
@@ -26,6 +27,7 @@ export default function DrePage() {
         fixedCosts={fixedCosts}
         services={services}
         clients={clients}
+        accounts={accounts}
         onSaveSettings={saveFinanceSettings}
       />
     </div>

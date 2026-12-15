@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { Plus, Repeat, RotateCcw, Target, Trash2 } from "lucide-react";
+import { Plus, Repeat, RotateCcw, Scale, Target, Trash2 } from "lucide-react";
 import type {
+  AccountEntry,
   FinanceMode,
   FinanceSettings,
   FixedCost,
@@ -11,15 +13,23 @@ import type {
   ServiceCatalogItem,
 } from "@/types/database";
 import { computeFinanceMetrics, formatPct } from "@/lib/finance";
-import { formatCurrency, formatCurrencyCompact } from "@/lib/format";
+import {
+  formatCurrency,
+  formatCurrencyCompact,
+  formatMonthYearBR,
+  getCurrentYearMonth,
+} from "@/lib/format";
 import { APPLE_FAST, APPLE_SPRING } from "@/lib/motion";
+import { Badge } from "./ui/Badge";
 import { EmptyState } from "./ui/EmptyState";
+import { MiniFlowChart } from "./MiniFlowChart";
 
 interface DreSimulatorSectionProps {
   settings: FinanceSettings;
   fixedCosts: FixedCost[];
   services: ServiceCatalogItem[];
   clients: RecurringClient[];
+  accounts?: AccountEntry[];
   onSaveSettings: (patch: Partial<FinanceSettings>) => Promise<void>;
 }
 
@@ -60,6 +70,7 @@ export function DreSimulatorSection({
   fixedCosts,
   services,
   clients,
+  accounts = [],
   onSaveSettings,
 }: DreSimulatorSectionProps) {
   const recurringServices = useMemo(
@@ -217,6 +228,33 @@ export function DreSimulatorSection({
     Math.round((totalClientsCount / 6) * 100)
   );
 
+  // Realizado do mês atual a partir de Contas do mês
+  const currentYm = getCurrentYearMonth();
+  const realizedMonth = useMemo(() => {
+    const monthAccs = accounts.filter(
+      (a) => a.reference_month === currentYm || a.due_date.startsWith(currentYm)
+    );
+    const revenueReceived = monthAccs
+      .filter((a) => a.type === "receber" && a.status === "pago")
+      .reduce((s, a) => s + Number(a.amount || 0), 0);
+    const costsPaid = monthAccs
+      .filter((a) => a.type === "pagar" && a.status === "pago")
+      .reduce((s, a) => s + Number(a.amount || 0), 0);
+    const hasData = revenueReceived > 0 || costsPaid > 0;
+    return {
+      revenueReceived,
+      costsPaid,
+      netRealized: revenueReceived - costsPaid,
+      hasData,
+    };
+  }, [accounts, currentYm]);
+
+  // Ponto de equilíbrio (Custo fixo + Pró-labore)
+  const breakEvenOperational = metrics.monthlyFixedTotal;
+  const breakEvenWithProLabore =
+    metrics.monthlyFixedTotal + Number(settings.pro_labore_target || 0);
+  const gapToBreakEven = Math.max(0, breakEvenWithProLabore - realSummary.mrr);
+
   return (
     <div className="space-y-5">
       {/* Header & Scenario Switch */}
@@ -263,6 +301,110 @@ export function DreSimulatorSection({
           })}
         </div>
       </div>
+
+      {/* Realizado do Mês (Contas) vs Ponto de Equilíbrio */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Bloco Realizado */}
+        <div className="crm-surface rounded-xl p-4 sm:p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <h3 className="type-card-title text-[var(--text)]">
+                Caixa realizado · {formatMonthYearBR(currentYm)}
+              </h3>
+              <Badge tone={realizedMonth.hasData ? "success" : "neutral"}>
+                {realizedMonth.hasData ? "Realizado" : "Sem baixas no mês"}
+              </Badge>
+            </div>
+            <Link
+              href="/contas"
+              className="type-label text-[var(--primary)] hover:underline"
+            >
+              Ver Contas
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2.5">
+            <div className="rounded-lg bg-[var(--surface-muted)] border border-[var(--border)] p-3">
+              <p className="type-label text-[var(--text-muted)]">Recebido</p>
+              <p
+                className="mt-1 tabular-nums type-card-title"
+                style={{ color: "var(--success-soft-text)" }}
+              >
+                {formatCurrencyCompact(realizedMonth.revenueReceived)}
+              </p>
+            </div>
+            <div className="rounded-lg bg-[var(--surface-muted)] border border-[var(--border)] p-3">
+              <p className="type-label text-[var(--text-muted)]">Pago</p>
+              <p
+                className="mt-1 tabular-nums type-card-title"
+                style={{ color: "var(--danger-soft-text)" }}
+              >
+                {formatCurrencyCompact(realizedMonth.costsPaid)}
+              </p>
+            </div>
+            <div className="rounded-lg bg-[var(--surface-muted)] border border-[var(--border)] p-3">
+              <p className="type-label text-[var(--text-muted)]">Saldo</p>
+              <p
+                className="mt-1 tabular-nums type-card-title"
+                style={{
+                  color:
+                    realizedMonth.netRealized >= 0
+                      ? "var(--success-soft-text)"
+                      : "var(--danger-soft-text)",
+                }}
+              >
+                {formatCurrencyCompact(realizedMonth.netRealized)}
+              </p>
+            </div>
+          </div>
+
+          <p className="type-label text-[var(--text-muted)]">
+            {realizedMonth.hasData
+              ? "Calculado a partir das contas marcadas como recebidas/pagas neste mês."
+              : "Assim que marcar mensalidades ou despesas como pagas em Contas do mês, os números realizados aparecem aqui."}
+          </p>
+        </div>
+
+        {/* Bloco Ponto de Equilíbrio */}
+        <div className="crm-surface rounded-xl p-4 sm:p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Scale className="h-4 w-4 text-[var(--primary)]" />
+              <h3 className="type-card-title text-[var(--text)]">
+                Ponto de equilíbrio
+              </h3>
+            </div>
+            <Badge tone="info">Projetado</Badge>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="rounded-lg bg-[var(--surface-muted)] border border-[var(--border)] p-3">
+              <p className="type-label text-[var(--text-muted)]">
+                Equilíbrio operacional
+              </p>
+              <p className="mt-1 tabular-nums type-card-title text-[var(--text)]">
+                {formatCurrency(breakEvenOperational)}
+              </p>
+              <p className="type-label text-[var(--text-muted)]">
+                Cobre custos fixos
+              </p>
+            </div>
+            <div className="rounded-lg bg-[var(--surface-muted)] border border-[var(--border)] p-3">
+              <p className="type-label text-[var(--text-muted)]">
+                Equilíbrio + pró-labore
+              </p>
+              <p className="mt-1 tabular-nums type-card-title text-[var(--text)]">
+                {formatCurrency(breakEvenWithProLabore)}
+              </p>
+              <p className="type-label text-[var(--text-muted)]">
+                {gapToBreakEven === 0
+                  ? "MRR atual já cobre a meta"
+                  : `Faltam ${formatCurrencyCompact(gapToBreakEven)} de MRR`}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Time Occupancy & 6-Client Target Bar */}
       <section className="crm-surface rounded-xl p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -618,6 +760,7 @@ export function DreSimulatorSection({
                   Taxa receb. {formatPct(settings.default_payment_fee_pct)}
                 </p>
               </div>
+              <Badge tone="info">Projetado</Badge>
             </div>
 
             <div className="space-y-2.5 text-xs">
@@ -740,6 +883,16 @@ export function DreSimulatorSection({
           </div>
         </section>
       </div>
+
+      {/* Evolução de 6 meses: Receita recebida × Custos pagos & MRR */}
+      <MiniFlowChart
+        accounts={accounts}
+        clients={clients}
+        financeSettings={settings}
+        fixedCosts={fixedCosts}
+        mode="realizado_mrr"
+        title="Evolução de 6 meses: Receita × Custos & MRR"
+      />
     </div>
   );
 }

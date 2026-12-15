@@ -176,6 +176,12 @@ export type AccountType = "pagar" | "receber";
 export type AccountStatus = "pendente" | "pago";
 export type AccountRecurrence = "unica" | "mensal" | "anual";
 
+export const ACCOUNT_RECURRENCES: { id: AccountRecurrence; label: string }[] = [
+  { id: "unica", label: "Única" },
+  { id: "mensal", label: "Mensal" },
+  { id: "anual", label: "Anual" },
+];
+
 export const ACCOUNT_CATEGORIES_PAYABLE = [
   "Ferramentas",
   "Infraestrutura",

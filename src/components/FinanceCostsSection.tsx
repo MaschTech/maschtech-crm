@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Calculator,
@@ -9,6 +10,7 @@ import {
   Pencil,
   Plus,
   Save,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import {
@@ -42,6 +44,7 @@ interface FinanceCostsSectionProps {
   ) => Promise<void>;
   onUpdateCost: (id: string, patch: Partial<FixedCost>) => Promise<void>;
   onDeleteCost: (id: string) => Promise<void>;
+  onGenerateMonthlyAccounts?: () => Promise<void>;
 }
 
 const CATEGORY_LABEL: Record<FixedCostCategory, string> = {
@@ -81,7 +84,9 @@ export function FinanceCostsSection({
   onCreateCost,
   onUpdateCost,
   onDeleteCost,
+  onGenerateMonthlyAccounts,
 }: FinanceCostsSectionProps) {
+  const [generatingAccounts, setGeneratingAccounts] = useState(false);
   const [usdRate, setUsdRate] = useState(String(settings.usd_rate));
   const [iofSpread, setIofSpread] = useState(
     String(settings.card_iof_spread_pct)
@@ -207,6 +212,52 @@ export function FinanceCostsSection({
 
   return (
     <div className="space-y-5">
+      {/* Modelo vs Caixa Real callout + Generate Accounts CTA */}
+      <div className="crm-surface rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <p className="type-secondary font-semibold text-[var(--text)]">
+            Modelo de precificação (não é fluxo de caixa)
+          </p>
+          <p className="type-label text-[var(--text-muted)]">
+            Esta tela define o custo/hora e o preço piso dos serviços. Para acompanhar
+            vencimentos e pagamentos reais do mês, use{" "}
+            <Link
+              href="/contas"
+              className="text-[var(--primary)] font-medium hover:underline"
+            >
+              Contas do mês
+            </Link>
+            .
+          </p>
+        </div>
+
+        {onGenerateMonthlyAccounts && (
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.98 }}
+            disabled={generatingAccounts}
+            onClick={async () => {
+              setGeneratingAccounts(true);
+              try {
+                await onGenerateMonthlyAccounts();
+              } finally {
+                setGeneratingAccounts(false);
+              }
+            }}
+            className="w-full md:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] hover:border-[var(--border-strong)] px-3.5 py-2 type-label font-semibold text-[var(--text)] transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[var(--primary)]" />
+            <span>
+              {generatingAccounts
+                ? "Gerando contas..."
+                : `Gerar contas a pagar do mês (${
+                    settings.mode === "enxuto" ? "Enxuto" : "Escala"
+                  })`}
+            </span>
+          </motion.button>
+        )}
+      </div>
+
       {/* Top Scenario Switch */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
