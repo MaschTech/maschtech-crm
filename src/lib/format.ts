@@ -20,6 +20,39 @@ export function formatCurrencyCompact(value: number): string {
 }
 
 /**
+ * Mascara telefone/WhatsApp brasileiro enquanto o usuário digita.
+ */
+export function maskPhoneBR(raw: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 11);
+  if (digits.length === 0) return "";
+  if (digits.length <= 2) return `(${digits}`;
+  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  if (digits.length <= 10) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  }
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
+
+export function normalizePhoneDigits(raw: string | null | undefined): string {
+  if (!raw) return "";
+  const digits = raw.replace(/\D/g, "");
+  if (digits.startsWith("55") && digits.length >= 12) {
+    return digits.slice(2);
+  }
+  return digits;
+}
+
+export function normalizeCompanyName(raw: string | null | undefined): string {
+  if (!raw) return "";
+  return raw
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/**
  * Returns local YYYY-MM-DD for today without UTC timezone drift.
  */
 export function getTodayISO(): string {
@@ -30,6 +63,34 @@ export function getTodayISO(): string {
   return `${y}-${m}-${d}`;
 }
 
+export function addDaysISO(days: number, fromIso?: string): string {
+  const base = fromIso
+    ? (() => {
+        const [y, m, d] = fromIso.slice(0, 10).split("-").map(Number);
+        return new Date(y, (m || 1) - 1, d || 1);
+      })()
+    : new Date();
+  base.setDate(base.getDate() + days);
+  const y = base.getFullYear();
+  const m = String(base.getMonth() + 1).padStart(2, "0");
+  const d = String(base.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function addMonthsISO(months: number, fromIso?: string): string {
+  const base = fromIso
+    ? (() => {
+        const [y, m, d] = fromIso.slice(0, 10).split("-").map(Number);
+        return new Date(y, (m || 1) - 1, d || 1);
+      })()
+    : new Date();
+  base.setMonth(base.getMonth() + months);
+  const y = base.getFullYear();
+  const m = String(base.getMonth() + 1).padStart(2, "0");
+  const d = String(base.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 export function getCurrentYearMonth(): string {
   const now = new Date();
   const y = now.getFullYear();
@@ -37,11 +98,47 @@ export function getCurrentYearMonth(): string {
   return `${y}-${m}`;
 }
 
+export function shiftYearMonth(ym: string, deltaMonths: number): string {
+  const [y, m] = ym.split("-").map(Number);
+  const dt = new Date(y, (m || 1) - 1 + deltaMonths, 1);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+}
+
+export function formatMonthYearBR(ym: string): string {
+  const [y, m] = ym.split("-").map(Number);
+  if (!y || !m) return ym;
+  const dt = new Date(y, m - 1, 1);
+  const formatted = new Intl.DateTimeFormat("pt-BR", {
+    month: "long",
+    year: "numeric",
+  }).format(dt);
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+}
+
+export function formatMonthShortBR(ym: string): string {
+  const [y, m] = ym.split("-").map(Number);
+  if (!y || !m) return ym;
+  const dt = new Date(y, m - 1, 1);
+  const month = new Intl.DateTimeFormat("pt-BR", { month: "short" })
+    .format(dt)
+    .replace(".", "");
+  return `${month.charAt(0).toUpperCase()}${month.slice(1)}/${String(y).slice(2)}`;
+}
+
+export function buildDateForMonthDay(ym: string, day: number): string {
+  const [y, m] = ym.split("-").map(Number);
+  const lastDay = new Date(y, m, 0).getDate();
+  const clamped = Math.min(lastDay, Math.max(1, Math.round(day || 10)));
+  return `${y}-${String(m).padStart(2, "0")}-${String(clamped).padStart(2, "0")}`;
+}
+
 /**
  * Computes whole calendar days difference: targetDate - today.
  * Negative = overdue, 0 = today, positive = remaining days.
  */
-export function diffDaysFromToday(isoDate: string | null | undefined): number | null {
+export function diffDaysFromToday(
+  isoDate: string | null | undefined
+): number | null {
   if (!isoDate) return null;
   const parts = isoDate.slice(0, 10).split("-").map(Number);
   if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
@@ -66,20 +163,25 @@ export function formatDateShortBR(isoDate: string | null | undefined): string {
   return `${parts[2]}/${parts[1]}`;
 }
 
-export function formatDateTimeBR(isoTimestamp: string | null | undefined): string {
+export function formatDateTimeBR(
+  isoTimestamp: string | null | undefined
+): string {
   if (!isoTimestamp) return "—";
   const date = new Date(isoTimestamp);
   if (Number.isNaN(date.getTime())) return isoTimestamp;
   return new Intl.DateTimeFormat("pt-BR", {
     day: "2-digit",
     month: "2-digit",
-    year: "2-digit",
+    year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
   }).format(date);
 }
 
-export function formatElapsedSLA(openedAt: string, resolvedAt?: string | null): string {
+export function formatElapsedSLA(
+  openedAt: string,
+  resolvedAt?: string | null
+): string {
   const start = new Date(openedAt).getTime();
   const end = resolvedAt ? new Date(resolvedAt).getTime() : Date.now();
   if (Number.isNaN(start) || Number.isNaN(end)) return "—";
@@ -93,6 +195,31 @@ export function formatElapsedSLA(openedAt: string, resolvedAt?: string | null): 
   return remHours > 0 ? `${days}d ${remHours}h` : `${days}d`;
 }
 
+export function formatRemainingSLA(
+  openedAt: string,
+  slaHours: number | null | undefined
+): { label: string; breached: boolean } {
+  const targetHours = slaHours && slaHours > 0 ? slaHours : 24;
+  const start = new Date(openedAt).getTime();
+  if (Number.isNaN(start)) return { label: "—", breached: false };
+  const deadline = start + targetHours * 3600 * 1000;
+  const remainingMin = Math.floor((deadline - Date.now()) / 60000);
+  if (remainingMin < 0) {
+    const overMin = Math.abs(remainingMin);
+    const h = Math.floor(overMin / 60);
+    return {
+      label: h > 0 ? `Estourado há ${h}h` : `Estourado há ${overMin}min`,
+      breached: true,
+    };
+  }
+  const h = Math.floor(remainingMin / 60);
+  const m = remainingMin % 60;
+  return {
+    label: h > 0 ? `Restam ${h}h ${m}m` : `Restam ${m}min`,
+    breached: false,
+  };
+}
+
 export function normalizeUrl(url: string | null | undefined): string | null {
   if (!url) return null;
   const trimmed = url.trim();
@@ -104,16 +231,18 @@ export function normalizeUrl(url: string | null | undefined): string | null {
   return `https://${trimmed}`;
 }
 
-/**
- * Generates a WhatsApp wa.me/55... URL with a contextual Masch Tech message
- * pre-filled using the lead's decision maker & company name.
- */
-export function buildWhatsAppUrl(lead: Pick<Lead, "phone" | "decision_maker" | "company_name" | "stage" | "pain_points">): string | null {
+export function buildWhatsAppUrl(
+  lead: Pick<
+    Lead,
+    "phone" | "decision_maker" | "company_name" | "stage" | "pain_points"
+  >
+): string | null {
   const rawDigits = (lead.phone ?? "").replace(/\D/g, "");
   if (!rawDigits) return null;
   const fullNumber = rawDigits.startsWith("55") ? rawDigits : `55${rawDigits}`;
 
-  const firstName = lead.decision_maker.trim().split(/\s+/)[0] || lead.decision_maker;
+  const firstName =
+    lead.decision_maker.trim().split(/\s+/)[0] || lead.decision_maker;
   const company = lead.company_name.trim();
   const primaryPain = lead.pain_points?.[0];
 
@@ -144,11 +273,34 @@ export function buildWhatsAppUrl(lead: Pick<Lead, "phone" | "decision_maker" | "
   return `https://wa.me/${fullNumber}?text=${encodeURIComponent(message)}`;
 }
 
-export function buildClientWhatsAppUrl(phone: string | null | undefined, clientName: string, contactName?: string | null): string | null {
+export function buildClientWhatsAppUrl(
+  phone: string | null | undefined,
+  clientName: string,
+  contactName?: string | null
+): string | null {
   const rawDigits = (phone ?? "").replace(/\D/g, "");
   if (!rawDigits) return null;
   const fullNumber = rawDigits.startsWith("55") ? rawDigits : `55${rawDigits}`;
-  const greeting = contactName ? contactName.trim().split(/\s+/)[0] : clientName;
+  const greeting = contactName
+    ? contactName.trim().split(/\s+/)[0]
+    : clientName;
   const msg = `Olá ${greeting}, tudo bem? Aqui é da Masch Tech! Passando para acompanhar o andamento da ${clientName}.`;
+  return `https://wa.me/${fullNumber}?text=${encodeURIComponent(msg)}`;
+}
+
+export function buildCollectionWhatsAppUrl(
+  phone: string | null | undefined,
+  clientName: string,
+  contactName: string | null | undefined,
+  amount: number,
+  dueDateLabel: string
+): string | null {
+  const rawDigits = (phone ?? "").replace(/\D/g, "");
+  if (!rawDigits) return null;
+  const fullNumber = rawDigits.startsWith("55") ? rawDigits : `55${rawDigits}`;
+  const greeting = contactName
+    ? contactName.trim().split(/\s+/)[0]
+    : clientName;
+  const msg = `Olá ${greeting}, tudo bem? Aqui é da Masch Tech! Passando para lembrar da mensalidade da ${clientName} no valor de ${formatCurrency(amount)} (vencimento ${dueDateLabel}). Posso te reenviar o Pix?`;
   return `https://wa.me/${fullNumber}?text=${encodeURIComponent(msg)}`;
 }

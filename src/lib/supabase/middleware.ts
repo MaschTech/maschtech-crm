@@ -47,10 +47,15 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (user && isLoginRoute) {
-    const homeUrl = request.nextUrl.clone();
-    homeUrl.pathname = "/";
-    homeUrl.searchParams.delete("next");
-    return NextResponse.redirect(homeUrl);
+    const nextParam = request.nextUrl.searchParams.get("next");
+    const safeTarget =
+      nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
+        ? nextParam
+        : "/hoje";
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname = safeTarget;
+    targetUrl.searchParams.delete("next");
+    return NextResponse.redirect(targetUrl);
   }
 
   return supabaseResponse;

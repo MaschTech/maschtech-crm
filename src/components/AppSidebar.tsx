@@ -5,6 +5,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   LogOut,
@@ -13,9 +14,7 @@ import {
   PanelLeftOpen,
   Sun,
   X,
-  type LucideIcon,
 } from "lucide-react";
-import type { ActiveTab } from "./ExecutiveKPIs";
 import { useTheme } from "./ThemeProvider";
 import { BrandMark } from "./BrandMark";
 import { APPLE_FAST, APPLE_SHEET_SPRING, APPLE_SPRING } from "@/lib/motion";
@@ -24,15 +23,7 @@ import {
   SIDEBAR_MIN_WIDTH,
   type SidebarMode,
 } from "@/hooks/useSidebarState";
-
-export interface SidebarNavItem {
-  id: ActiveTab;
-  label: string;
-  shortLabel: string;
-  href?: string;
-  group: "operacao" | "financeiro";
-  icon: LucideIcon;
-}
+import type { CRMNavRoute, CRMRouteId } from "@/lib/navigation";
 
 interface FloatingTooltipState {
   label: string;
@@ -43,16 +34,15 @@ interface FloatingTooltipState {
 }
 
 interface AppSidebarProps {
-  navItems: SidebarNavItem[];
-  activeTab: ActiveTab;
-  badges: Partial<Record<ActiveTab, number>>;
+  routes: CRMNavRoute[];
+  activeRouteId: CRMRouteId;
+  badges: Partial<Record<CRMRouteId, number>>;
   userEmail: string;
   mode: SidebarMode;
   width: number;
   hydrated: boolean;
   isResizing: boolean;
   mobileOpen: boolean;
-  onNavigate: (tab: ActiveTab) => void;
   onCloseMobile: () => void;
   onCycleMode: () => void;
   onSetMode: (mode: SidebarMode) => void;
@@ -63,8 +53,8 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({
-  navItems,
-  activeTab,
+  routes,
+  activeRouteId,
   badges,
   userEmail,
   mode,
@@ -72,7 +62,6 @@ export function AppSidebar({
   hydrated,
   isResizing,
   mobileOpen,
-  onNavigate,
   onCloseMobile,
   onCycleMode,
   onSetMode,
@@ -84,8 +73,8 @@ export function AppSidebar({
   const { toggleTheme } = useTheme();
   const [tooltip, setTooltip] = useState<FloatingTooltipState | null>(null);
 
-  const operacaoNav = navItems.filter((i) => i.group === "operacao");
-  const financeiroNav = navItems.filter((i) => i.group === "financeiro");
+  const operacaoNav = routes.filter((i) => i.group === "operacao");
+  const financeiroNav = routes.filter((i) => i.group === "financeiro");
 
   const isCompact = mode === "compact";
   const isHidden = mode === "hidden";
@@ -125,7 +114,7 @@ export function AppSidebar({
 
   function renderNavGroup(
     title: string,
-    items: SidebarNavItem[],
+    items: CRMNavRoute[],
     layoutScope: "desktop" | "mobile",
     compactMode: boolean
   ) {
@@ -141,16 +130,15 @@ export function AppSidebar({
 
         {items.map((item) => {
           const Icon = item.icon;
-          const active = activeTab === item.id;
+          const active = activeRouteId === item.id;
           const badge = badges[item.id];
           const hasBadge = typeof badge === "number" && badge > 0;
 
           return (
-            <button
+            <Link
               key={item.id}
-              type="button"
+              href={item.href}
               onClick={() => {
-                onNavigate(item.id);
                 hideTooltip();
                 if (layoutScope === "mobile") onCloseMobile();
               }}
@@ -170,7 +158,7 @@ export function AppSidebar({
               onBlur={hideTooltip}
               aria-label={compactMode ? item.label : undefined}
               aria-current={active ? "page" : undefined}
-              className={`group relative w-full flex items-center rounded-lg text-[14px] leading-[20px] font-medium transition-colors cursor-pointer ${
+              className={`group relative w-full flex items-center rounded-lg text-[14px] leading-[20px] font-medium transition-colors ${
                 compactMode
                   ? "justify-center h-10 px-0"
                   : "justify-between gap-2 px-3 py-2"
@@ -212,7 +200,7 @@ export function AppSidebar({
               {compactMode && hasBadge && (
                 <span className="absolute right-2 top-2 z-10 h-2 w-2 rounded-full bg-[var(--primary)]" />
               )}
-            </button>
+            </Link>
           );
         })}
       </div>
@@ -260,14 +248,13 @@ export function AppSidebar({
             </button>
           ) : (
             <>
-              <button
-                type="button"
-                onClick={() => onNavigate("overview")}
-                className="min-w-0 text-left cursor-pointer rounded-lg"
+              <Link
+                href="/hoje"
+                className="min-w-0 text-left rounded-lg"
                 title="Ir para Hoje"
               >
                 <BrandMark size="sm" />
-              </button>
+              </Link>
 
               <button
                 type="button"
@@ -590,7 +577,7 @@ export function SidebarRestoreButton({
       aria-label={
         mode === "hidden" ? "Mostrar barra lateral" : "Expandir barra lateral"
       }
-      className="hidden lg:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
+      className="hidden lg:inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
     >
       <PanelLeftOpen className="h-4 w-4" />
     </button>
