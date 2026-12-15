@@ -184,3 +184,142 @@ export const PROJECT_TYPES: ProjectType[] = [
   "Sistema Web",
   "Landing Page",
 ];
+
+// ============================================================================
+// MÓDULO FINANCEIRO, PRECIFICAÇÃO & PROPOSTAS COMERCIAIS
+// ============================================================================
+
+export type FinanceMode = "enxuto" | "escala";
+
+export interface FinanceSettings {
+  id: string;
+  singleton_key?: string;
+  usd_rate: number;
+  card_iof_spread_pct: number;
+  weekly_hours: number;
+  billable_pct: number;
+  pro_labore_target: number;
+  profit_margin_pct: number;
+  default_payment_fee_pct: number;
+  mode: FinanceMode;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export const DEFAULT_FINANCE_SETTINGS: FinanceSettings = {
+  id: "default-local",
+  singleton_key: "default",
+  usd_rate: 5.8,
+  card_iof_spread_pct: 6.5,
+  weekly_hours: 40,
+  billable_pct: 70,
+  pro_labore_target: 4000,
+  profit_margin_pct: 25,
+  default_payment_fee_pct: 2.0,
+  mode: "enxuto",
+};
+
+export type FixedCostCategory =
+  | "ferramentas"
+  | "infra"
+  | "estrutura"
+  | "impostos";
+export type FixedCostCurrency = "BRL" | "USD";
+export type FixedCostPeriodicity =
+  | "mensal"
+  | "anual"
+  | "amortizacao_meses"
+  | "rateio_pct";
+
+export interface FixedCost {
+  id: string;
+  name: string;
+  category: FixedCostCategory;
+  currency: FixedCostCurrency;
+  original_value: number;
+  periodicity: FixedCostPeriodicity;
+  factor: number;
+  active_in_enxuto: boolean;
+  active_in_escala: boolean;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const FIXED_COST_CATEGORIES: { id: FixedCostCategory; label: string }[] =
+  [
+    { id: "ferramentas", label: "Ferramentas" },
+    { id: "infra", label: "Infraestrutura" },
+    { id: "estrutura", label: "Estrutura" },
+    { id: "impostos", label: "Impostos" },
+  ];
+
+export const FIXED_COST_PERIODICITIES: {
+  id: FixedCostPeriodicity;
+  label: string;
+}[] = [
+  { id: "mensal", label: "Mensal" },
+  { id: "anual", label: "Anual (÷12)" },
+  { id: "amortizacao_meses", label: "Amortização (meses)" },
+  { id: "rateio_pct", label: "Rateio (%)" },
+];
+
+export interface ServiceCatalogItem {
+  id: string;
+  name: string;
+  description: string | null;
+  setup_hours: number;
+  monthly_hours: number;
+  extra_monthly_cost: number;
+  table_setup_price: number;
+  floor_setup_price: number;
+  table_monthly_price: number;
+  floor_monthly_price: number;
+  deliverables: string[];
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export type ProposalStatus = "rascunho" | "enviada" | "aprovada" | "recusada";
+
+export interface ProposalOption {
+  id: string;
+  label: string;
+  highlighted: boolean;
+  service_id: string | null;
+  service_name: string;
+  description: string;
+  setup_hours: number;
+  monthly_hours: number;
+  extra_monthly_cost: number;
+  floor_setup_price: number;
+  floor_monthly_price: number;
+  setup_price: number;
+  monthly_price: number;
+  delivery_days: number;
+  deliverables: string[];
+  pix_discount_pct: 0 | 5 | 10;
+  fidelity_6m: boolean;
+}
+
+export interface Proposal {
+  id: string;
+  lead_id: string | null;
+  client_name: string;
+  company_name: string;
+  status: ProposalStatus;
+  options_json: ProposalOption[];
+  negotiation_notes: string | null;
+  valid_until: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const PROPOSAL_STATUSES: { id: ProposalStatus; label: string }[] = [
+  { id: "rascunho", label: "Rascunho" },
+  { id: "enviada", label: "Enviada" },
+  { id: "aprovada", label: "Aprovada" },
+  { id: "recusada", label: "Recusada" },
+];
+

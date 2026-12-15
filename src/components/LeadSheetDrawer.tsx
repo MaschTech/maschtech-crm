@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   Calendar,
   ExternalLink,
+  FileText,
   Globe,
   Instagram,
   MessageCircle,
@@ -36,6 +37,7 @@ interface LeadSheetDrawerProps {
   onUpdateLead: (id: string, patch: Partial<Lead>) => Promise<void>;
   onDeleteLead: (id: string) => Promise<void>;
   onConvertLeadToProject: (lead: Lead) => void;
+  onGenerateProposalFromLead: (lead: Lead) => void;
 }
 
 export function LeadSheetDrawer({
@@ -44,6 +46,7 @@ export function LeadSheetDrawer({
   onUpdateLead,
   onDeleteLead,
   onConvertLeadToProject,
+  onGenerateProposalFromLead,
 }: LeadSheetDrawerProps) {
   const [companyName, setCompanyName] = useState("");
   const [decisionMaker, setDecisionMaker] = useState("");
@@ -537,6 +540,18 @@ export function LeadSheetDrawer({
                     Confirmar exclusão
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onGenerateProposalFromLead(lead);
+                    onClose();
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  <span>Gerar Proposta</span>
+                </button>
 
                 <button
                   type="button"

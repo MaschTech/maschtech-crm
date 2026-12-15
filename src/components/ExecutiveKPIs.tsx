@@ -8,7 +8,15 @@ import {
   formatDateShortBR,
 } from "@/lib/format";
 
-export type ActiveTab = "overview" | "pipeline" | "projects" | "recurring";
+export type ActiveTab =
+  | "overview"
+  | "pipeline"
+  | "projects"
+  | "recurring"
+  | "finance_costs"
+  | "service_catalog"
+  | "proposals"
+  | "dre_simulator";
 
 interface ExecutiveKPIsProps {
   leads: Lead[];

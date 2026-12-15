@@ -5,22 +5,30 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
+  BookOpen,
+  Calculator,
   Database,
+  FileText,
+  FolderKanban,
   KanbanSquare,
   LayoutList,
   LogOut,
   Moon,
   RefreshCw,
   Repeat,
-  FolderKanban,
   Sun,
+  Target,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type {
+  FinanceSettings,
+  FixedCost,
   Lead,
   LeadStage,
   Project,
+  Proposal,
   RecurringClient,
+  ServiceCatalogItem,
   SupportTicket,
   SystemStatus,
 } from "@/types/database";
@@ -37,6 +45,13 @@ import { ProjectsSection } from "./ProjectsSection";
 import { CompleteProjectModal, ProjectFormModal } from "./ProjectModals";
 import { RecurringSection } from "./RecurringSection";
 import { ClientFormModal, SupportTicketModal } from "./RecurringModals";
+import { FinanceCostsSection } from "./FinanceCostsSection";
+import { ServiceCatalogSection } from "./ServiceCatalogSection";
+import {
+  ProposalsSection,
+  type ProposalDraftSeed,
+} from "./ProposalsSection";
+import { DreSimulatorSection } from "./DreSimulatorSection";
 import { ToastStack, type ToastMessage } from "./Toast";
 
 interface MaschTechOSProps {
@@ -45,39 +60,86 @@ interface MaschTechOSProps {
   initialProjects: Project[];
   initialClients: RecurringClient[];
   initialTickets: SupportTicket[];
+  initialFinanceSettings: FinanceSettings;
+  initialFixedCosts: FixedCost[];
+  initialServices: ServiceCatalogItem[];
+  initialProposals: Proposal[];
   schemaMissing?: boolean;
+  financeSchemaMissing?: boolean;
 }
 
-const NAV_ITEMS: {
+interface NavItem {
   id: ActiveTab;
   label: string;
-  mobileLabel: string;
+  shortLabel: string;
+  group: "operacao" | "financeiro";
   icon: typeof LayoutList;
-}[] = [
+}
+
+const NAV_ITEMS: NavItem[] = [
   {
     id: "overview",
     label: "Hoje",
-    mobileLabel: "Hoje",
+    shortLabel: "Hoje",
+    group: "operacao",
     icon: LayoutList,
   },
   {
     id: "pipeline",
     label: "Prospecção",
-    mobileLabel: "Funil",
+    shortLabel: "Funil",
+    group: "operacao",
     icon: KanbanSquare,
   },
   {
     id: "projects",
     label: "Produção",
-    mobileLabel: "Produção",
+    shortLabel: "Produção",
+    group: "operacao",
     icon: FolderKanban,
   },
   {
     id: "recurring",
     label: "Recorrente & SLA",
-    mobileLabel: "Carteira",
+    shortLabel: "Carteira",
+    group: "operacao",
     icon: Repeat,
   },
+  {
+    id: "finance_costs",
+    label: "Custos & Hora",
+    shortLabel: "Custos",
+    group: "financeiro",
+    icon: Calculator,
+  },
+  {
+    id: "service_catalog",
+    label: "Cardápio",
+    shortLabel: "Cardápio",
+    group: "financeiro",
+    icon: BookOpen,
+  },
+  {
+    id: "proposals",
+    label: "Propostas",
+    shortLabel: "Propostas",
+    group: "financeiro",
+    icon: FileText,
+  },
+  {
+    id: "dre_simulator",
+    label: "DRE & Meta",
+    shortLabel: "DRE & Meta",
+    group: "financeiro",
+    icon: Target,
+  },
+];
+
+const FINANCE_TABS: ActiveTab[] = [
+  "finance_costs",
+  "service_catalog",
+  "proposals",
+  "dre_simulator",
 ];
 
 export function MaschTechOS({
@@ -86,7 +148,12 @@ export function MaschTechOS({
   initialProjects,
   initialClients,
   initialTickets,
+  initialFinanceSettings,
+  initialFixedCosts,
+  initialServices,
+  initialProposals,
   schemaMissing = false,
+  financeSchemaMissing = false,
 }: MaschTechOSProps) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
@@ -97,8 +164,22 @@ export function MaschTechOS({
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [clients, setClients] = useState<RecurringClient[]>(initialClients);
   const [tickets, setTickets] = useState<SupportTicket[]>(initialTickets);
+
+  // Finance & Proposals state
+  const [financeSettings, setFinanceSettings] = useState<FinanceSettings>(
+    initialFinanceSettings
+  );
+  const [fixedCosts, setFixedCosts] = useState<FixedCost[]>(initialFixedCosts);
+  const [services, setServices] =
+    useState<ServiceCatalogItem[]>(initialServices);
+  const [proposals, setProposals] = useState<Proposal[]>(initialProposals);
+  const [proposalDraftSeed, setProposalDraftSeed] =
+    useState<ProposalDraftSeed | null>(null);
+
   const [syncing, setSyncing] = useState(false);
   const [needsSchema, setNeedsSchema] = useState(schemaMissing);
+  const [needsFinanceSchema, setNeedsFinanceSchema] =
+    useState(financeSchemaMissing);
 
   // Kanban states
   const [onlyFollowups, setOnlyFollowups] = useState(false);
@@ -151,7 +232,16 @@ export function MaschTechOS({
   async function refreshAll() {
     setSyncing(true);
     try {
-      const [leadsRes, projectsRes, clientsRes, ticketsRes] = await Promise.all([
+      const [
+        leadsRes,
+        projectsRes,
+        clientsRes,
+        ticketsRes,
+        financeSettingsRes,
+        fixedCostsRes,
+        servicesRes,
+        proposalsRes,
+      ] = await Promise.all([
         supabase
           .from("leads")
           .select("*")
@@ -168,19 +258,31 @@ export function MaschTechOS({
           .from("support_tickets")
           .select("*")
           .order("opened_at", { ascending: false }),
+        supabase.from("finance_settings").select("*").limit(1).maybeSingle(),
+        supabase
+          .from("fixed_costs")
+          .select("*")
+          .order("category", { ascending: true })
+          .order("name", { ascending: true }),
+        supabase
+          .from("service_catalog")
+          .select("*")
+          .order("created_at", { ascending: true }),
+        supabase
+          .from("proposals")
+          .select("*")
+          .order("created_at", { ascending: false }),
       ]);
 
-      const firstError =
+      const coreError =
         leadsRes.error ||
         projectsRes.error ||
         clientsRes.error ||
         ticketsRes.error;
 
-      if (firstError) {
-        if (firstError.code === "42P01") {
-          setNeedsSchema(true);
-        }
-        pushToast("error", `Erro ao sincronizar: ${firstError.message}`);
+      if (coreError) {
+        if (coreError.code === "42P01") setNeedsSchema(true);
+        pushToast("error", `Erro ao sincronizar: ${coreError.message}`);
         return;
       }
 
@@ -189,6 +291,27 @@ export function MaschTechOS({
       setProjects((projectsRes.data as Project[]) ?? []);
       setClients((clientsRes.data as RecurringClient[]) ?? []);
       setTickets((ticketsRes.data as SupportTicket[]) ?? []);
+
+      const finError =
+        financeSettingsRes.error ||
+        fixedCostsRes.error ||
+        servicesRes.error ||
+        proposalsRes.error;
+
+      if (finError) {
+        if (finError.code === "42P01") {
+          setNeedsFinanceSchema(true);
+        }
+      } else {
+        setNeedsFinanceSchema(false);
+        if (financeSettingsRes.data) {
+          setFinanceSettings(financeSettingsRes.data as FinanceSettings);
+        }
+        setFixedCosts((fixedCostsRes.data as FixedCost[]) ?? []);
+        setServices((servicesRes.data as ServiceCatalogItem[]) ?? []);
+        setProposals((proposalsRes.data as Proposal[]) ?? []);
+      }
+
       pushToast("success", "Dados atualizados.");
     } finally {
       setSyncing(false);
@@ -209,6 +332,16 @@ export function MaschTechOS({
     if (tab === "pipeline" && options?.filterFollowups !== undefined) {
       setOnlyFollowups(options.filterFollowups);
     }
+  }
+
+  function handleGenerateProposalFromLead(lead: Lead) {
+    setProposalDraftSeed({ key: `${Date.now()}-${lead.id}`, lead });
+    setActiveTab("proposals");
+  }
+
+  function handleUseServiceInNewProposal(service: ServiceCatalogItem) {
+    setProposalDraftSeed({ key: `${Date.now()}-${service.id}`, service });
+    setActiveTab("proposals");
   }
 
   // ==================== LEADS CRUD ====================
@@ -477,7 +610,7 @@ export function MaschTechOS({
     pushToast("success", "Cliente removido.");
   }
 
-  // ==================== SUPPORT TICKETS (SLA) CRUD ====================
+  // ==================== SUPPORT TICKETS CRUD ====================
   async function handleCreateTicket(
     payload: Omit<SupportTicket, "id" | "created_at" | "updated_at">
   ) {
@@ -549,62 +682,354 @@ export function MaschTechOS({
     pushToast("success", "Chamado removido.");
   }
 
+  // ==================== FINANCE SETTINGS & FIXED COSTS CRUD ====================
+  async function handleSaveFinanceSettings(patch: Partial<FinanceSettings>) {
+    const previous = financeSettings;
+    const merged = { ...financeSettings, ...patch };
+    setFinanceSettings(merged);
+
+    if (financeSettings.id === "default-local") {
+      const { data, error } = await supabase
+        .from("finance_settings")
+        .upsert(
+          {
+            singleton_key: "default",
+            usd_rate: merged.usd_rate,
+            card_iof_spread_pct: merged.card_iof_spread_pct,
+            weekly_hours: merged.weekly_hours,
+            billable_pct: merged.billable_pct,
+            pro_labore_target: merged.pro_labore_target,
+            profit_margin_pct: merged.profit_margin_pct,
+            default_payment_fee_pct: merged.default_payment_fee_pct,
+            mode: merged.mode,
+          },
+          { onConflict: "singleton_key" }
+        )
+        .select()
+        .single();
+
+      if (error) {
+        setFinanceSettings(previous);
+        pushToast("error", `Erro ao salvar premissas: ${error.message}`);
+        return;
+      }
+
+      setFinanceSettings(data as FinanceSettings);
+      pushToast("success", "Premissas financeiras atualizadas.");
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("finance_settings")
+      .update(patch)
+      .eq("id", financeSettings.id)
+      .select()
+      .single();
+
+    if (error) {
+      setFinanceSettings(previous);
+      pushToast("error", `Erro ao salvar premissas: ${error.message}`);
+      return;
+    }
+
+    setFinanceSettings(data as FinanceSettings);
+    pushToast(
+      "success",
+      patch.mode
+        ? `Cenário alterado para ${
+            patch.mode === "enxuto" ? "Enxuto" : "Escala"
+          }.`
+        : "Premissas salvas."
+    );
+  }
+
+  async function handleCreateFixedCost(
+    payload: Omit<FixedCost, "id" | "created_at" | "updated_at">
+  ) {
+    const { data, error } = await supabase
+      .from("fixed_costs")
+      .insert(payload)
+      .select()
+      .single();
+
+    if (error) {
+      pushToast("error", `Erro ao criar custo fixo: ${error.message}`);
+      return;
+    }
+
+    setFixedCosts((prev) => [...prev, data as FixedCost]);
+    pushToast("success", `"${payload.name}" adicionado aos custos.`);
+  }
+
+  async function handleUpdateFixedCost(id: string, patch: Partial<FixedCost>) {
+    const previous = fixedCosts;
+    setFixedCosts((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, ...patch } : c))
+    );
+
+    const { data, error } = await supabase
+      .from("fixed_costs")
+      .update(patch)
+      .eq("id", id)
+      .select()
+      .single();
+
+    if (error) {
+      setFixedCosts(previous);
+      pushToast("error", `Erro ao atualizar custo: ${error.message}`);
+      return;
+    }
+
+    setFixedCosts((prev) =>
+      prev.map((c) => (c.id === id ? (data as FixedCost) : c))
+    );
+  }
+
+  async function handleDeleteFixedCost(id: string) {
+    const previous = fixedCosts;
+    setFixedCosts((prev) => prev.filter((c) => c.id !== id));
+
+    const { error } = await supabase.from("fixed_costs").delete().eq("id", id);
+    if (error) {
+      setFixedCosts(previous);
+      pushToast("error", `Erro ao excluir custo: ${error.message}`);
+      return;
+    }
+    pushToast("success", "Custo removido.");
+  }
+
+  // ==================== SERVICE CATALOG CRUD ====================
+  async function handleCreateService(
+    payload: Omit<ServiceCatalogItem, "id" | "created_at" | "updated_at">
+  ) {
+    const { data, error } = await supabase
+      .from("service_catalog")
+      .insert(payload)
+      .select()
+      .single();
+
+    if (error) {
+      pushToast("error", `Erro ao criar serviço: ${error.message}`);
+      return;
+    }
+
+    setServices((prev) => [...prev, data as ServiceCatalogItem]);
+    pushToast("success", `"${payload.name}" adicionado ao cardápio.`);
+  }
+
+  async function handleUpdateService(
+    id: string,
+    patch: Partial<ServiceCatalogItem>
+  ) {
+    const previous = services;
+    setServices((prev) =>
+      prev.map((s) => (s.id === id ? { ...s, ...patch } : s))
+    );
+
+    const { data, error } = await supabase
+      .from("service_catalog")
+      .update(patch)
+      .eq("id", id)
+      .select()
+      .single();
+
+    if (error) {
+      setServices(previous);
+      pushToast("error", `Erro ao atualizar serviço: ${error.message}`);
+      return;
+    }
+
+    setServices((prev) =>
+      prev.map((s) => (s.id === id ? (data as ServiceCatalogItem) : s))
+    );
+    pushToast("success", "Serviço atualizado.");
+  }
+
+  async function handleDeleteService(id: string) {
+    const previous = services;
+    setServices((prev) => prev.filter((s) => s.id !== id));
+
+    const { error } = await supabase
+      .from("service_catalog")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      setServices(previous);
+      pushToast("error", `Erro ao excluir serviço: ${error.message}`);
+      return;
+    }
+    pushToast("success", "Serviço removido.");
+  }
+
+  // ==================== PROPOSALS CRUD ====================
+  async function handleCreateProposal(
+    payload: Omit<Proposal, "id" | "created_at" | "updated_at">
+  ): Promise<Proposal | null> {
+    const { data, error } = await supabase
+      .from("proposals")
+      .insert(payload)
+      .select()
+      .single();
+
+    if (error) {
+      pushToast("error", `Erro ao salvar proposta: ${error.message}`);
+      return null;
+    }
+
+    const created = data as Proposal;
+    setProposals((prev) => [created, ...prev]);
+    pushToast("success", `Proposta para "${payload.company_name}" salva.`);
+    return created;
+  }
+
+  async function handleUpdateProposal(id: string, patch: Partial<Proposal>) {
+    const previous = proposals;
+    setProposals((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, ...patch } : p))
+    );
+
+    const { data, error } = await supabase
+      .from("proposals")
+      .update(patch)
+      .eq("id", id)
+      .select()
+      .single();
+
+    if (error) {
+      setProposals(previous);
+      pushToast("error", `Erro ao atualizar proposta: ${error.message}`);
+      return;
+    }
+
+    setProposals((prev) =>
+      prev.map((p) => (p.id === id ? (data as Proposal) : p))
+    );
+    pushToast("success", "Proposta atualizada.");
+  }
+
+  async function handleDeleteProposal(id: string) {
+    const previous = proposals;
+    setProposals((prev) => prev.filter((p) => p.id !== id));
+
+    const { error } = await supabase.from("proposals").delete().eq("id", id);
+    if (error) {
+      setProposals(previous);
+      pushToast("error", `Erro ao excluir proposta: ${error.message}`);
+      return;
+    }
+    pushToast("success", "Proposta excluída.");
+  }
+
   const activeProjectsCount = projects.filter(
     (p) => p.status === "em_producao"
   ).length;
   const openTicketsCount = tickets.filter((t) => t.status === "aberto").length;
+  const isFinanceTab = FINANCE_TABS.includes(activeTab);
+
+  const operacaoNav = NAV_ITEMS.filter((i) => i.group === "operacao");
+  const financeiroNav = NAV_ITEMS.filter((i) => i.group === "financeiro");
 
   return (
     <div className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-[228px] lg:w-[240px] shrink-0 flex-col border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] sticky top-0 h-screen">
+      <aside className="no-print hidden md:flex md:w-[228px] lg:w-[244px] shrink-0 flex-col border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] sticky top-0 h-screen">
         {/* Official Brand Header */}
         <div className="h-14 px-4 flex items-center border-b border-[var(--border-hairline)]">
           <BrandMark />
         </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 p-2.5 space-y-0.5 overflow-y-auto">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            const badge =
-              item.id === "projects" && activeProjectsCount > 0
-                ? activeProjectsCount
-                : item.id === "recurring" && openTicketsCount > 0
-                ? openTicketsCount
-                : null;
+        {/* Navigation Groups */}
+        <nav className="flex-1 p-2.5 space-y-4 overflow-y-auto">
+          <div className="space-y-0.5">
+            <p className="px-3 pb-1 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+              Operação
+            </p>
+            {operacaoNav.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              const badge =
+                item.id === "projects" && activeProjectsCount > 0
+                  ? activeProjectsCount
+                  : item.id === "recurring" && openTicketsCount > 0
+                  ? openTicketsCount
+                  : null;
 
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNavigate(item.id)}
-                className={`relative w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer ${
-                  active
-                    ? "text-[var(--text-primary)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="sidebar-active-bg"
-                    transition={APPLE_SPRING}
-                    className="absolute inset-0 rounded-lg bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)]"
-                  />
-                )}
-                <span className="relative z-10 flex items-center gap-2.5 truncate">
-                  <Icon className="h-4 w-4 shrink-0 opacity-80" />
-                  <span className="truncate">{item.label}</span>
-                </span>
-                {badge !== null && (
-                  <span className="relative z-10 rounded px-1.5 py-0.5 font-mono text-[10px] bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-hairline)]">
-                    {badge}
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavigate(item.id)}
+                  className={`relative w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer ${
+                    active
+                      ? "text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="sidebar-active-bg"
+                      transition={APPLE_SPRING}
+                      className="absolute inset-0 rounded-lg bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)]"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-2.5 truncate">
+                    <Icon className="h-4 w-4 shrink-0 opacity-80" />
+                    <span className="truncate">{item.label}</span>
                   </span>
-                )}
-              </button>
-            );
-          })}
+                  {badge !== null && (
+                    <span className="relative z-10 rounded px-1.5 py-0.5 font-mono text-[10px] bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-hairline)]">
+                      {badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="space-y-0.5">
+            <p className="px-3 pb-1 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+              Financeiro &amp; Comercial
+            </p>
+            {financeiroNav.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              const badge =
+                item.id === "proposals" && proposals.length > 0
+                  ? proposals.length
+                  : null;
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavigate(item.id)}
+                  className={`relative w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer ${
+                    active
+                      ? "text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="sidebar-active-bg"
+                      transition={APPLE_SPRING}
+                      className="absolute inset-0 rounded-lg bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)]"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-2.5 truncate">
+                    <Icon className="h-4 w-4 shrink-0 opacity-80" />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {badge !== null && (
+                    <span className="relative z-10 rounded px-1.5 py-0.5 font-mono text-[10px] bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-hairline)]">
+                      {badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </nav>
 
         {/* Bottom Controls */}
@@ -649,7 +1074,7 @@ export function MaschTechOS({
       {/* Main Workspace */}
       <div className="flex-1 min-w-0 flex flex-col pb-20 md:pb-6">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 h-14 border-b border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-md px-4 md:px-6 flex items-center justify-between gap-3">
+        <header className="no-print sticky top-0 z-30 h-14 border-b border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-md px-4 md:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="md:hidden shrink-0">
               <BrandMark compact size="sm" />
@@ -697,11 +1122,36 @@ export function MaschTechOS({
           </div>
         </header>
 
+        {/* Mobile Sub-Navigation when inside Financeiro & Comercial */}
+        {isFinanceTab && (
+          <div className="no-print md:hidden px-4 pt-3">
+            <div className="grid grid-cols-4 gap-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-1">
+              {financeiroNav.map((item) => {
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNavigate(item.id)}
+                    className={`rounded-md py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                      active
+                        ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] font-semibold"
+                        : "text-[var(--text-secondary)]"
+                    }`}
+                  >
+                    {item.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Page Body */}
         <main className="flex-1 px-4 md:px-6 pt-4 space-y-4 max-w-[1680px] w-full mx-auto">
           {needsSchema && (
             <div
-              className="rounded-xl border p-3.5 flex items-start gap-3 text-xs"
+              className="no-print rounded-xl border p-3.5 flex items-start gap-3 text-xs"
               style={{
                 backgroundColor: "var(--status-warn-bg)",
                 borderColor: "var(--status-warn-border)",
@@ -717,7 +1167,7 @@ export function MaschTechOS({
                   style={{ color: "var(--status-warn-text)" }}
                 >
                   <AlertTriangle className="h-3.5 w-3.5" />
-                  Tabelas do Supabase ainda não criadas
+                  Tabelas base do CRM ainda não criadas
                 </p>
                 <p className="text-[var(--text-secondary)]">
                   Execute{" "}
@@ -730,13 +1180,49 @@ export function MaschTechOS({
             </div>
           )}
 
-          {/* Top Operational Strip */}
-          <ExecutiveKPIs
-            leads={leads}
-            projects={projects}
-            clients={clients}
-            onSelectTab={handleNavigate}
-          />
+          {needsFinanceSchema && isFinanceTab && (
+            <div
+              className="no-print rounded-xl border p-3.5 flex items-start gap-3 text-xs"
+              style={{
+                backgroundColor: "var(--status-warn-bg)",
+                borderColor: "var(--status-warn-border)",
+              }}
+            >
+              <Database
+                className="h-4 w-4 shrink-0 mt-0.5"
+                style={{ color: "var(--status-warn-text)" }}
+              />
+              <div className="space-y-1">
+                <p
+                  className="font-semibold flex items-center gap-1.5"
+                  style={{ color: "var(--status-warn-text)" }}
+                >
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  Migração do módulo Financeiro &amp; Propostas pendente
+                </p>
+                <p className="text-[var(--text-secondary)]">
+                  Cole e execute{" "}
+                  <code className="font-mono text-[var(--text-primary)]">
+                    supabase/migrations/finance_and_proposals.sql
+                  </code>{" "}
+                  no SQL Editor do Supabase e clique em Atualizar para carregar
+                  os custos fixos e o cardápio inicial.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Top Operational Strip (shown on Operational tabs) */}
+          {!isFinanceTab && (
+            <div className="no-print">
+              <ExecutiveKPIs
+                leads={leads}
+                projects={projects}
+                clients={clients}
+                onSelectTab={handleNavigate}
+              />
+            </div>
+          )}
 
           {/* Active Module */}
           <AnimatePresence mode="wait">
@@ -777,6 +1263,7 @@ export function MaschTechOS({
                     setConvertingLead(lead);
                     setProjectModalOpen(true);
                   }}
+                  onGenerateProposalFromLead={handleGenerateProposalFromLead}
                 />
               )}
 
@@ -824,22 +1311,88 @@ export function MaschTechOS({
                   onDeleteTicket={handleDeleteTicket}
                 />
               )}
+
+              {activeTab === "finance_costs" && (
+                <FinanceCostsSection
+                  settings={financeSettings}
+                  fixedCosts={fixedCosts}
+                  onSaveSettings={handleSaveFinanceSettings}
+                  onCreateCost={handleCreateFixedCost}
+                  onUpdateCost={handleUpdateFixedCost}
+                  onDeleteCost={handleDeleteFixedCost}
+                />
+              )}
+
+              {activeTab === "service_catalog" && (
+                <ServiceCatalogSection
+                  settings={financeSettings}
+                  fixedCosts={fixedCosts}
+                  services={services}
+                  onCreateService={handleCreateService}
+                  onUpdateService={handleUpdateService}
+                  onDeleteService={handleDeleteService}
+                  onUseInNewProposal={handleUseServiceInNewProposal}
+                />
+              )}
+
+              {activeTab === "proposals" && (
+                <ProposalsSection
+                  settings={financeSettings}
+                  fixedCosts={fixedCosts}
+                  services={services}
+                  leads={leads}
+                  proposals={proposals}
+                  draftSeed={proposalDraftSeed}
+                  onClearDraftSeed={() => setProposalDraftSeed(null)}
+                  onCreateProposal={handleCreateProposal}
+                  onUpdateProposal={handleUpdateProposal}
+                  onDeleteProposal={handleDeleteProposal}
+                  onNotify={pushToast}
+                />
+              )}
+
+              {activeTab === "dre_simulator" && (
+                <DreSimulatorSection
+                  settings={financeSettings}
+                  fixedCosts={fixedCosts}
+                  services={services}
+                  clients={clients}
+                  onSaveSettings={handleSaveFinanceSettings}
+                />
+              )}
             </motion.div>
           </AnimatePresence>
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
-      <nav className="fixed bottom-0 inset-x-0 z-40 md:hidden border-t border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-md pb-safe">
-        <div className="grid grid-cols-4 px-2 pt-1.5">
-          {NAV_ITEMS.map((item) => {
+      {/* Mobile Bottom Navigation (5 clean destinations) */}
+      <nav className="no-print fixed bottom-0 inset-x-0 z-40 md:hidden border-t border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-md pb-safe">
+        <div className="grid grid-cols-5 px-1.5 pt-1.5">
+          {[
+            { id: "overview" as const, label: "Hoje", icon: LayoutList },
+            { id: "pipeline" as const, label: "Funil", icon: KanbanSquare },
+            { id: "projects" as const, label: "Produção", icon: FolderKanban },
+            { id: "recurring" as const, label: "Carteira", icon: Repeat },
+            {
+              id: "finance_costs" as const,
+              label: "Financeiro",
+              icon: Calculator,
+              matchFinance: true,
+            },
+          ].map((item) => {
             const Icon = item.icon;
-            const active = activeTab === item.id;
+            const active = item.matchFinance
+              ? isFinanceTab
+              : activeTab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleNavigate(item.id)}
+                onClick={() =>
+                  handleNavigate(
+                    item.matchFinance && isFinanceTab ? activeTab : item.id
+                  )
+                }
                 className={`relative flex flex-col items-center justify-center gap-1 rounded-lg py-1.5 transition-colors cursor-pointer ${
                   active
                     ? "text-[var(--text-primary)]"
@@ -850,12 +1403,12 @@ export function MaschTechOS({
                   <motion.span
                     layoutId="mobile-active-bg"
                     transition={APPLE_SPRING}
-                    className="absolute inset-x-2 inset-y-0.5 rounded-lg bg-[var(--bg-surface-hover)]"
+                    className="absolute inset-x-1 inset-y-0.5 rounded-lg bg-[var(--bg-surface-hover)]"
                   />
                 )}
                 <Icon className="relative z-10 h-4 w-4" />
                 <span className="relative z-10 text-[10px] font-medium">
-                  {item.mobileLabel}
+                  {item.label}
                 </span>
               </button>
             );
@@ -874,6 +1427,7 @@ export function MaschTechOS({
           setConvertingLead(lead);
           setProjectModalOpen(true);
         }}
+        onGenerateProposalFromLead={handleGenerateProposalFromLead}
       />
 
       <NewLeadModal
@@ -921,7 +1475,9 @@ export function MaschTechOS({
         onCreateTicket={handleCreateTicket}
       />
 
-      <ToastStack toasts={toasts} onDismiss={dismissToast} />
+      <div className="no-print">
+        <ToastStack toasts={toasts} onDismiss={dismissToast} />
+      </div>
     </div>
   );
 }

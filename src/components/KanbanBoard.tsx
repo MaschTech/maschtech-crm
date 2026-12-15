@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   Calendar,
   Check,
+  FileText,
   Filter,
   GripVertical,
   MessageCircle,
@@ -36,6 +37,7 @@ interface KanbanBoardProps {
   onSelectLead: (lead: Lead) => void;
   onOpenNewLead: (defaultStage?: LeadStage) => void;
   onConvertLeadToProject: (lead: Lead) => void;
+  onGenerateProposalFromLead: (lead: Lead) => void;
 }
 
 export function KanbanBoard({
@@ -47,6 +49,7 @@ export function KanbanBoard({
   onSelectLead,
   onOpenNewLead,
   onConvertLeadToProject,
+  onGenerateProposalFromLead,
 }: KanbanBoardProps) {
   const [search, setSearch] = useState("");
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -317,25 +320,37 @@ export function KanbanBoard({
                               </p>
                             </div>
 
-                            {waUrl ? (
-                              <a
-                                href={waUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={(e) => e.stopPropagation()}
-                                title={`Abrir WhatsApp para ${lead.decision_maker}`}
-                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] transition-colors"
+                            <div
+                              className="flex items-center gap-1 shrink-0"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => onGenerateProposalFromLead(lead)}
+                                title={`Gerar Proposta para ${lead.company_name}`}
+                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
                               >
-                                <MessageCircle className="h-3.5 w-3.5" />
-                              </a>
-                            ) : (
-                              <span
-                                title="Sem telefone cadastrado"
-                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)]/35"
-                              >
-                                <MessageCircle className="h-3.5 w-3.5" />
-                              </span>
-                            )}
+                                <FileText className="h-3.5 w-3.5" />
+                              </button>
+                              {waUrl ? (
+                                <a
+                                  href={waUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title={`Abrir WhatsApp para ${lead.decision_maker}`}
+                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] transition-colors"
+                                >
+                                  <MessageCircle className="h-3.5 w-3.5" />
+                                </a>
+                              ) : (
+                                <span
+                                  title="Sem telefone cadastrado"
+                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)]/35"
+                                >
+                                  <MessageCircle className="h-3.5 w-3.5" />
+                                </span>
+                              )}
+                            </div>
                           </div>
 
                           {/* Niche & Primary Pain */}
