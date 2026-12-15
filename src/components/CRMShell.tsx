@@ -28,6 +28,7 @@ import { ShortcutsModal } from "./ShortcutsModal";
 import { ToastStack } from "./Toast";
 import { LeadSheetDrawer } from "./LeadSheetDrawer";
 import { NewLeadModal } from "./NewLeadModal";
+import { CompanyFormModal } from "./CompanyFormModal";
 import { CompleteProjectModal, ProjectFormModal } from "./ProjectModals";
 import { ClientFormModal, SupportTicketModal } from "./RecurringModals";
 
@@ -76,7 +77,10 @@ export function CRMShell({ children }: { children: ReactNode }) {
     closeNewLeadModal,
     createLead,
     openNewTaskModal,
+    newCompanyOpen,
     openNewCompanyModal,
+    closeNewCompanyModal,
+    createCompany,
     projectModalOpen,
     editingProject,
     convertingLead,
@@ -456,6 +460,12 @@ export function CRMShell({ children }: { children: ReactNode }) {
         onCreateLead={async (payload) => {
           await createLead(payload);
         }}
+      />
+
+      <CompanyFormModal
+        open={newCompanyOpen}
+        onClose={closeNewCompanyModal}
+        onCreateCompany={createCompany}
       />
 
       <ProjectFormModal
