@@ -1,6 +1,15 @@
 "use client";
 
-import { ArrowRight, Check, MessageCircle } from "lucide-react";
+import { motion } from "framer-motion";
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  FolderKanban,
+  LifeBuoy,
+  MessageCircle,
+  PhoneCall,
+} from "lucide-react";
 import type {
   Lead,
   Project,
@@ -15,6 +24,7 @@ import {
   formatElapsedSLA,
 } from "@/lib/format";
 import type { ActiveTab } from "./ExecutiveKPIs";
+import { EmptyState } from "./ui/EmptyState";
 
 interface OverviewSectionProps {
   leads: Lead[];
@@ -63,22 +73,22 @@ export function OverviewSection({
   const todayDay = new Date().getDate();
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
       {/* 1. Quem chamar hoje */}
-      <section className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] flex flex-col">
-        <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
+      <section className="crm-surface rounded-xl flex flex-col overflow-hidden">
+        <div className="px-4 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <h2 className="font-display text-sm font-semibold text-[var(--text-primary)] truncate">
               Chamar hoje
             </h2>
-            <span className="font-mono text-[11px] text-[var(--text-muted)]">
+            <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
               {dueFollowups.length}
             </span>
           </div>
           <button
             type="button"
             onClick={() => onNavigate("pipeline", { filterFollowups: true })}
-            className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
           >
             Funil <ArrowRight className="h-3 w-3" />
           </button>
@@ -86,9 +96,12 @@ export function OverviewSection({
 
         <div className="divide-y divide-[var(--border-hairline)] flex-1">
           {dueFollowups.length === 0 ? (
-            <p className="px-4 py-8 text-xs text-[var(--text-muted)]">
-              Nenhum follow-up vencido ou agendado para hoje.
-            </p>
+            <EmptyState
+              compact
+              icon={PhoneCall}
+              title="Agenda de contatos livre"
+              description="Nenhum follow-up vencido ou agendado para hoje."
+            />
           ) : (
             dueFollowups.slice(0, 7).map((lead) => {
               const days = diffDaysFromToday(lead.next_followup_date);
@@ -98,7 +111,7 @@ export function OverviewSection({
               return (
                 <div
                   key={lead.id}
-                  className="px-4 py-2.5 flex items-center justify-between gap-2 hover:bg-[var(--bg-surface-hover)] transition-colors"
+                  className="px-4 py-3 flex items-center justify-between gap-2.5 hover:bg-[var(--bg-surface-hover)] transition-colors"
                 >
                   <button
                     type="button"
@@ -130,7 +143,7 @@ export function OverviewSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       title={`WhatsApp: ${lead.decision_maker}`}
-                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
                     </a>
@@ -143,20 +156,20 @@ export function OverviewSection({
       </section>
 
       {/* 2. Entregas & Próximos Prazos */}
-      <section className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] flex flex-col">
-        <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
+      <section className="crm-surface rounded-xl flex flex-col overflow-hidden">
+        <div className="px-4 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <h2 className="font-display text-sm font-semibold text-[var(--text-primary)] truncate">
               Prazos de entrega
             </h2>
-            <span className="font-mono text-[11px] text-[var(--text-muted)]">
+            <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
               {activeProjects.length}
             </span>
           </div>
           <button
             type="button"
             onClick={() => onNavigate("projects")}
-            className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
           >
             Produção <ArrowRight className="h-3 w-3" />
           </button>
@@ -164,9 +177,12 @@ export function OverviewSection({
 
         <div className="divide-y divide-[var(--border-hairline)] flex-1">
           {activeProjects.length === 0 ? (
-            <p className="px-4 py-8 text-xs text-[var(--text-muted)]">
-              Nenhum projeto em produção no momento.
-            </p>
+            <EmptyState
+              compact
+              icon={FolderKanban}
+              title="Produção vazia"
+              description="Nenhum projeto ativo em desenvolvimento no momento."
+            />
           ) : (
             activeProjects.slice(0, 7).map((project) => {
               const days = diffDaysFromToday(project.due_date) ?? 0;
@@ -202,8 +218,8 @@ export function OverviewSection({
                         : `${days}d · ${formatDateShortBR(project.due_date)}`}
                     </span>
                   </div>
-                  <div className="mt-1.5 flex items-center gap-2.5">
-                    <div className="h-1 flex-1 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+                  <div className="mt-2 flex items-center gap-2.5">
+                    <div className="h-1.5 flex-1 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
                       <div
                         className="h-full rounded-full bg-[var(--text-primary)] transition-all duration-300"
                         style={{ width: `${pct}%` }}
@@ -221,45 +237,48 @@ export function OverviewSection({
       </section>
 
       {/* 3. Pendências de Pagamento & Chamados Abertos */}
-      <div className="space-y-4">
+      <div className="md:col-span-2 lg:col-span-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4 sm:gap-5">
         {/* Mensalidades Pendentes */}
-        <section className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)]">
-          <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
+        <section className="crm-surface rounded-xl overflow-hidden flex flex-col">
+          <div className="px-4 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 className="font-display text-sm font-semibold text-[var(--text-primary)] truncate">
                 Pagamentos pendentes
               </h2>
-              <span className="font-mono text-[11px] text-[var(--text-muted)]">
+              <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
                 {pendingClients.length}
               </span>
             </div>
             <button
               type="button"
               onClick={() => onNavigate("recurring")}
-              className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
             >
               Carteira <ArrowRight className="h-3 w-3" />
             </button>
           </div>
 
-          <div className="divide-y divide-[var(--border-hairline)]">
+          <div className="divide-y divide-[var(--border-hairline)] flex-1">
             {pendingClients.length === 0 ? (
-              <p className="px-4 py-5 text-xs text-[var(--text-muted)]">
-                Nenhuma mensalidade pendente neste mês.
-              </p>
+              <EmptyState
+                compact
+                icon={CheckCircle2}
+                title="Carteira em dia"
+                description="Nenhuma mensalidade pendente neste mês."
+              />
             ) : (
               pendingClients.slice(0, 4).map((client) => {
                 const isLate = todayDay > client.billing_day;
                 return (
                   <div
                     key={client.id}
-                    className="px-4 py-2.5 flex items-center justify-between gap-2"
+                    className="px-4 py-3 flex items-center justify-between gap-2.5 hover:bg-[var(--bg-surface-hover)] transition-colors"
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-[var(--text-primary)] truncate">
                         {client.client_name}
                       </p>
-                      <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                      <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
                         {formatCurrencyCompact(Number(client.monthly_value || 0))}{" "}
                         ·{" "}
                         <span
@@ -273,14 +292,15 @@ export function OverviewSection({
                         </span>
                       </p>
                     </div>
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={{ scale: 0.96 }}
                       onClick={() => onTogglePayment(client)}
-                      className="inline-flex items-center gap-1 rounded-md border border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
                     >
                       <Check className="h-3 w-3" />
                       Pago
-                    </button>
+                    </motion.button>
                   </div>
                 );
               })
@@ -289,56 +309,60 @@ export function OverviewSection({
         </section>
 
         {/* Chamados Abertos */}
-        <section className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)]">
-          <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
+        <section className="crm-surface rounded-xl overflow-hidden flex flex-col">
+          <div className="px-4 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 className="font-display text-sm font-semibold text-[var(--text-primary)] truncate">
                 Chamados abertos
               </h2>
-              <span className="font-mono text-[11px] text-[var(--text-muted)]">
+              <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
                 {openTickets.length}
               </span>
             </div>
             <button
               type="button"
               onClick={() => onNavigate("recurring")}
-              className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
             >
               SLA <ArrowRight className="h-3 w-3" />
             </button>
           </div>
 
-          <div className="divide-y divide-[var(--border-hairline)]">
+          <div className="divide-y divide-[var(--border-hairline)] flex-1">
             {openTickets.length === 0 ? (
-              <p className="px-4 py-5 text-xs text-[var(--text-muted)]">
-                Nenhum chamado de suporte aberto.
-              </p>
+              <EmptyState
+                compact
+                icon={LifeBuoy}
+                title="Sem chamados abertos"
+                description="Todos os clientes recorrentes estão atendidos."
+              />
             ) : (
               openTickets.slice(0, 4).map((ticket) => {
                 const client = clientMap.get(ticket.client_id);
                 return (
                   <div
                     key={ticket.id}
-                    className="px-4 py-2.5 flex items-center justify-between gap-2"
+                    className="px-4 py-3 flex items-center justify-between gap-2.5 hover:bg-[var(--bg-surface-hover)] transition-colors"
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-[var(--text-primary)] truncate">
                         {ticket.title}
                       </p>
-                      <p className="text-[11px] text-[var(--text-muted)] truncate">
+                      <p className="mt-0.5 text-[11px] text-[var(--text-muted)] truncate">
                         {client?.client_name ?? "Cliente"} ·{" "}
                         <span className="font-mono">
                           {formatElapsedSLA(ticket.opened_at)}
                         </span>
                       </p>
                     </div>
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={{ scale: 0.96 }}
                       onClick={() => onResolveTicket(ticket)}
-                      className="rounded-md border border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
+                      className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
                     >
                       Resolver
-                    </button>
+                    </motion.button>
                   </div>
                 );
               })

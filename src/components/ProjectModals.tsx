@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Plus, Save, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { CheckCircle2, Plus, Save } from "lucide-react";
 import {
   DEFAULT_PROJECT_CHECKLIST,
   PROJECT_TYPES,
@@ -12,7 +12,7 @@ import {
   type RecurringClient,
 } from "@/types/database";
 import { getTodayISO } from "@/lib/format";
-import { APPLE_MODAL } from "@/lib/motion";
+import { ModalShell } from "./ui/ModalShell";
 
 function addDaysISO(days: number): string {
   const date = new Date();
@@ -136,217 +136,192 @@ export function ProjectFormModal({
     }
   }
 
+  const title = editingProject
+    ? "Editar projeto"
+    : convertingLead
+    ? "Mover lead para produção"
+    : "Novo projeto";
+
   return (
-    <AnimatePresence>
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+    <ModalShell
+      open={open}
+      onClose={onClose}
+      title={title}
+      maxWidthClass="max-w-lg"
+      footer={
+        <>
+          <button
+            type="button"
             onClick={onClose}
-            className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
-          />
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 6 }}
-            transition={APPLE_MODAL}
-            className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-2xl"
+            className="rounded-lg border border-[var(--border-hairline)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
-            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-3.5">
-              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                {editingProject
-                  ? "Editar projeto"
-                  : convertingLead
-                  ? "Mover lead para produção"
-                  : "Novo projeto"}
-              </h2>
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Cliente *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    autoFocus
-                    value={clientName}
-                    onChange={(e) => setClientName(e.target.value)}
-                    placeholder="Ex: Clínica Odonto Vida"
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Tipo *
-                  </label>
-                  <select
-                    value={projectType}
-                    onChange={(e) =>
-                      setProjectType(e.target.value as ProjectType)
-                    }
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  >
-                    {PROJECT_TYPES.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Responsável
-                  </label>
-                  <input
-                    type="text"
-                    value={decisionMaker}
-                    onChange={(e) => setDecisionMaker(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Data de entrega *
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={dueDate}
-                    onChange={(e) => setDueDate(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Setup (R$)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={setupValue}
-                    onChange={(e) => setSetupValue(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Mensal (R$)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={monthlyValue}
-                    onChange={(e) => setMonthlyValue(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    WhatsApp
-                  </label>
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="11999998888"
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Repositório GitHub
-                  </label>
-                  <input
-                    type="text"
-                    value={githubUrl}
-                    onChange={(e) => setGithubUrl(e.target.value)}
-                    placeholder="https://github.com/..."
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    URL Homologação
-                  </label>
-                  <input
-                    type="text"
-                    value={stagingUrl}
-                    onChange={(e) => setStagingUrl(e.target.value)}
-                    placeholder="https://cliente.vercel.app"
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Observações
-                </label>
-                <textarea
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Domínio, acessos DNS, escopo..."
-                  className="w-full resize-none rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-hairline)]">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="rounded-lg border border-[var(--border-hairline)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
-                >
-                  {editingProject ? (
-                    <Save className="h-3.5 w-3.5" />
-                  ) : (
-                    <Plus className="h-3.5 w-3.5" />
-                  )}
-                  <span>
-                    {submitting
-                      ? "Salvando..."
-                      : editingProject
-                      ? "Salvar"
-                      : "Iniciar produção"}
-                  </span>
-                </button>
-              </div>
-            </form>
-          </motion.div>
+            Cancelar
+          </button>
+          <motion.button
+            type="submit"
+            form="project-form"
+            whileTap={{ scale: 0.98 }}
+            disabled={submitting}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+          >
+            {editingProject ? (
+              <Save className="h-3.5 w-3.5" />
+            ) : (
+              <Plus className="h-3.5 w-3.5" />
+            )}
+            <span>
+              {submitting
+                ? "Salvando..."
+                : editingProject
+                ? "Salvar"
+                : "Iniciar produção"}
+            </span>
+          </motion.button>
+        </>
+      }
+    >
+      <form id="project-form" onSubmit={handleSubmit} className="space-y-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Cliente *
+            </label>
+            <input
+              type="text"
+              required
+              autoFocus
+              value={clientName}
+              onChange={(e) => setClientName(e.target.value)}
+              placeholder="Ex: Clínica Odonto Vida"
+              className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Tipo *
+            </label>
+            <select
+              value={projectType}
+              onChange={(e) => setProjectType(e.target.value as ProjectType)}
+              className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+            >
+              {PROJECT_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
-      )}
-    </AnimatePresence>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Responsável
+            </label>
+            <input
+              type="text"
+              value={decisionMaker}
+              onChange={(e) => setDecisionMaker(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Data de entrega *
+            </label>
+            <input
+              type="date"
+              required
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Setup (R$)
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={setupValue}
+              onChange={(e) => setSetupValue(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Mensal (R$)
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={monthlyValue}
+              onChange={(e) => setMonthlyValue(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              WhatsApp
+            </label>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="11999998888"
+              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Repositório GitHub
+            </label>
+            <input
+              type="text"
+              value={githubUrl}
+              onChange={(e) => setGithubUrl(e.target.value)}
+              placeholder="https://github.com/..."
+              className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              URL Homologação
+            </label>
+            <input
+              type="text"
+              value={stagingUrl}
+              onChange={(e) => setStagingUrl(e.target.value)}
+              placeholder="https://cliente.vercel.app"
+              className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            Observações
+          </label>
+          <textarea
+            rows={2}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Domínio, acessos DNS, escopo..."
+            className="crm-input w-full resize-none rounded-lg px-3 py-2 text-xs"
+          />
+        </div>
+      </form>
+    </ModalShell>
   );
 }
 
@@ -404,121 +379,96 @@ export function CompleteProjectModal({
   }
 
   return (
-    <AnimatePresence>
-      {project && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+    <ModalShell
+      open={Boolean(project)}
+      onClose={onClose}
+      title="Concluir entrega e mover para recorrente"
+      subtitle={project?.client_name}
+      maxWidthClass="max-w-md"
+      footer={
+        <>
+          <button
+            type="button"
             onClick={onClose}
-            className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
-          />
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 6 }}
-            transition={APPLE_MODAL}
-            className="relative z-10 w-full max-w-md rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-2xl"
+            className="rounded-lg border border-[var(--border-hairline)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
-            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-3.5">
-              <div>
-                <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                  Concluir entrega e mover para recorrente
-                </h2>
-                <p className="text-[11px] text-[var(--text-muted)]">
-                  {project.client_name}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Plano / Serviço *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={planService}
-                  onChange={(e) => setPlanService(e.target.value)}
-                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Valor mensal (R$) *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min="0"
-                    step="0.01"
-                    value={monthlyValue}
-                    onChange={(e) => setMonthlyValue(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Dia vencimento *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min="1"
-                    max="31"
-                    value={billingDay}
-                    onChange={(e) => setBillingDay(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  URL em produção
-                </label>
-                <input
-                  type="text"
-                  value={liveUrl}
-                  onChange={(e) => setLiveUrl(e.target.value)}
-                  placeholder="https://cliente.com.br"
-                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-hairline)]">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="rounded-lg border border-[var(--border-hairline)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>{submitting ? "Salvando..." : "Confirmar"}</span>
-                </button>
-              </div>
-            </form>
-          </motion.div>
+            Cancelar
+          </button>
+          <motion.button
+            type="submit"
+            form="complete-project-form"
+            whileTap={{ scale: 0.98 }}
+            disabled={submitting}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+          >
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            <span>{submitting ? "Salvando..." : "Confirmar"}</span>
+          </motion.button>
+        </>
+      }
+    >
+      <form
+        id="complete-project-form"
+        onSubmit={handleSubmit}
+        className="space-y-3.5"
+      >
+        <div className="space-y-1">
+          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            Plano / Serviço *
+          </label>
+          <input
+            type="text"
+            required
+            value={planService}
+            onChange={(e) => setPlanService(e.target.value)}
+            className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+          />
         </div>
-      )}
-    </AnimatePresence>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Valor mensal (R$) *
+            </label>
+            <input
+              type="number"
+              required
+              min="0"
+              step="0.01"
+              value={monthlyValue}
+              onChange={(e) => setMonthlyValue(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Dia vencimento *
+            </label>
+            <input
+              type="number"
+              required
+              min="1"
+              max="31"
+              value={billingDay}
+              onChange={(e) => setBillingDay(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            URL em produção
+          </label>
+          <input
+            type="text"
+            value={liveUrl}
+            onChange={(e) => setLiveUrl(e.target.value)}
+            placeholder="https://cliente.com.br"
+            className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+          />
+        </div>
+      </form>
+    </ModalShell>
   );
 }

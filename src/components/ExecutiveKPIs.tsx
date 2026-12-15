@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import type { Lead, Project, RecurringClient } from "@/types/database";
 import {
   diffDaysFromToday,
@@ -97,22 +98,23 @@ export function ExecutiveKPIs({
   return (
     <section
       aria-label="Resumo Operacional"
-      className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] overflow-hidden"
+      className="crm-surface rounded-xl overflow-hidden"
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px bg-[var(--border-hairline)]">
         {/* 1. MRR Ativo */}
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.995 }}
           onClick={() => onSelectTab("recurring")}
-          className="text-left px-4 py-3.5 hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+          className="text-left bg-[var(--bg-surface)] px-4 sm:px-5 py-4 hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
               MRR Ativo
             </span>
             {activeClients.length > 0 && (
               <span
-                className="font-mono text-[11px]"
+                className="font-mono text-[11px] font-medium shrink-0"
                 style={{
                   color:
                     pendingCount > 0
@@ -124,10 +126,10 @@ export function ExecutiveKPIs({
               </span>
             )}
           </div>
-          <p className="mt-1.5 font-mono text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <p className="mt-2 font-mono text-xl sm:text-[22px] font-semibold tracking-tight text-[var(--text-primary)]">
             {formatCurrency(mrr)}
           </p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+          <p className="mt-1 text-[11px] text-[var(--text-muted)] truncate">
             {activeClients.length === 0
               ? "Sem clientes recorrentes"
               : pendingCount > 0
@@ -138,45 +140,47 @@ export function ExecutiveKPIs({
                 }`
               : "Todas as mensalidades pagas"}
           </p>
-        </button>
+        </motion.button>
 
         {/* 2. Pipeline em Aberto */}
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.995 }}
           onClick={() => onSelectTab("pipeline")}
-          className="text-left px-4 py-3.5 hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+          className="text-left bg-[var(--bg-surface)] px-4 sm:px-5 py-4 hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
               Pipeline em Aberto
             </span>
-            <span className="font-mono text-[11px] text-[var(--text-muted)]">
+            <span className="font-mono text-[11px] text-[var(--text-muted)] shrink-0">
               {negotiatingLeads.length}{" "}
               {negotiatingLeads.length === 1 ? "lead" : "leads"}
             </span>
           </div>
-          <p className="mt-1.5 font-mono text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <p className="mt-2 font-mono text-xl sm:text-[22px] font-semibold tracking-tight text-[var(--text-primary)]">
             {formatCurrency(pipelineTotal)}
           </p>
           <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)] truncate">
             Setup {formatCurrencyCompact(pipelineSetup)} · Mensal{" "}
             {formatCurrencyCompact(pipelineMonthly)}
           </p>
-        </button>
+        </motion.button>
 
         {/* 3. Entregas Ativas & Próximo Prazo */}
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.995 }}
           onClick={() => onSelectTab("projects")}
-          className="text-left px-4 py-3.5 hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer sm:border-t xl:border-t-0"
+          className="text-left bg-[var(--bg-surface)] px-4 sm:px-5 py-4 hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
               Entregas Ativas
             </span>
             {nearestProject && nearestDays !== null && (
               <span
-                className="rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium"
+                className="rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-medium shrink-0"
                 style={deadlineStatusStyle}
               >
                 {nearestDays < 0
@@ -189,7 +193,7 @@ export function ExecutiveKPIs({
               </span>
             )}
           </div>
-          <p className="mt-1.5 font-mono text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <p className="mt-2 font-mono text-xl sm:text-[22px] font-semibold tracking-tight text-[var(--text-primary)]">
             {activeProjects.length}
           </p>
           <p className="mt-1 text-[11px] text-[var(--text-muted)] truncate">
@@ -197,21 +201,22 @@ export function ExecutiveKPIs({
               ? `Próx.: ${nearestProject.client_name}`
               : "Nenhuma entrega em andamento"}
           </p>
-        </button>
+        </motion.button>
 
         {/* 4. Follow-ups Hoje / Atrasados */}
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.995 }}
           onClick={() => onSelectTab("pipeline", { filterFollowups: true })}
-          className="text-left px-4 py-3.5 hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer sm:border-t xl:border-t-0"
+          className="text-left bg-[var(--bg-surface)] px-4 sm:px-5 py-4 hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
               Follow-ups Hoje
             </span>
             {overdueFollowups.length > 0 ? (
               <span
-                className="rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium"
+                className="rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-medium shrink-0"
                 style={{
                   color: "var(--status-danger-text)",
                   backgroundColor: "var(--status-danger-bg)",
@@ -223,7 +228,7 @@ export function ExecutiveKPIs({
               </span>
             ) : dueFollowups.length > 0 ? (
               <span
-                className="rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium"
+                className="rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-medium shrink-0"
                 style={{
                   color: "var(--status-warn-text)",
                   backgroundColor: "var(--status-warn-bg)",
@@ -234,22 +239,22 @@ export function ExecutiveKPIs({
               </span>
             ) : (
               <span
-                className="font-mono text-[11px]"
+                className="font-mono text-[11px] font-medium shrink-0"
                 style={{ color: "var(--status-ok-text)" }}
               >
                 Em dia
               </span>
             )}
           </div>
-          <p className="mt-1.5 font-mono text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <p className="mt-2 font-mono text-xl sm:text-[22px] font-semibold tracking-tight text-[var(--text-primary)]">
             {dueFollowups.length}
           </p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+          <p className="mt-1 text-[11px] text-[var(--text-muted)] truncate">
             {dueFollowups.length === 0
               ? "Nenhum contato pendente hoje"
               : "Abrir fila filtrada no funil"}
           </p>
-        </button>
+        </motion.button>
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Copy, Printer, X } from "lucide-react";
 import type { ProposalOption } from "@/types/database";
@@ -28,13 +29,33 @@ export function ProposalPrintModal({
 }: ProposalPrintModalProps) {
   const hasFidelity = options.some((o) => o.fidelity_6m);
 
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, onClose]);
+
   return (
     <AnimatePresence>
       {open && (
-        <div className="proposal-print-root fixed inset-0 z-[70] flex flex-col bg-black/70 backdrop-blur-[2px] overflow-y-auto p-3 sm:p-6">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pré-visualização da Proposta Comercial"
+          className="proposal-print-root fixed inset-0 z-[70] flex flex-col bg-black/70 backdrop-blur-[2px] overflow-y-auto p-2.5 sm:p-6"
+        >
           {/* Action Toolbar (hidden when printing) */}
-          <div className="no-print mx-auto mb-4 w-full max-w-[210mm] flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] px-4 py-2.5">
-            <div>
+          <div className="no-print mx-auto mb-3 sm:mb-4 w-full max-w-[210mm] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl crm-elevated px-4 py-3">
+            <div className="min-w-0">
               <p className="font-display text-xs font-bold text-[var(--text-primary)]">
                 Pré-visualização A4 — Proposta Comercial
               </p>
@@ -43,31 +64,34 @@ export function ProposalPrintModal({
                 piso)
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <button
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.98 }}
                 onClick={onCopyWhatsApp}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
               >
                 <Copy className="h-3.5 w-3.5" />
                 <span>Copiar WhatsApp</span>
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.98 }}
                 onClick={() => window.print()}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
               >
                 <Printer className="h-3.5 w-3.5" />
                 <span>Imprimir / Salvar PDF</span>
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.92 }}
                 onClick={onClose}
                 aria-label="Fechar pré-visualização"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer"
               >
                 <X className="h-4 w-4" />
-              </button>
+              </motion.button>
             </div>
           </div>
 
@@ -77,7 +101,7 @@ export function ProposalPrintModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={APPLE_MODAL}
-            className="proposal-print-root mx-auto w-full max-w-[210mm] rounded-xl bg-white text-[#0F172A] shadow-2xl border border-[#E2E8F0] p-6 sm:p-10 space-y-7"
+            className="proposal-print-root mx-auto w-full max-w-[210mm] rounded-xl bg-white text-[#0F172A] shadow-2xl border border-[#E2E8F0] p-5 sm:p-10 space-y-6 sm:space-y-7"
           >
             {/* Brand Header */}
             <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E8F0] pb-5">
@@ -89,7 +113,7 @@ export function ProposalPrintModal({
                 />
               </div>
 
-              <div className="text-right">
+              <div className="text-left sm:text-right">
                 <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#475569]">
                   Proposta Comercial
                 </p>
@@ -109,13 +133,17 @@ export function ProposalPrintModal({
               <p className="font-mono text-[10px] uppercase tracking-wider text-[#475569]">
                 Preparada para
               </p>
-              <h1 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-[#0F172A]">
+              <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-[-0.03em] text-[#0F172A]">
                 {companyName || "Cliente"}
               </h1>
               <p className="text-sm text-[#475569]">
-                A/C <strong className="text-[#0F172A]">{clientName || "Responsável"}</strong> —
-                Soluções digitais sob medida desenvolvidas pela MaschTech com foco
-                em posicionamento, prazo rigoroso e acompanhamento no pós-venda.
+                A/C{" "}
+                <strong className="text-[#0F172A]">
+                  {clientName || "Responsável"}
+                </strong>{" "}
+                — Soluções digitais sob medida desenvolvidas pela MaschTech com
+                foco em posicionamento, prazo rigoroso e acompanhamento no
+                pós-venda.
               </p>
             </section>
 
@@ -132,7 +160,7 @@ export function ProposalPrintModal({
                   options.length === 2
                     ? "sm:grid-cols-2"
                     : options.length >= 3
-                    ? "sm:grid-cols-3"
+                    ? "md:grid-cols-3"
                     : ""
                 }`}
               >
@@ -170,7 +198,6 @@ export function ProposalPrintModal({
                           )}
                         </div>
 
-                        {/* Deliverables */}
                         {opt.deliverables.length > 0 && (
                           <ul className="space-y-1.5 pt-2 border-t border-[#E2E8F0]">
                             {opt.deliverables.map((item, i) => (
@@ -186,7 +213,6 @@ export function ProposalPrintModal({
                         )}
                       </div>
 
-                      {/* Pricing Footer */}
                       <div className="pt-4 border-t border-[#E2E8F0] space-y-2">
                         {opt.setup_price > 0 && (
                           <div>

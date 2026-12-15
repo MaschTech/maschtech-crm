@@ -17,7 +17,7 @@ interface ToastStackProps {
 
 export function ToastStack({ toasts, onDismiss }: ToastStackProps) {
   return (
-    <div className="pointer-events-none fixed bottom-20 md:bottom-5 right-4 z-[80] flex flex-col gap-2 w-[calc(100vw-2rem)] max-w-sm">
+    <div className="pointer-events-none fixed bottom-4 sm:bottom-5 right-4 sm:right-5 z-[80] flex flex-col gap-2 w-[calc(100vw-2rem)] max-w-sm pb-safe">
       <AnimatePresence mode="popLayout">
         {toasts.map((toast) => (
           <motion.div
@@ -27,7 +27,7 @@ export function ToastStack({ toasts, onDismiss }: ToastStackProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.97 }}
             transition={APPLE_SPRING}
-            className="pointer-events-auto flex items-center gap-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] px-3.5 py-2.5 shadow-lg"
+            className="pointer-events-auto flex items-center gap-2.5 rounded-xl crm-elevated px-3.5 py-2.5"
           >
             {toast.type === "success" ? (
               <Check

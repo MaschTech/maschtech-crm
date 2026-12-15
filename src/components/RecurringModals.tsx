@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Plus, Save, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { Plus, Save } from "lucide-react";
 import type {
   RecurringClient,
   SupportTicket,
   SystemStatus,
   TicketPriority,
 } from "@/types/database";
-import { APPLE_MODAL } from "@/lib/motion";
+import { ModalShell } from "./ui/ModalShell";
 
 interface ClientFormModalProps {
   open: boolean;
@@ -104,186 +104,159 @@ export function ClientFormModal({
   }
 
   return (
-    <AnimatePresence>
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+    <ModalShell
+      open={open}
+      onClose={onClose}
+      title={editingClient ? "Editar cliente" : "Novo cliente recorrente"}
+      maxWidthClass="max-w-lg"
+      footer={
+        <>
+          <button
+            type="button"
             onClick={onClose}
-            className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
-          />
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 6 }}
-            transition={APPLE_MODAL}
-            className="relative z-10 w-full max-w-lg rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-2xl"
+            className="rounded-lg border border-[var(--border-hairline)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
-            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-3.5">
-              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                {editingClient ? "Editar cliente" : "Novo cliente recorrente"}
-              </h2>
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Cliente *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    autoFocus
-                    value={clientName}
-                    onChange={(e) => setClientName(e.target.value)}
-                    placeholder="Ex: Studio Beleza Real"
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Contato
-                  </label>
-                  <input
-                    type="text"
-                    value={contactName}
-                    onChange={(e) => setContactName(e.target.value)}
-                    placeholder="Ex: Mariana Costa"
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Plano / Serviço *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={planService}
-                    onChange={(e) => setPlanService(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    WhatsApp
-                  </label>
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="11999998888"
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Mensal (R$) *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min="0"
-                    step="0.01"
-                    value={monthlyValue}
-                    onChange={(e) => setMonthlyValue(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Dia venc. *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min="1"
-                    max="31"
-                    value={billingDay}
-                    onChange={(e) => setBillingDay(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Sistema
-                  </label>
-                  <select
-                    value={systemStatus}
-                    onChange={(e) =>
-                      setSystemStatus(e.target.value as SystemStatus)
-                    }
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  >
-                    <option value="online">Online</option>
-                    <option value="manutencao">Manutenção</option>
-                    <option value="instavel">Instável</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  URL em produção
-                </label>
-                <input
-                  type="text"
-                  value={liveUrl}
-                  onChange={(e) => setLiveUrl(e.target.value)}
-                  placeholder="https://cliente.com.br"
-                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-hairline)]">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="rounded-lg border border-[var(--border-hairline)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
-                >
-                  {editingClient ? (
-                    <Save className="h-3.5 w-3.5" />
-                  ) : (
-                    <Plus className="h-3.5 w-3.5" />
-                  )}
-                  <span>
-                    {submitting
-                      ? "Salvando..."
-                      : editingClient
-                      ? "Salvar"
-                      : "Adicionar"}
-                  </span>
-                </button>
-              </div>
-            </form>
-          </motion.div>
+            Cancelar
+          </button>
+          <motion.button
+            type="submit"
+            form="client-form"
+            whileTap={{ scale: 0.98 }}
+            disabled={submitting}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+          >
+            {editingClient ? (
+              <Save className="h-3.5 w-3.5" />
+            ) : (
+              <Plus className="h-3.5 w-3.5" />
+            )}
+            <span>
+              {submitting
+                ? "Salvando..."
+                : editingClient
+                ? "Salvar"
+                : "Adicionar"}
+            </span>
+          </motion.button>
+        </>
+      }
+    >
+      <form id="client-form" onSubmit={handleSubmit} className="space-y-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Cliente *
+            </label>
+            <input
+              type="text"
+              required
+              autoFocus
+              value={clientName}
+              onChange={(e) => setClientName(e.target.value)}
+              placeholder="Ex: Studio Beleza Real"
+              className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Contato
+            </label>
+            <input
+              type="text"
+              value={contactName}
+              onChange={(e) => setContactName(e.target.value)}
+              placeholder="Ex: Mariana Costa"
+              className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+            />
+          </div>
         </div>
-      )}
-    </AnimatePresence>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Plano / Serviço *
+            </label>
+            <input
+              type="text"
+              required
+              value={planService}
+              onChange={(e) => setPlanService(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              WhatsApp
+            </label>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="11999998888"
+              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Mensal (R$) *
+            </label>
+            <input
+              type="number"
+              required
+              min="0"
+              step="0.01"
+              value={monthlyValue}
+              onChange={(e) => setMonthlyValue(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Dia venc. *
+            </label>
+            <input
+              type="number"
+              required
+              min="1"
+              max="31"
+              value={billingDay}
+              onChange={(e) => setBillingDay(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Sistema
+            </label>
+            <select
+              value={systemStatus}
+              onChange={(e) => setSystemStatus(e.target.value as SystemStatus)}
+              className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+            >
+              <option value="online">Online</option>
+              <option value="manutencao">Manutenção</option>
+              <option value="instavel">Instável</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            URL em produção
+          </label>
+          <input
+            type="text"
+            value={liveUrl}
+            onChange={(e) => setLiveUrl(e.target.value)}
+            placeholder="https://cliente.com.br"
+            className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+          />
+        </div>
+      </form>
+    </ModalShell>
   );
 }
 
@@ -339,124 +312,101 @@ export function SupportTicketModal({
   }
 
   return (
-    <AnimatePresence>
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+    <ModalShell
+      open={open}
+      onClose={onClose}
+      title="Abrir chamado de suporte"
+      maxWidthClass="max-w-md"
+      footer={
+        <>
+          <button
+            type="button"
             onClick={onClose}
-            className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
-          />
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 6 }}
-            transition={APPLE_MODAL}
-            className="relative z-10 w-full max-w-md rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-2xl"
+            className="rounded-lg border border-[var(--border-hairline)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
-            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-3.5">
-              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                Abrir chamado de suporte
-              </h2>
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Cliente *
-                  </label>
-                  <select
-                    required
-                    value={clientId}
-                    onChange={(e) => setClientId(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  >
-                    {clients.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.client_name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Prioridade
-                  </label>
-                  <select
-                    value={priority}
-                    onChange={(e) =>
-                      setPriority(e.target.value as TicketPriority)
-                    }
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  >
-                    <option value="baixa">Baixa</option>
-                    <option value="normal">Normal</option>
-                    <option value="urgente">Urgente</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Assunto *
-                </label>
-                <input
-                  type="text"
-                  required
-                  autoFocus
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Ex: Atualizar banner na página inicial"
-                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Descrição *
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Detalhes do ajuste solicitado..."
-                  className="w-full resize-none rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-hairline)]">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="rounded-lg border border-[var(--border-hairline)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>{submitting ? "Salvando..." : "Registrar"}</span>
-                </button>
-              </div>
-            </form>
-          </motion.div>
+            Cancelar
+          </button>
+          <motion.button
+            type="submit"
+            form="support-ticket-form"
+            whileTap={{ scale: 0.98 }}
+            disabled={submitting}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>{submitting ? "Salvando..." : "Registrar"}</span>
+          </motion.button>
+        </>
+      }
+    >
+      <form
+        id="support-ticket-form"
+        onSubmit={handleSubmit}
+        className="space-y-3.5"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Cliente *
+            </label>
+            <select
+              required
+              value={clientId}
+              onChange={(e) => setClientId(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+            >
+              {clients.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.client_name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Prioridade
+            </label>
+            <select
+              value={priority}
+              onChange={(e) => setPriority(e.target.value as TicketPriority)}
+              className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+            >
+              <option value="baixa">Baixa</option>
+              <option value="normal">Normal</option>
+              <option value="urgente">Urgente</option>
+            </select>
+          </div>
         </div>
-      )}
-    </AnimatePresence>
+
+        <div className="space-y-1">
+          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            Assunto *
+          </label>
+          <input
+            type="text"
+            required
+            autoFocus
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Ex: Atualizar banner na página inicial"
+            className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+          />
+        </div>
+
+        <div className="space-y-1">
+          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            Descrição *
+          </label>
+          <textarea
+            rows={3}
+            required
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Detalhes do ajuste solicitado..."
+            className="crm-input w-full resize-none rounded-lg px-3 py-2 text-xs"
+          />
+        </div>
+      </form>
+    </ModalShell>
   );
 }

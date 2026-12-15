@@ -5,12 +5,10 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { useTheme } from "@/components/ThemeProvider";
 import { APPLE_EASE } from "@/lib/motion";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { theme } = useTheme();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -59,25 +57,22 @@ export default function LoginPage() {
         transition={{ duration: 0.24, ease: APPLE_EASE }}
         className="w-full max-w-[380px]"
       >
-        {/* Official Brand Header */}
+        {/* Official Brand Header (zero-flash CSS theme switching) */}
         <div className="mb-7 flex flex-col items-center text-center">
-          {theme === "light" ? (
-            <div className="mb-4 h-11 w-[176px] overflow-hidden rounded-lg bg-white border border-[var(--border-hairline)]">
-              <img
-                src="/brand/logo-light.jpeg"
-                alt="MaschTech"
-                className="h-full w-full object-cover scale-[1.55]"
-              />
-            </div>
-          ) : (
-            <div className="mb-4 h-12 w-12 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#090D16]">
-              <img
-                src="/brand/logo-icon.jpeg"
-                alt="MaschTech"
-                className="h-full w-full object-cover scale-[1.25]"
-              />
-            </div>
-          )}
+          <div className="theme-light-only mb-4 h-11 w-[176px] overflow-hidden rounded-lg bg-white border border-[var(--border-hairline)]">
+            <img
+              src="/brand/logo-light.jpeg"
+              alt="MaschTech"
+              className="h-full w-full object-cover scale-[1.55]"
+            />
+          </div>
+          <div className="theme-dark-only mb-4 h-12 w-12 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#090D16]">
+            <img
+              src="/brand/logo-icon.jpeg"
+              alt="MaschTech"
+              className="h-full w-full object-cover scale-[1.25]"
+            />
+          </div>
 
           <h1 className="font-display text-xl font-bold tracking-[-0.03em] text-[var(--text-primary)]">
             MaschTech CRM
@@ -88,7 +83,7 @@ export default function LoginPage() {
         </div>
 
         {/* Sober Architectural Card */}
-        <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-6">
+        <div className="crm-surface rounded-xl p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
               <label
@@ -108,7 +103,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="voce@maschtech.com.br"
-                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] pl-9 pr-3 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)] transition-colors"
+                  className="crm-input w-full rounded-lg pl-9 pr-3 py-2.5 text-sm"
                 />
               </div>
             </div>
@@ -130,7 +125,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] pl-9 pr-9 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)] transition-colors"
+                  className="crm-input w-full rounded-lg pl-9 pr-9 py-2.5 text-sm"
                 />
                 <button
                   type="button"

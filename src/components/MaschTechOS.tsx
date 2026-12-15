@@ -12,7 +12,7 @@ import {
   FolderKanban,
   KanbanSquare,
   LayoutList,
-  LogOut,
+  Menu,
   Moon,
   RefreshCw,
   Repeat,
@@ -33,9 +33,15 @@ import type {
   SystemStatus,
 } from "@/types/database";
 import { getCurrentYearMonth } from "@/lib/format";
-import { APPLE_FAST, APPLE_SPRING } from "@/lib/motion";
+import { APPLE_FAST } from "@/lib/motion";
+import { useSidebarState } from "@/hooks/useSidebarState";
 import { useTheme } from "./ThemeProvider";
 import { BrandMark } from "./BrandMark";
+import {
+  AppSidebar,
+  SidebarRestoreButton,
+  type SidebarNavItem,
+} from "./AppSidebar";
 import { ExecutiveKPIs, type ActiveTab } from "./ExecutiveKPIs";
 import { OverviewSection } from "./OverviewSection";
 import { KanbanBoard } from "./KanbanBoard";
@@ -68,15 +74,7 @@ interface MaschTechOSProps {
   financeSchemaMissing?: boolean;
 }
 
-interface NavItem {
-  id: ActiveTab;
-  label: string;
-  shortLabel: string;
-  group: "operacao" | "financeiro";
-  icon: typeof LayoutList;
-}
-
-const NAV_ITEMS: NavItem[] = [
+const NAV_ITEMS: SidebarNavItem[] = [
   {
     id: "overview",
     label: "Hoje",
@@ -157,7 +155,8 @@ export function MaschTechOS({
 }: MaschTechOSProps) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
-  const { theme, toggleTheme } = useTheme();
+  const { toggleTheme } = useTheme();
+  const sidebar = useSidebarState();
 
   const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
@@ -926,229 +925,114 @@ export function MaschTechOS({
   ).length;
   const openTicketsCount = tickets.filter((t) => t.status === "aberto").length;
   const isFinanceTab = FINANCE_TABS.includes(activeTab);
+  const currentNavItem = NAV_ITEMS.find((n) => n.id === activeTab);
 
-  const operacaoNav = NAV_ITEMS.filter((i) => i.group === "operacao");
-  const financeiroNav = NAV_ITEMS.filter((i) => i.group === "financeiro");
+  const navBadges: Partial<Record<ActiveTab, number>> = {
+    projects: activeProjectsCount,
+    recurring: openTicketsCount,
+    proposals: proposals.length,
+  };
 
   return (
     <div className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] flex">
-      {/* Desktop Sidebar */}
-      <aside className="no-print hidden md:flex md:w-[228px] lg:w-[244px] shrink-0 flex-col border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] sticky top-0 h-screen">
-        {/* Official Brand Header */}
-        <div className="h-14 px-4 flex items-center border-b border-[var(--border-hairline)]">
-          <BrandMark />
-        </div>
-
-        {/* Navigation Groups */}
-        <nav className="flex-1 p-2.5 space-y-4 overflow-y-auto">
-          <div className="space-y-0.5">
-            <p className="px-3 pb-1 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-              Operação
-            </p>
-            {operacaoNav.map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.id;
-              const badge =
-                item.id === "projects" && activeProjectsCount > 0
-                  ? activeProjectsCount
-                  : item.id === "recurring" && openTicketsCount > 0
-                  ? openTicketsCount
-                  : null;
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleNavigate(item.id)}
-                  className={`relative w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer ${
-                    active
-                      ? "text-[var(--text-primary)]"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="sidebar-active-bg"
-                      transition={APPLE_SPRING}
-                      className="absolute inset-0 rounded-lg bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)]"
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-2.5 truncate">
-                    <Icon className="h-4 w-4 shrink-0 opacity-80" />
-                    <span className="truncate">{item.label}</span>
-                  </span>
-                  {badge !== null && (
-                    <span className="relative z-10 rounded px-1.5 py-0.5 font-mono text-[10px] bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-hairline)]">
-                      {badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="space-y-0.5">
-            <p className="px-3 pb-1 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-              Financeiro &amp; Comercial
-            </p>
-            {financeiroNav.map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.id;
-              const badge =
-                item.id === "proposals" && proposals.length > 0
-                  ? proposals.length
-                  : null;
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleNavigate(item.id)}
-                  className={`relative w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer ${
-                    active
-                      ? "text-[var(--text-primary)]"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="sidebar-active-bg"
-                      transition={APPLE_SPRING}
-                      className="absolute inset-0 rounded-lg bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)]"
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-2.5 truncate">
-                    <Icon className="h-4 w-4 shrink-0 opacity-80" />
-                    <span className="truncate">{item.label}</span>
-                  </span>
-                  {badge !== null && (
-                    <span className="relative z-10 rounded px-1.5 py-0.5 font-mono text-[10px] bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-hairline)]">
-                      {badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-
-        {/* Bottom Controls */}
-        <div className="p-2.5 border-t border-[var(--border-hairline)] space-y-2">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="w-full flex items-center justify-between rounded-lg hover:bg-[var(--bg-surface-hover)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-          >
-            <span className="inline-flex items-center gap-2">
-              {theme === "dark" ? (
-                <Moon className="h-3.5 w-3.5" />
-              ) : (
-                <Sun className="h-3.5 w-3.5" />
-              )}
-              <span>{theme === "dark" ? "Tema escuro" : "Tema claro"}</span>
-            </span>
-            <span className="font-mono text-[10px] text-[var(--text-muted)]">
-              {theme === "dark" ? "DARK" : "LIGHT"}
-            </span>
-          </button>
-
-          <div className="flex items-center justify-between gap-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-2.5 py-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <BrandMark compact size="sm" />
-              <p className="text-[11px] font-medium text-[var(--text-secondary)] truncate">
-                {userEmail}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              title="Sair"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      </aside>
+      {/* Smart Collapsible, Resizable Desktop Sidebar & Mobile/Tablet Drawer */}
+      <AppSidebar
+        navItems={NAV_ITEMS}
+        activeTab={activeTab}
+        badges={navBadges}
+        userEmail={userEmail}
+        mode={sidebar.mode}
+        width={sidebar.width}
+        hydrated={sidebar.hydrated}
+        isResizing={sidebar.isResizing}
+        mobileOpen={sidebar.mobileOpen}
+        onNavigate={(tab) => handleNavigate(tab)}
+        onCloseMobile={() => sidebar.setMobileOpen(false)}
+        onCycleMode={sidebar.cycleMode}
+        onSetMode={sidebar.setMode}
+        onStartResize={sidebar.startResize}
+        onResetWidth={sidebar.resetWidth}
+        onNudgeWidth={sidebar.nudgeWidth}
+        onSignOut={handleSignOut}
+      />
 
       {/* Main Workspace */}
-      <div className="flex-1 min-w-0 flex flex-col pb-20 md:pb-6">
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
         {/* Top Bar */}
-        <header className="no-print sticky top-0 z-30 h-14 border-b border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-md px-4 md:px-6 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="md:hidden shrink-0">
-              <BrandMark compact size="sm" />
-            </div>
-            <h1 className="font-display text-sm md:text-[15px] font-bold tracking-[-0.025em] truncate text-[var(--text-primary)]">
-              {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
-            </h1>
-          </div>
+        <header className="no-print sticky top-0 z-30 h-14 border-b border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-md">
+          <div className="mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-2.5 min-w-0">
+              {/* Mobile & Tablet Hamburger (< 1024px) */}
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.94 }}
+                onClick={() => sidebar.setMobileOpen(true)}
+                aria-label="Abrir menu de navegação"
+                className="flex lg:hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              >
+                <Menu className="h-4 w-4" />
+              </motion.button>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={refreshAll}
-              disabled={syncing}
-              title="Atualizar dados"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`}
+              {/* Desktop Sidebar Restore Button (when compact or hidden) */}
+              <SidebarRestoreButton
+                mode={sidebar.mode}
+                onRestore={() => sidebar.setMode("expanded")}
               />
-              <span className="hidden sm:inline">Atualizar</span>
-            </button>
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Alternar tema"
-              className="flex md:hidden h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] cursor-pointer"
-            >
-              {theme === "dark" ? (
-                <Sun className="h-4 w-4" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
-            </button>
+              <div className="lg:hidden shrink-0">
+                <BrandMark compact size="sm" />
+              </div>
 
-            <button
-              type="button"
-              onClick={handleSignOut}
-              aria-label="Sair"
-              className="flex md:hidden h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-muted)] cursor-pointer"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
+              <div className="flex items-center gap-2 min-w-0">
+                <h1 className="font-display text-sm sm:text-[15px] font-bold tracking-[-0.025em] truncate text-[var(--text-primary)]">
+                  {currentNavItem?.label}
+                </h1>
+                {currentNavItem && (
+                  <span className="hidden sm:inline-flex items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)] shrink-0">
+                    {currentNavItem.group === "operacao"
+                      ? "Operação"
+                      : "Financeiro"}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.97 }}
+                onClick={refreshAll}
+                disabled={syncing}
+                title="Atualizar dados"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-strong)] disabled:opacity-50 px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`}
+                />
+                <span className="hidden sm:inline">Atualizar</span>
+              </motion.button>
+
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.94 }}
+                onClick={toggleTheme}
+                aria-label="Alternar tema"
+                title="Alternar tema"
+                className="flex lg:hidden h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              >
+                <span className="theme-dark-only items-center justify-center">
+                  <Sun className="h-4 w-4" />
+                </span>
+                <span className="theme-light-only items-center justify-center">
+                  <Moon className="h-4 w-4" />
+                </span>
+              </motion.button>
+            </div>
           </div>
         </header>
 
-        {/* Mobile Sub-Navigation when inside Financeiro & Comercial */}
-        {isFinanceTab && (
-          <div className="no-print md:hidden px-4 pt-3">
-            <div className="grid grid-cols-4 gap-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-1">
-              {financeiroNav.map((item) => {
-                const active = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleNavigate(item.id)}
-                    className={`rounded-md py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                      active
-                        ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] font-semibold"
-                        : "text-[var(--text-secondary)]"
-                    }`}
-                  >
-                    {item.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         {/* Page Body */}
-        <main className="flex-1 px-4 md:px-6 pt-4 space-y-4 max-w-[1680px] w-full mx-auto">
+        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 sm:space-y-6">
           {needsSchema && (
             <div
               className="no-print rounded-xl border p-3.5 flex items-start gap-3 text-xs"
@@ -1364,57 +1248,6 @@ export function MaschTechOS({
           </AnimatePresence>
         </main>
       </div>
-
-      {/* Mobile Bottom Navigation (5 clean destinations) */}
-      <nav className="no-print fixed bottom-0 inset-x-0 z-40 md:hidden border-t border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-md pb-safe">
-        <div className="grid grid-cols-5 px-1.5 pt-1.5">
-          {[
-            { id: "overview" as const, label: "Hoje", icon: LayoutList },
-            { id: "pipeline" as const, label: "Funil", icon: KanbanSquare },
-            { id: "projects" as const, label: "Produção", icon: FolderKanban },
-            { id: "recurring" as const, label: "Carteira", icon: Repeat },
-            {
-              id: "finance_costs" as const,
-              label: "Financeiro",
-              icon: Calculator,
-              matchFinance: true,
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            const active = item.matchFinance
-              ? isFinanceTab
-              : activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() =>
-                  handleNavigate(
-                    item.matchFinance && isFinanceTab ? activeTab : item.id
-                  )
-                }
-                className={`relative flex flex-col items-center justify-center gap-1 rounded-lg py-1.5 transition-colors cursor-pointer ${
-                  active
-                    ? "text-[var(--text-primary)]"
-                    : "text-[var(--text-muted)]"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="mobile-active-bg"
-                    transition={APPLE_SPRING}
-                    className="absolute inset-x-1 inset-y-0.5 rounded-lg bg-[var(--bg-surface-hover)]"
-                  />
-                )}
-                <Icon className="relative z-10 h-4 w-4" />
-                <span className="relative z-10 text-[10px] font-medium">
-                  {item.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
 
       {/* Drawers & Modals */}
       <LeadSheetDrawer

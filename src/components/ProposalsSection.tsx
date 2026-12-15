@@ -35,9 +35,14 @@ import {
   getEffectivePixSetup,
   simulateClientBudget,
 } from "@/lib/finance";
-import { formatCurrency, formatCurrencyCompact, formatDateBR } from "@/lib/format";
+import {
+  formatCurrency,
+  formatCurrencyCompact,
+  formatDateBR,
+} from "@/lib/format";
 import { APPLE_FAST } from "@/lib/motion";
 import { ProposalPrintModal } from "./ProposalPrintModal";
+import { EmptyState } from "./ui/EmptyState";
 
 export interface ProposalDraftSeed {
   key: string;
@@ -95,7 +100,6 @@ export function ProposalsSection({
     [services]
   );
 
-  // Editor state
   const [editingId, setEditingId] = useState<string | null>(null);
   const [leadId, setLeadId] = useState<string>("");
   const [clientName, setClientName] = useState("");
@@ -118,14 +122,12 @@ export function ProposalsSection({
     return [];
   });
 
-  // Budget simulator ("Cliente só tem R$ X")
   const [simSetupBudget, setSimSetupBudget] = useState("");
   const [simMonthlyBudget, setSimMonthlyBudget] = useState("");
   const [saving, setSaving] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  // React to incoming draft seed from Kanban Lead or Service Catalog
   useEffect(() => {
     if (!draftSeed) return;
 
@@ -303,7 +305,6 @@ export function ProposalsSection({
     );
   }
 
-  // Budget simulator suggestions
   const budgetSuggestions = useMemo(() => {
     const maxSetup = Number(simSetupBudget);
     const maxMonthly = simMonthlyBudget ? Number(simMonthlyBudget) : null;
@@ -394,13 +395,18 @@ export function ProposalsSection({
   }, [linkedLead, clientName, companyName, options, validUntil]);
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+    <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
       {/* Left Sidebar: Saved Proposals */}
       <aside className="no-print xl:col-span-3 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-            Propostas ({proposals.length})
-          </h2>
+          <div className="flex items-center gap-2">
+            <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+              Propostas
+            </h2>
+            <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+              {proposals.length}
+            </span>
+          </div>
           <motion.button
             type="button"
             whileTap={{ scale: 0.97 }}
@@ -412,11 +418,14 @@ export function ProposalsSection({
           </motion.button>
         </div>
 
-        <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)] max-h-[540px] overflow-y-auto">
+        <div className="crm-surface rounded-xl divide-y divide-[var(--border-hairline)] max-h-[260px] xl:max-h-[600px] overflow-y-auto">
           {proposals.length === 0 ? (
-            <p className="p-4 text-xs text-[var(--text-muted)]">
-              Nenhuma proposta salva ainda. Monte uma ao lado e salve.
-            </p>
+            <EmptyState
+              compact
+              icon={FileText}
+              title="Sem propostas salvas"
+              description="Monte uma proposta ao lado e salve para acompanhar."
+            />
           ) : (
             proposals.map((prop) => {
               const active = editingId === prop.id;
@@ -444,7 +453,7 @@ export function ProposalsSection({
               return (
                 <div
                   key={prop.id}
-                  className={`p-3 transition-colors ${
+                  className={`p-3.5 transition-colors ${
                     active
                       ? "bg-[var(--bg-surface-hover)]"
                       : "hover:bg-[var(--bg-subtle)]"
@@ -459,7 +468,7 @@ export function ProposalsSection({
                       <p className="font-display text-xs font-semibold text-[var(--text-primary)] truncate">
                         {prop.company_name}
                       </p>
-                      <p className="text-[11px] text-[var(--text-muted)] truncate">
+                      <p className="mt-0.5 text-[11px] text-[var(--text-muted)] truncate">
                         {prop.client_name} · {(prop.options_json ?? []).length}{" "}
                         {(prop.options_json ?? []).length === 1
                           ? "opção"
@@ -468,7 +477,7 @@ export function ProposalsSection({
                     </button>
 
                     <span
-                      className="rounded border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)] shrink-0"
+                      className="rounded-md border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)] shrink-0"
                       style={statusStyle}
                     >
                       {PROPOSAL_STATUSES.find((s) => s.id === prop.status)
@@ -491,7 +500,7 @@ export function ProposalsSection({
                           if (editingId === prop.id) resetNewProposal();
                           setDeletingId(null);
                         }}
-                        className="rounded border px-1.5 py-0.5 text-[10px] font-medium cursor-pointer"
+                        className="rounded-md border px-1.5 py-0.5 text-[10px] font-medium cursor-pointer"
                         style={{
                           color: "var(--status-danger-text)",
                           backgroundColor: "var(--status-danger-bg)",
@@ -506,8 +515,9 @@ export function ProposalsSection({
                         onClick={() => setDeletingId(prop.id)}
                         className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                         title="Excluir proposta"
+                        aria-label={`Excluir proposta de ${prop.company_name}`}
                       >
-                        <Trash2 className="h-3 w-3" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     )}
                   </div>
@@ -519,12 +529,12 @@ export function ProposalsSection({
       </aside>
 
       {/* Main Proposal Builder */}
-      <div className="no-print xl:col-span-9 space-y-4">
+      <div className="no-print xl:col-span-9 space-y-4 sm:space-y-5">
         {/* Top Action Bar & Metadata */}
-        <section className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-4 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <section className="crm-surface rounded-xl p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-[var(--text-secondary)]" />
+              <FileText className="h-4 w-4 text-[var(--text-secondary)] shrink-0" />
               <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
                 {editingId ? "Editando Proposta" : "Nova Proposta Comercial"}
               </h2>
@@ -535,7 +545,7 @@ export function ProposalsSection({
                 type="button"
                 whileTap={{ scale: 0.98 }}
                 onClick={handleCopyWhatsApp}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
               >
                 <Copy className="h-3.5 w-3.5" />
                 <span>Copiar WhatsApp</span>
@@ -546,10 +556,10 @@ export function ProposalsSection({
                   href={directWaHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors"
                 >
                   <MessageCircle className="h-3.5 w-3.5" />
-                  <span>Enviar no WhatsApp</span>
+                  <span>Enviar WhatsApp</span>
                 </a>
               )}
 
@@ -576,15 +586,15 @@ export function ProposalsSection({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
             <div className="space-y-1">
-              <label className="text-[11px] text-[var(--text-secondary)]">
+              <label className="text-[11px] font-medium text-[var(--text-secondary)]">
                 Vincular Lead (opcional)
               </label>
               <select
                 value={leadId}
                 onChange={(e) => handleSelectLead(e.target.value)}
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
+                className="crm-input w-full rounded-lg px-2.5 py-2 text-xs"
               >
                 <option value="">Sem vínculo</option>
                 {leads.map((l) => (
@@ -596,7 +606,7 @@ export function ProposalsSection({
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] text-[var(--text-secondary)]">
+              <label className="text-[11px] font-medium text-[var(--text-secondary)]">
                 Empresa *
               </label>
               <input
@@ -604,12 +614,12 @@ export function ProposalsSection({
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 placeholder="Nome da empresa"
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
+                className="crm-input w-full rounded-lg px-2.5 py-2 text-xs"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] text-[var(--text-secondary)]">
+              <label className="text-[11px] font-medium text-[var(--text-secondary)]">
                 Decisor / Contato *
               </label>
               <input
@@ -617,18 +627,18 @@ export function ProposalsSection({
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
                 placeholder="Nome do cliente"
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
+                className="crm-input w-full rounded-lg px-2.5 py-2 text-xs"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] text-[var(--text-secondary)]">
+              <label className="text-[11px] font-medium text-[var(--text-secondary)]">
                 Status
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ProposalStatus)}
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
+                className="crm-input w-full rounded-lg px-2.5 py-2 text-xs"
               >
                 {PROPOSAL_STATUSES.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -639,36 +649,36 @@ export function ProposalsSection({
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] text-[var(--text-secondary)]">
+              <label className="text-[11px] font-medium text-[var(--text-secondary)]">
                 Validade
               </label>
               <input
                 type="date"
                 value={validUntil}
                 onChange={(e) => setValidUntil(e.target.value)}
-                className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
+                className="crm-input w-full rounded-lg px-2.5 py-2 font-mono text-xs"
               />
             </div>
           </div>
         </section>
 
         {/* Smart Negotiation Lever: "Cliente só tem R$ X" Simulator */}
-        <section className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Calculator className="h-4 w-4 text-[var(--text-secondary)]" />
+        <section className="crm-surface rounded-xl p-4 sm:p-5 space-y-3.5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-start sm:items-center gap-2.5">
+              <Calculator className="h-4 w-4 text-[var(--text-secondary)] shrink-0 mt-0.5 sm:mt-0" />
               <div>
                 <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
                   Simulador &ldquo;Cliente só tem R$ X&rdquo;
                 </h3>
-                <p className="text-[11px] text-[var(--text-muted)]">
+                <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                   Digite o teto do cliente para sugerir escopos que cabem no
                   orçamento sem operar abaixo do custo base
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:flex items-center gap-2 w-full md:w-auto shrink-0">
               <input
                 type="number"
                 min="0"
@@ -676,7 +686,7 @@ export function ProposalsSection({
                 value={simSetupBudget}
                 onChange={(e) => setSimSetupBudget(e.target.value)}
                 placeholder="Setup máx. (R$)"
-                className="w-36 rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)]"
+                className="crm-input w-full md:w-36 rounded-lg px-2.5 py-1.5 font-mono text-xs"
               />
               <input
                 type="number"
@@ -685,16 +695,16 @@ export function ProposalsSection({
                 value={simMonthlyBudget}
                 onChange={(e) => setSimMonthlyBudget(e.target.value)}
                 placeholder="Mensal máx. (opc.)"
-                className="w-36 rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)]"
+                className="crm-input w-full md:w-36 rounded-lg px-2.5 py-1.5 font-mono text-xs"
               />
             </div>
           </div>
 
           {Number(simSetupBudget) > 0 && (
-            <div className="pt-2 border-t border-[var(--border-hairline)]">
+            <div className="pt-3 border-t border-[var(--border-hairline)]">
               {budgetSuggestions.length === 0 ? (
                 <p
-                  className="text-xs"
+                  className="text-xs leading-relaxed"
                   style={{ color: "var(--status-warn-text)" }}
                 >
                   Nenhum serviço do cardápio cobre o custo base dentro de{" "}
@@ -705,14 +715,14 @@ export function ProposalsSection({
                   ou apenas gestão mensal).
                 </p>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
                   {budgetSuggestions.slice(0, 3).map((sug) => (
                     <div
                       key={sug.service.id}
-                      className="rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] p-2.5 flex flex-col justify-between gap-2"
+                      className="rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] p-3 flex flex-col justify-between gap-2.5"
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-1">
+                        <div className="flex items-center justify-between gap-1.5">
                           <span className="font-display text-xs font-semibold text-[var(--text-primary)] truncate">
                             {sug.service.name}
                           </span>
@@ -720,25 +730,26 @@ export function ProposalsSection({
                             {sug.fitLabel}
                           </span>
                         </div>
-                        <p className="mt-1 font-mono text-[11px] text-[var(--text-primary)]">
+                        <p className="mt-1 font-mono text-[11px] font-medium text-[var(--text-primary)]">
                           Setup {formatCurrencyCompact(sug.suggestedSetup)}
                           {sug.suggestedMonthly > 0 &&
                             ` + ${formatCurrencyCompact(
                               sug.suggestedMonthly
                             )}/m`}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">
+                        <p className="mt-0.5 text-[10px] text-[var(--text-muted)] leading-snug">
                           {sug.note}
                         </p>
                       </div>
 
-                      <button
+                      <motion.button
                         type="button"
+                        whileTap={{ scale: 0.98 }}
                         onClick={() => applySuggestionToProposal(sug)}
-                        className="w-full rounded-md border border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] py-1 text-[11px] font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+                        className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] py-1.5 text-[11px] font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
                       >
                         Aplicar na cotação
-                      </button>
+                      </motion.button>
                     </div>
                   ))}
                 </div>
@@ -748,30 +759,27 @@ export function ProposalsSection({
         </section>
 
         {/* Anchored Options (1 to 3) */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
+        <div className="space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
               Opções Ancoradas ({options.length}/3)
             </h3>
             {options.length < 3 && (
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.97 }}
                 onClick={addOption}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-strong)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Adicionar opção</span>
-              </button>
+              </motion.button>
             )}
           </div>
 
           <div
             className={`grid grid-cols-1 gap-4 ${
-              options.length === 2
-                ? "lg:grid-cols-2"
-                : options.length >= 3
-                ? "lg:grid-cols-3"
-                : ""
+              options.length >= 2 ? "lg:grid-cols-2" : ""
             }`}
           >
             {options.map((opt, idx) => {
@@ -785,7 +793,7 @@ export function ProposalsSection({
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={APPLE_FAST}
-                  className="rounded-xl bg-[var(--bg-surface)] border p-4 space-y-3.5 flex flex-col justify-between"
+                  className="crm-surface rounded-xl p-4 sm:p-5 space-y-3.5 flex flex-col justify-between"
                   style={{
                     borderColor:
                       guardrail.level === "below_cost"
@@ -794,14 +802,14 @@ export function ProposalsSection({
                         ? "var(--status-warn-border)"
                         : opt.highlighted
                         ? "var(--border-strong)"
-                        : "var(--border-hairline)",
+                        : undefined,
                   }}
                 >
                   <div className="space-y-3">
                     {/* Option Header */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                        <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                        <span className="font-mono text-[10px] text-[var(--text-muted)] shrink-0">
                           0{idx + 1}
                         </span>
                         <input
@@ -810,7 +818,7 @@ export function ProposalsSection({
                           onChange={(e) =>
                             updateOption(opt.id, { label: e.target.value })
                           }
-                          className="w-full rounded bg-transparent font-display text-xs font-bold text-[var(--text-primary)] focus:outline-none focus:bg-[var(--bg-input)] px-1 py-0.5"
+                          className="w-full rounded-md bg-transparent font-display text-xs font-bold text-[var(--text-primary)] focus:outline-none focus:bg-[var(--bg-input)] px-1.5 py-0.5"
                         />
                       </div>
 
@@ -819,7 +827,7 @@ export function ProposalsSection({
                           type="button"
                           onClick={() => setHighlightedOption(opt.id)}
                           title="Marcar como recomendada"
-                          className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium border transition-colors cursor-pointer ${
+                          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium border transition-colors cursor-pointer ${
                             opt.highlighted
                               ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] border-transparent"
                               : "border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -833,7 +841,8 @@ export function ProposalsSection({
                             type="button"
                             onClick={() => removeOption(opt.id)}
                             title="Remover opção"
-                            className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                            aria-label="Remover opção"
+                            className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
                           >
                             <X className="h-3.5 w-3.5" />
                           </button>
@@ -843,7 +852,7 @@ export function ProposalsSection({
 
                     {/* Service Selector */}
                     <div className="space-y-1">
-                      <label className="text-[10px] font-mono uppercase text-[var(--text-muted)]">
+                      <label className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
                         Base do Cardápio
                       </label>
                       <select
@@ -851,7 +860,7 @@ export function ProposalsSection({
                         onChange={(e) =>
                           setOptionService(opt.id, e.target.value)
                         }
-                        className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
+                        className="crm-input w-full rounded-lg px-2.5 py-2 text-xs"
                       >
                         <option value="">Personalizado</option>
                         {services.map((s) => (
@@ -864,7 +873,7 @@ export function ProposalsSection({
 
                     {/* Service Title */}
                     <div className="space-y-1">
-                      <label className="text-[10px] font-mono uppercase text-[var(--text-muted)]">
+                      <label className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
                         Título exibido ao cliente
                       </label>
                       <input
@@ -873,12 +882,12 @@ export function ProposalsSection({
                         onChange={(e) =>
                           updateOption(opt.id, { service_name: e.target.value })
                         }
-                        className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
+                        className="crm-input w-full rounded-lg px-2.5 py-2 text-xs"
                       />
                     </div>
 
                     {/* Prices + Delivery */}
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       <div className="space-y-1">
                         <label className="text-[10px] font-mono uppercase text-[var(--text-muted)]">
                           Setup (R$)
@@ -893,7 +902,7 @@ export function ProposalsSection({
                               setup_price: Number(e.target.value) || 0,
                             })
                           }
-                          className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2 py-1.5 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
+                          className="crm-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs"
                         />
                       </div>
                       <div className="space-y-1">
@@ -910,7 +919,7 @@ export function ProposalsSection({
                               monthly_price: Number(e.target.value) || 0,
                             })
                           }
-                          className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2 py-1.5 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
+                          className="crm-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs"
                         />
                       </div>
                       <div className="space-y-1">
@@ -930,14 +939,14 @@ export function ProposalsSection({
                               ),
                             })
                           }
-                          className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2 py-1.5 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
+                          className="crm-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs"
                         />
                       </div>
                     </div>
 
                     {/* Alavanca 1 (Pix 5% / 10%) & Alavanca 2 (Fidelidade 6m) */}
-                    <div className="rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] p-2.5 space-y-2">
-                      <div className="flex items-center justify-between gap-2">
+                    <div className="rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] p-3 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[11px] font-medium text-[var(--text-secondary)]">
                           Pix à vista (Setup):
                         </span>
@@ -963,7 +972,8 @@ export function ProposalsSection({
 
                       {opt.pix_discount_pct > 0 && opt.setup_price > 0 && (
                         <p className="font-mono text-[11px] text-[var(--text-primary)]">
-                          À vista no Pix: <strong>{formatCurrency(pixFinal)}</strong>{" "}
+                          À vista no Pix:{" "}
+                          <strong>{formatCurrency(pixFinal)}</strong>{" "}
                           <span className="text-[var(--text-muted)]">
                             (parcelado: {formatCurrency(opt.setup_price)})
                           </span>
@@ -982,7 +992,7 @@ export function ProposalsSection({
                         >
                           <span>Setup Piso c/ Fidelidade 6 meses</span>
                           <Check
-                            className={`h-3.5 w-3.5 ${
+                            className={`h-3.5 w-3.5 shrink-0 ${
                               opt.fidelity_6m ? "opacity-100" : "opacity-25"
                             }`}
                           />
@@ -1027,7 +1037,7 @@ export function ProposalsSection({
                         ))}
                       </div>
                     ) : (
-                      <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)] px-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-[var(--text-muted)] px-1">
                         <span>
                           Piso: {formatCurrencyCompact(opt.floor_setup_price)}
                           {opt.floor_monthly_price > 0
@@ -1044,7 +1054,7 @@ export function ProposalsSection({
 
                     {/* Editable Deliverables */}
                     <div className="space-y-1">
-                      <label className="text-[10px] font-mono uppercase text-[var(--text-muted)]">
+                      <label className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
                         Entregáveis (1 por linha)
                       </label>
                       <textarea
@@ -1057,7 +1067,7 @@ export function ProposalsSection({
                               .map((line) => line.trimEnd()),
                           })
                         }
-                        className="w-full resize-none rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-[11px] text-[var(--text-primary)] leading-relaxed focus:outline-none focus:border-[var(--border-strong)]"
+                        className="crm-input w-full resize-none rounded-lg px-2.5 py-2 text-[11px] leading-relaxed"
                       />
                     </div>
                   </div>
@@ -1068,8 +1078,8 @@ export function ProposalsSection({
         </div>
 
         {/* Internal Negotiation Notes (never exported to PDF) */}
-        <section className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-4 space-y-1.5">
-          <label className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+        <section className="crm-surface rounded-xl p-4 sm:p-5 space-y-2">
+          <label className="block font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
             Notas internas de negociação (não aparece no PDF do cliente)
           </label>
           <textarea
@@ -1077,7 +1087,7 @@ export function ProposalsSection({
             value={negotiationNotes}
             onChange={(e) => setNegotiationNotes(e.target.value)}
             placeholder="Ex: Cliente mencionou teto de R$ 1.200 no setup; oferecer opção com fidelidade de 6m se pedir desconto."
-            className="w-full resize-none rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)]"
+            className="crm-input w-full resize-none rounded-lg px-3 py-2 text-xs"
           />
         </section>
       </div>

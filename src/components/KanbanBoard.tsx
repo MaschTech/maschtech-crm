@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type DragEvent } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
   Calendar,
@@ -117,35 +117,39 @@ export function KanbanBoard({
       ? LEAD_STAGES
       : LEAD_STAGES.filter((s) => s.id === mobileStageFilter);
 
-  return (
-    <div className="space-y-3.5">
-      {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex flex-1 items-center gap-2">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar empresa, contato, nicho ou dor..."
-              className="w-full rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] pl-9 pr-8 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)] transition-colors"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
+  const isSingleMobileStage = mobileStageFilter !== "all";
 
-          <button
+  return (
+    <div className="space-y-4">
+      {/* Responsive Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="relative w-full sm:flex-1 sm:max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Buscar empresa, contato, nicho ou dor..."
+            className="crm-input w-full rounded-lg pl-9 pr-8 py-2 text-xs"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label="Limpar busca"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.98 }}
             onClick={onToggleOnlyFollowups}
-            className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer shrink-0"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer shrink-0"
             style={
               onlyFollowups
                 ? {
@@ -162,55 +166,61 @@ export function KanbanBoard({
           >
             <Filter className="h-3.5 w-3.5" />
             <span>Follow-ups hoje</span>
-          </button>
-        </div>
+          </motion.button>
 
-        <button
-          type="button"
-          onClick={() => onOpenNewLead("mapeado")}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] active:scale-[0.99] px-3.5 py-2 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          <span>Novo lead</span>
-        </button>
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.98 }}
+            onClick={() => onOpenNewLead("mapeado")}
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer shrink-0"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Novo lead</span>
+          </motion.button>
+        </div>
       </div>
 
-      {/* Mobile Stage Filter Pills */}
-      <div className="flex md:hidden items-center gap-1.5 overflow-x-auto pb-1">
+      {/* Mobile & Tablet Stage Filter Pills (< 1024px) */}
+      <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-4 px-4 sm:mx-0 sm:px-0">
         <button
           type="button"
           onClick={() => setMobileStageFilter("all")}
-          className={`shrink-0 rounded-md px-2.5 py-1 text-[11px] font-medium border transition-colors cursor-pointer ${
+          className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-medium border transition-colors cursor-pointer ${
             mobileStageFilter === "all"
-              ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] border-transparent"
+              ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] border-transparent font-semibold"
               : "bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-secondary)]"
           }`}
         >
-          Todas ({filteredLeads.length})
+          Todas{" "}
+          <span className="font-mono text-[10px] opacity-80">
+            ({filteredLeads.length})
+          </span>
         </button>
         {LEAD_STAGES.map((stage) => {
-          const count = filteredLeads.filter((l) => l.stage === stage.id).length;
+          const count = filteredLeads.filter(
+            (l) => l.stage === stage.id
+          ).length;
           return (
             <button
               key={stage.id}
               type="button"
               onClick={() => setMobileStageFilter(stage.id)}
-              className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium border transition-colors cursor-pointer ${
+              className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium border transition-colors cursor-pointer ${
                 mobileStageFilter === stage.id
-                  ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] border-transparent"
+                  ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] border-transparent font-semibold"
                   : "bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-secondary)]"
               }`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${stage.dotColor}`} />
-              {stage.shortLabel}
+              <span>{stage.shortLabel}</span>
               <span className="font-mono text-[10px] opacity-75">{count}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Kanban Columns */}
-      <div className="flex gap-3 overflow-x-auto pb-3 -mx-1 px-1 snap-x snap-mandatory md:snap-none">
+      {/* Kanban Columns — smooth horizontal scroll with snap per column on mobile/tablet */}
+      <div className="flex gap-3 sm:gap-3.5 overflow-x-auto pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 scroll-px-4 sm:scroll-px-0 snap-x snap-mandatory lg:snap-none scroll-smooth">
         {visibleStages.map((stage) => {
           const columnLeads = filteredLeads.filter((l) => l.stage === stage.id);
           const columnValue = columnLeads.reduce(
@@ -228,14 +238,18 @@ export function KanbanBoard({
                 if (dragOverStage === stage.id) setDragOverStage(null);
               }}
               onDrop={(e) => handleDrop(e, stage.id)}
-              className={`snap-start shrink-0 w-[86vw] sm:w-[296px] lg:w-[286px] rounded-xl border transition-colors flex flex-col max-h-[calc(100vh-260px)] min-h-[420px] ${
+              className={`snap-start snap-always shrink-0 rounded-xl border transition-colors flex flex-col max-h-[calc(100dvh-250px)] min-h-[420px] ${
+                isSingleMobileStage
+                  ? "w-full max-w-none lg:w-[292px]"
+                  : "w-[84vw] max-w-[320px] sm:w-[304px] lg:w-[292px]"
+              } ${
                 isOver
                   ? "bg-[var(--bg-surface-hover)] border-[var(--border-strong)]"
-                  : "bg-[var(--bg-subtle)] border-[var(--border-hairline)]"
+                  : "bg-[var(--bg-column)] border-[var(--border-hairline)]"
               }`}
             >
               {/* Column Header */}
-              <div className="px-3 py-2.5 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+              <div className="px-3.5 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span
@@ -244,27 +258,29 @@ export function KanbanBoard({
                     <h3 className="font-display text-xs font-semibold text-[var(--text-primary)] truncate">
                       {stage.label}
                     </h3>
-                    <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                    <span className="rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
                       {columnLeads.length}
                     </span>
                   </div>
-                  <p className="mt-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                  <p className="mt-1 font-mono text-[10px] text-[var(--text-muted)]">
                     {formatCurrencyCompact(columnValue)}
                   </p>
                 </div>
 
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.92 }}
                   onClick={() => onOpenNewLead(stage.id)}
                   title={`Adicionar em ${stage.label}`}
-                  className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+                  aria-label={`Adicionar lead em ${stage.label}`}
+                  className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer shrink-0"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                </button>
+                </motion.button>
               </div>
 
               {/* Column Cards */}
-              <div className="flex-1 overflow-y-auto p-2 space-y-2">
+              <div className="flex-1 overflow-y-auto p-2.5 space-y-2.5">
                 <AnimatePresence initial={false}>
                   {columnLeads.map((lead) => {
                     const followupDays = diffDaysFromToday(
@@ -297,7 +313,7 @@ export function KanbanBoard({
                           onDragStart={(e) => handleDragStart(e, lead.id)}
                           onDragEnd={handleDragEnd}
                           onClick={() => onSelectLead(lead)}
-                          className={`group rounded-lg bg-[var(--bg-surface)] border p-3 transition-colors cursor-pointer hover:border-[var(--border-strong)] ${
+                          className={`group crm-surface rounded-lg p-3 transition-colors cursor-pointer hover:border-[var(--border-strong)] ${
                             draggingId === lead.id ? "opacity-45" : ""
                           }`}
                           style={{
@@ -306,11 +322,11 @@ export function KanbanBoard({
                               : undefined,
                           }}
                         >
-                          {/* Header: Business + Contact + Direct WhatsApp */}
+                          {/* Header: Business + Contact + Quick Actions */}
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-1">
-                                <GripVertical className="hidden md:block h-3.5 w-3.5 text-[var(--text-muted)]/40 group-hover:text-[var(--text-muted)] shrink-0 -ml-1 cursor-grab" />
+                                <GripVertical className="hidden lg:block h-3.5 w-3.5 text-[var(--text-muted)]/40 group-hover:text-[var(--text-muted)] shrink-0 -ml-1 cursor-grab" />
                                 <h4 className="font-display text-[13px] font-semibold text-[var(--text-primary)] truncate">
                                   {lead.company_name}
                                 </h4>
@@ -328,7 +344,8 @@ export function KanbanBoard({
                                 type="button"
                                 onClick={() => onGenerateProposalFromLead(lead)}
                                 title={`Gerar Proposta para ${lead.company_name}`}
-                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+                                aria-label={`Gerar proposta para ${lead.company_name}`}
+                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
                               >
                                 <FileText className="h-3.5 w-3.5" />
                               </button>
@@ -338,7 +355,7 @@ export function KanbanBoard({
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   title={`Abrir WhatsApp para ${lead.decision_maker}`}
-                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] transition-colors"
+                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] transition-colors"
                                 >
                                   <MessageCircle className="h-3.5 w-3.5" />
                                 </a>
@@ -354,12 +371,12 @@ export function KanbanBoard({
                           </div>
 
                           {/* Niche & Primary Pain */}
-                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                            <span className="rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                            <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
                               {lead.niche}
                             </span>
                             {primaryPain && (
-                              <span className="rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+                              <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
                                 {primaryPain}
                               </span>
                             )}
@@ -372,13 +389,13 @@ export function KanbanBoard({
 
                           {/* Value & Follow-up Date */}
                           <div className="mt-2.5 pt-2 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2">
-                            <div className="font-mono text-[11px] text-[var(--text-primary)] truncate">
+                            <div className="font-mono text-[11px] font-medium text-[var(--text-primary)] truncate">
                               <span>
                                 {formatCurrencyCompact(
                                   Number(lead.setup_value || 0)
                                 )}
                               </span>
-                              <span className="text-[var(--text-muted)]">
+                              <span className="font-normal text-[var(--text-muted)]">
                                 {" "}
                                 +{" "}
                                 {formatCurrencyCompact(
@@ -390,7 +407,7 @@ export function KanbanBoard({
 
                             {lead.next_followup_date && (
                               <span
-                                className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium shrink-0"
+                                className="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-medium shrink-0"
                                 style={
                                   isOverdue
                                     ? {
@@ -417,9 +434,7 @@ export function KanbanBoard({
                               >
                                 <Calendar className="h-2.5 w-2.5" />
                                 {isOverdue
-                                  ? `${formatDateShortBR(
-                                      lead.next_followup_date
-                                    )}`
+                                  ? formatDateShortBR(lead.next_followup_date)
                                   : isToday
                                   ? "Hoje"
                                   : formatDateShortBR(lead.next_followup_date)}
@@ -427,9 +442,9 @@ export function KanbanBoard({
                             )}
                           </div>
 
-                          {/* Mobile Stage Selector */}
+                          {/* Touch Stage Selector (< 1024px) */}
                           <div
-                            className="mt-2 md:hidden"
+                            className="mt-2.5 lg:hidden"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <select
@@ -438,11 +453,11 @@ export function KanbanBoard({
                               onChange={(e) =>
                                 onMoveLead(lead.id, e.target.value as LeadStage)
                               }
-                              className="w-full rounded-md bg-[var(--bg-input)] border border-[var(--border-hairline)] px-2 py-1 text-[11px] text-[var(--text-secondary)] focus:outline-none"
+                              className="crm-input w-full rounded-md px-2 py-1.5 text-[11px] text-[var(--text-secondary)]"
                             >
                               {LEAD_STAGES.map((s) => (
                                 <option key={s.id} value={s.id}>
-                                  {s.label}
+                                  Etapa: {s.label}
                                 </option>
                               ))}
                             </select>
@@ -467,14 +482,15 @@ export function KanbanBoard({
                                   <span>Em produção</span>
                                 </div>
                               ) : (
-                                <button
+                                <motion.button
                                   type="button"
+                                  whileTap={{ scale: 0.98 }}
                                   onClick={() => onConvertLeadToProject(lead)}
                                   className="w-full inline-flex items-center justify-center gap-1 rounded-md bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-2.5 py-1.5 font-display text-[11px] font-semibold text-[var(--accent-fg)] transition cursor-pointer"
                                 >
                                   <span>Converter em produção</span>
                                   <ArrowUpRight className="h-3 w-3" />
-                                </button>
+                                </motion.button>
                               )}
                             </div>
                           )}
@@ -485,9 +501,11 @@ export function KanbanBoard({
                 </AnimatePresence>
 
                 {columnLeads.length === 0 && (
-                  <p className="py-6 text-center text-[11px] text-[var(--text-muted)]">
-                    Vazio
-                  </p>
+                  <div className="rounded-lg border border-dashed border-[var(--border-hairline)] py-7 px-3 text-center">
+                    <p className="text-[11px] font-medium text-[var(--text-muted)]">
+                      Nenhum lead nesta etapa
+                    </p>
+                  </div>
                 )}
               </div>
             </div>

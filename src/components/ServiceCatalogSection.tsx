@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
+  BookOpen,
   FileText,
   Pencil,
   Plus,
   Save,
   Trash2,
-  X,
 } from "lucide-react";
 import type {
   FinanceSettings,
@@ -21,7 +21,9 @@ import {
   formatPct,
 } from "@/lib/finance";
 import { formatCurrencyCompact } from "@/lib/format";
-import { APPLE_FAST, APPLE_MODAL } from "@/lib/motion";
+import { APPLE_FAST } from "@/lib/motion";
+import { EmptyState } from "./ui/EmptyState";
+import { ModalShell } from "./ui/ModalShell";
 
 interface ServiceCatalogSectionProps {
   settings: FinanceSettings;
@@ -78,9 +80,9 @@ export function ServiceCatalogSection({
   const metrics = computeFinanceMetrics(settings, fixedCosts);
 
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+    <div className="space-y-5">
+      {/* Responsive Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
             Cardápio de Serviços &amp; Preço Piso
@@ -101,7 +103,7 @@ export function ServiceCatalogSection({
             setEditingService(null);
             setModalOpen(true);
           }}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer shrink-0"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Novo serviço</span>
@@ -110,16 +112,28 @@ export function ServiceCatalogSection({
 
       {/* Services Grid */}
       {services.length === 0 ? (
-        <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] py-12 px-6 text-center">
-          <p className="text-xs font-medium text-[var(--text-secondary)]">
-            Nenhum serviço no cardápio.
-          </p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            Execute a migração SQL ou cadastre serviços manualmente acima.
-          </p>
-        </div>
+        <EmptyState
+          bordered
+          icon={BookOpen}
+          title="Nenhum serviço no cardápio"
+          description="Execute a migração SQL ou cadastre serviços manualmente para precificar propostas com margem segura."
+          action={
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.98 }}
+              onClick={() => {
+                setEditingService(null);
+                setModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Cadastrar serviço</span>
+            </motion.button>
+          }
+        />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-5">
           {services.map((service) => {
             const econ = computeServiceEconomics(service, metrics);
             const hasMonthly =
@@ -133,11 +147,11 @@ export function ServiceCatalogSection({
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={APPLE_FAST}
-                className={`rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-4 flex flex-col justify-between gap-4 ${
+                className={`crm-surface rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-4 ${
                   service.active ? "" : "opacity-55"
                 }`}
               >
-                <div className="space-y-3.5">
+                <div className="space-y-4">
                   {/* Top Header */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -151,7 +165,7 @@ export function ServiceCatalogSection({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <span
                         className="rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium"
                         style={getMarginStyle(econ.overallMarginPct)}
@@ -166,17 +180,18 @@ export function ServiceCatalogSection({
                           setModalOpen(true);
                         }}
                         title="Editar serviço"
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                        aria-label={`Editar ${service.name}`}
+                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
 
-                  {/* Hours & Base Cost Row */}
-                  <div className="grid grid-cols-3 gap-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] p-2.5">
-                    <div>
-                      <p className="font-mono text-[10px] uppercase text-[var(--text-muted)]">
+                  {/* Hours & Base Cost Row — responsive on mobile */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] p-3">
+                    <div className="col-span-2 sm:col-span-1">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                         Horas
                       </p>
                       <p className="mt-0.5 font-mono text-xs font-medium text-[var(--text-primary)]">
@@ -185,16 +200,16 @@ export function ServiceCatalogSection({
                       </p>
                     </div>
                     <div>
-                      <p className="font-mono text-[10px] uppercase text-[var(--text-muted)]">
-                        Custo Base Setup
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                        Custo Setup
                       </p>
                       <p className="mt-0.5 font-mono text-xs font-medium text-[var(--text-primary)]">
                         {formatCurrencyCompact(econ.setupBaseCost)}
                       </p>
                     </div>
                     <div>
-                      <p className="font-mono text-[10px] uppercase text-[var(--text-muted)]">
-                        Custo Base Mensal
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                        Custo Mensal
                       </p>
                       <p className="mt-0.5 font-mono text-xs font-medium text-[var(--text-primary)]">
                         {hasMonthly
@@ -204,10 +219,10 @@ export function ServiceCatalogSection({
                     </div>
                   </div>
 
-                  {/* Table Price vs Floor Price Comparison */}
-                  <div className="grid grid-cols-2 gap-2.5">
+                  {/* Table Price vs Floor Price Comparison — stacked on mobile */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {/* Preço de Tabela */}
-                    <div className="rounded-lg border border-[var(--border-hairline)] p-3">
+                    <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-input)] p-3">
                       <div className="flex items-center justify-between gap-1">
                         <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                           Preço de Tabela
@@ -282,8 +297,8 @@ export function ServiceCatalogSection({
                 </div>
 
                 {/* Footer Actions */}
-                <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
+                <div className="pt-3 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2">
                     {deletingId === service.id ? (
                       <button
                         type="button"
@@ -305,7 +320,8 @@ export function ServiceCatalogSection({
                         type="button"
                         onClick={() => setDeletingId(service.id)}
                         title="Excluir serviço"
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                        aria-label={`Excluir ${service.name}`}
+                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -313,7 +329,11 @@ export function ServiceCatalogSection({
 
                     {Number(service.extra_monthly_cost) > 0 && (
                       <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                        Extra: {formatCurrencyCompact(Number(service.extra_monthly_cost))}/m
+                        Extra:{" "}
+                        {formatCurrencyCompact(
+                          Number(service.extra_monthly_cost)
+                        )}
+                        /m
                       </span>
                     )}
                   </div>
@@ -322,7 +342,7 @@ export function ServiceCatalogSection({
                     type="button"
                     whileTap={{ scale: 0.98 }}
                     onClick={() => onUseInNewProposal(service)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-2 sm:py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer shrink-0"
                   >
                     <FileText className="h-3.5 w-3.5" />
                     <span>Usar em Nova Proposta</span>
@@ -447,211 +467,190 @@ function ServiceFormModal({
   }
 
   return (
-    <AnimatePresence>
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+    <ModalShell
+      open={open}
+      onClose={onClose}
+      title={editingService ? "Editar serviço" : "Novo serviço do cardápio"}
+      maxWidthClass="max-w-lg"
+      footer={
+        <>
+          <button
+            type="button"
             onClick={onClose}
-            className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
-          />
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 6 }}
-            transition={APPLE_MODAL}
-            className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-2xl"
+            className="rounded-lg border border-[var(--border-hairline)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-3.5">
-              <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
-                {editingService ? "Editar serviço" : "Novo serviço do cardápio"}
-              </h2>
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Nome do serviço *
-                </label>
-                <input
-                  type="text"
-                  required
-                  autoFocus
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Descrição curta
-                </label>
-                <input
-                  type="text"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                />
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Horas Setup
-                  </label>
-                  <input
-                    type="number"
-                    step="0.5"
-                    min="0"
-                    value={setupHours}
-                    onChange={(e) => setSetupHours(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Horas/Mês
-                  </label>
-                  <input
-                    type="number"
-                    step="0.5"
-                    min="0"
-                    value={monthlyHours}
-                    onChange={(e) => setMonthlyHours(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Extra/Mês (R$)
-                  </label>
-                  <input
-                    type="number"
-                    step="1"
-                    min="0"
-                    value={extraMonthlyCost}
-                    onChange={(e) => setExtraMonthlyCost(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Setup Tabela (R$)
-                  </label>
-                  <input
-                    type="number"
-                    step="1"
-                    min="0"
-                    value={tableSetup}
-                    onChange={(e) => setTableSetup(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Setup Piso (R$)
-                  </label>
-                  <input
-                    type="number"
-                    step="1"
-                    min="0"
-                    value={floorSetup}
-                    onChange={(e) => setFloorSetup(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Mensal Tabela (R$)
-                  </label>
-                  <input
-                    type="number"
-                    step="1"
-                    min="0"
-                    value={tableMonthly}
-                    onChange={(e) => setTableMonthly(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Mensal Piso (R$)
-                  </label>
-                  <input
-                    type="number"
-                    step="1"
-                    min="0"
-                    value={floorMonthly}
-                    onChange={(e) => setFloorMonthly(e.target.value)}
-                    className="w-full rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Entregáveis (1 por linha)
-                </label>
-                <textarea
-                  rows={4}
-                  value={deliverablesText}
-                  onChange={(e) => setDeliverablesText(e.target.value)}
-                  placeholder="Design responsivo&#10;Integração WhatsApp&#10;Deploy e domínio"
-                  className="w-full resize-none rounded-lg bg-[var(--bg-input)] border border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--border-strong)]"
-                />
-              </div>
-
-              <label className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={active}
-                  onChange={(e) => setActive(e.target.checked)}
-                />
-                Serviço ativo no cardápio
-              </label>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-hairline)]">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="rounded-lg border border-[var(--border-hairline)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
-                >
-                  {editingService ? (
-                    <Save className="h-3.5 w-3.5" />
-                  ) : (
-                    <Plus className="h-3.5 w-3.5" />
-                  )}
-                  <span>{submitting ? "Salvando..." : "Salvar"}</span>
-                </button>
-              </div>
-            </form>
-          </motion.div>
+            Cancelar
+          </button>
+          <motion.button
+            type="submit"
+            form="service-catalog-form"
+            whileTap={{ scale: 0.98 }}
+            disabled={submitting}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+          >
+            {editingService ? (
+              <Save className="h-3.5 w-3.5" />
+            ) : (
+              <Plus className="h-3.5 w-3.5" />
+            )}
+            <span>{submitting ? "Salvando..." : "Salvar"}</span>
+          </motion.button>
+        </>
+      }
+    >
+      <form
+        id="service-catalog-form"
+        onSubmit={handleSubmit}
+        className="space-y-3.5"
+      >
+        <div className="space-y-1">
+          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            Nome do serviço *
+          </label>
+          <input
+            type="text"
+            required
+            autoFocus
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+          />
         </div>
-      )}
-    </AnimatePresence>
+
+        <div className="space-y-1">
+          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            Descrição curta
+          </label>
+          <input
+            type="text"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="crm-input w-full rounded-lg px-3 py-2 text-xs"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Horas Setup
+            </label>
+            <input
+              type="number"
+              step="0.5"
+              min="0"
+              value={setupHours}
+              onChange={(e) => setSetupHours(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Horas/Mês
+            </label>
+            <input
+              type="number"
+              step="0.5"
+              min="0"
+              value={monthlyHours}
+              onChange={(e) => setMonthlyHours(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Extra/Mês (R$)
+            </label>
+            <input
+              type="number"
+              step="1"
+              min="0"
+              value={extraMonthlyCost}
+              onChange={(e) => setExtraMonthlyCost(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Setup Tabela (R$)
+            </label>
+            <input
+              type="number"
+              step="1"
+              min="0"
+              value={tableSetup}
+              onChange={(e) => setTableSetup(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Setup Piso (R$)
+            </label>
+            <input
+              type="number"
+              step="1"
+              min="0"
+              value={floorSetup}
+              onChange={(e) => setFloorSetup(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Mensal Tabela (R$)
+            </label>
+            <input
+              type="number"
+              step="1"
+              min="0"
+              value={tableMonthly}
+              onChange={(e) => setTableMonthly(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+              Mensal Piso (R$)
+            </label>
+            <input
+              type="number"
+              step="1"
+              min="0"
+              value={floorMonthly}
+              onChange={(e) => setFloorMonthly(e.target.value)}
+              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            Entregáveis (1 por linha)
+          </label>
+          <textarea
+            rows={4}
+            value={deliverablesText}
+            onChange={(e) => setDeliverablesText(e.target.value)}
+            placeholder="Design responsivo&#10;Integração WhatsApp&#10;Deploy e domínio"
+            className="crm-input w-full resize-none rounded-lg px-3 py-2 text-xs"
+          />
+        </div>
+
+        <label className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer">
+          <input
+            type="checkbox"
+            checked={active}
+            onChange={(e) => setActive(e.target.checked)}
+          />
+          Serviço ativo no cardápio
+        </label>
+      </form>
+    </ModalShell>
   );
 }

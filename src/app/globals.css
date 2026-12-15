@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --font-display: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -6,22 +7,33 @@
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+:root {
+  --sidebar-width: 244px;
+}
+
 :root,
 .dark {
   color-scheme: dark;
+  /* Official Obsidian surface hierarchy: Canvas -> Sidebar -> Column -> Card -> Elevated */
   --bg-app: #090D16;
+  --bg-sidebar: #0C1220;
+  --bg-column: #0D1424;
   --bg-surface: #0F172A;
   --bg-surface-elevated: #162033;
-  --bg-surface-hover: #1E293B;
+  --bg-surface-hover: #1B273D;
+  --bg-nav-active: #162033;
   --bg-input: #090D16;
   --bg-subtle: rgba(148, 163, 184, 0.06);
-  --bg-glass: rgba(9, 13, 22, 0.88);
-  --border-hairline: rgba(148, 163, 184, 0.14);
+  --bg-glass: rgba(9, 13, 22, 0.84);
+  --border-hairline: rgba(148, 163, 184, 0.13);
   --border-strong: rgba(148, 163, 184, 0.28);
+  --ring-subtle: rgba(148, 163, 184, 0.16);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.025), 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-elevated: 0 20px 44px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(148, 163, 184, 0.10);
   --text-primary: #F8FAFC;
   --text-secondary: #94A3B8;
   --text-muted: #64748B;
-  --accent-bg: #FFFFFF;
+  --accent-bg: #F8FAFC;
   --accent-fg: #090D16;
   --accent-hover: #E2E8F0;
   --status-ok-text: #4ADE80;
@@ -33,21 +45,28 @@
   --status-danger-text: #F87171;
   --status-danger-bg: rgba(220, 38, 38, 0.12);
   --status-danger-border: rgba(220, 38, 38, 0.28);
-  --scrollbar-thumb: rgba(148, 163, 184, 0.20);
-  --scrollbar-thumb-hover: rgba(148, 163, 184, 0.36);
+  --scrollbar-thumb: rgba(148, 163, 184, 0.18);
+  --scrollbar-thumb-hover: rgba(148, 163, 184, 0.34);
 }
 
 .light {
   color-scheme: light;
+  /* Architectural Light surface hierarchy: Soft Slate Canvas -> Subtle Sidebar/Track -> Pure White Cards */
   --bg-app: #F8FAFC;
+  --bg-sidebar: #F1F5F9;
+  --bg-column: #F1F5F9;
   --bg-surface: #FFFFFF;
-  --bg-surface-elevated: #F8FAFC;
+  --bg-surface-elevated: #FFFFFF;
   --bg-surface-hover: #F1F5F9;
+  --bg-nav-active: #FFFFFF;
   --bg-input: #F8FAFC;
   --bg-subtle: rgba(15, 23, 42, 0.035);
-  --bg-glass: rgba(255, 255, 255, 0.90);
+  --bg-glass: rgba(248, 250, 252, 0.86);
   --border-hairline: #E2E8F0;
   --border-strong: #CBD5E1;
+  --ring-subtle: rgba(15, 23, 42, 0.08);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-elevated: 0 18px 40px -12px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.05);
   --text-primary: #0F172A;
   --text-secondary: #475569;
   --text-muted: #64748B;
@@ -63,8 +82,8 @@
   --status-danger-text: #991B1B;
   --status-danger-bg: rgba(153, 27, 27, 0.08);
   --status-danger-border: rgba(153, 27, 27, 0.24);
-  --scrollbar-thumb: rgba(71, 85, 105, 0.20);
-  --scrollbar-thumb-hover: rgba(71, 85, 105, 0.38);
+  --scrollbar-thumb: rgba(71, 85, 105, 0.18);
+  --scrollbar-thumb-hover: rgba(71, 85, 105, 0.34);
 }
 
 * {
@@ -94,6 +113,87 @@ h4,
   font-variant-numeric: tabular-nums;
 }
 
+/* Zero-flash theme visibility helpers */
+.theme-dark-only {
+  display: flex;
+}
+.theme-light-only {
+  display: none;
+}
+html.light .theme-dark-only {
+  display: none;
+}
+html.light .theme-light-only {
+  display: flex;
+}
+
+/* Surface & Control Polish */
+.crm-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-card);
+}
+
+.crm-elevated {
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-elevated);
+}
+
+.crm-input {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.crm-input::placeholder {
+  color: var(--text-muted);
+}
+
+.crm-input:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.crm-input:focus {
+  outline: none;
+  border-color: var(--border-strong);
+  box-shadow: 0 0 0 3px var(--ring-subtle);
+}
+
+html.light .crm-input:focus {
+  background-color: #FFFFFF;
+}
+
+/* Pre-hydration zero-flash desktop sidebar sizing */
+@media (min-width: 1024px) {
+  .app-sidebar-shell {
+    width: var(--sidebar-width, 244px);
+    transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms ease;
+  }
+
+  .app-sidebar-shell[data-resizing="true"],
+  .app-sidebar-shell[data-hydrated="false"] {
+    transition: none !important;
+  }
+
+  html[data-sidebar-mode="compact"] .app-sidebar-shell {
+    width: 64px;
+    overflow: hidden;
+  }
+
+  html[data-sidebar-mode="hidden"] .app-sidebar-shell {
+    width: 0px;
+    border-right-color: transparent;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+}
+
+/* Scrollbar refinement */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -110,6 +210,15 @@ h4,
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .pb-safe {

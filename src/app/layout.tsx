@@ -36,15 +36,34 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const themeInitScript = `
+const appInitScript = `
   (function() {
+    var root = document.documentElement;
     try {
-      var stored = localStorage.getItem('masch-os-theme');
-      var theme = stored === 'light' ? 'light' : 'dark';
-      document.documentElement.classList.remove('dark', 'light');
-      document.documentElement.classList.add(theme);
+      var storedTheme = localStorage.getItem('masch-os-theme');
+      var theme = storedTheme === 'light' ? 'light' : 'dark';
+      root.classList.remove('dark', 'light');
+      root.classList.add(theme);
+      root.dataset.theme = theme;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'light' ? '#F8FAFC' : '#090D16');
     } catch (e) {
-      document.documentElement.classList.add('dark');
+      root.classList.add('dark');
+      root.dataset.theme = 'dark';
+    }
+    try {
+      var storedMode = localStorage.getItem('masch-os-sidebar-mode');
+      var mode = (storedMode === 'compact' || storedMode === 'hidden' || storedMode === 'expanded')
+        ? storedMode
+        : 'expanded';
+      root.dataset.sidebarMode = mode;
+
+      var rawWidth = Number(localStorage.getItem('masch-os-sidebar-width'));
+      var width = (!isNaN(rawWidth) && rawWidth >= 200 && rawWidth <= 320) ? Math.round(rawWidth) : 244;
+      root.style.setProperty('--sidebar-width', width + 'px');
+    } catch (e) {
+      root.dataset.sidebarMode = 'expanded';
+      root.style.setProperty('--sidebar-width', '244px');
     }
   })();
 `;
@@ -58,10 +77,11 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable} dark`}
+      data-sidebar-mode="expanded"
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: appInitScript }} />
       </head>
       <body className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] selection:bg-[#94A3B8]/25 selection:text-[var(--text-primary)]">
         <ThemeProvider>{children}</ThemeProvider>

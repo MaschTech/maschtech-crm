@@ -2,58 +2,88 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useState,
   type ReactNode,
 } from "react";
 
-type Theme = "dark" | "light";
+export type Theme = "dark" | "light";
+
+const STORAGE_KEY = "masch-os-theme";
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 interface ThemeContextValue {
   theme: Theme;
+  mounted: boolean;
   toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
   theme: "dark",
+  mounted: false,
   toggleTheme: () => {},
   setTheme: () => {},
 });
 
+function applyThemeToDom(next: Theme) {
+  const root = document.documentElement;
+  root.classList.remove("dark", "light");
+  root.classList.add(next);
+  root.dataset.theme = next;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute("content", next === "light" ? "#F8FAFC" : "#090D16");
+  }
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("dark");
+  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     try {
-      const saved = localStorage.getItem("masch-os-theme");
-      const resolved: Theme = saved === "light" ? "light" : "dark";
+      const domIsLight = document.documentElement.classList.contains("light");
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const resolved: Theme =
+        saved === "light" || (!saved && domIsLight) ? "light" : "dark";
       setThemeState(resolved);
-      document.documentElement.classList.remove("dark", "light");
-      document.documentElement.classList.add(resolved);
+      applyThemeToDom(resolved);
+    } catch {
+      // ignore storage errors
+    }
+    setMounted(true);
+  }, []);
+
+  const setTheme = useCallback((next: Theme) => {
+    setThemeState(next);
+    applyThemeToDom(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
     } catch {
       // ignore storage errors
     }
   }, []);
 
-  function setTheme(next: Theme) {
-    setThemeState(next);
-    document.documentElement.classList.remove("dark", "light");
-    document.documentElement.classList.add(next);
-    try {
-      localStorage.setItem("masch-os-theme", next);
-    } catch {
-      // ignore storage errors
-    }
-  }
-
-  function toggleTheme() {
-    setTheme(theme === "dark" ? "light" : "dark");
-  }
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => {
+      const next: Theme = prev === "dark" ? "light" : "dark";
+      applyThemeToDom(next);
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, mounted, toggleTheme, setTheme }}>
       {children}
     </ThemeContext.Provider>
   );
