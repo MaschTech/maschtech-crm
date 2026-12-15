@@ -29,6 +29,7 @@ import { ToastStack } from "./Toast";
 import { LeadSheetDrawer } from "./LeadSheetDrawer";
 import { NewLeadModal } from "./NewLeadModal";
 import { CompanyFormModal } from "./CompanyFormModal";
+import { TaskFormModal } from "./TaskFormModal";
 import { CompleteProjectModal, ProjectFormModal } from "./ProjectModals";
 import { ClientFormModal, SupportTicketModal } from "./RecurringModals";
 
@@ -467,6 +468,8 @@ export function CRMShell({ children }: { children: ReactNode }) {
         onClose={closeNewCompanyModal}
         onCreateCompany={createCompany}
       />
+
+      <TaskFormModal />
 
       <ProjectFormModal
         open={projectModalOpen}

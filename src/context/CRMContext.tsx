@@ -983,6 +983,34 @@ export function CRMProvider({
       payload: Omit<Interaction, "id" | "created_at">
     ): Promise<Interaction | null> => {
       if (needsV2Schema) {
+        const linkedLead = leads.find(
+          (l) => l.id === payload.company_id || l.company_id === payload.company_id
+        );
+        if (linkedLead) {
+          const nextNotes = [
+            {
+              id: `note-${Date.now()}`,
+              content: `[${payload.type.toUpperCase()}] ${payload.summary}${
+                payload.next_action ? ` · Próxima ação: ${payload.next_action}` : ""
+              }`,
+              created_at: payload.occurred_at || new Date().toISOString(),
+            },
+            ...(linkedLead.notes_history ?? []),
+          ];
+          await updateLead(linkedLead.id, {
+            notes_history: nextNotes,
+            ...(payload.next_action_date
+              ? { next_followup_date: payload.next_action_date }
+              : {}),
+          });
+          const synthetic: Interaction = {
+            id: `local-${Date.now()}`,
+            created_at: new Date().toISOString(),
+            ...payload,
+          };
+          setInteractions((prev) => [synthetic, ...prev]);
+          return synthetic;
+        }
         pushToast(
           "error",
           "Execute a migração v2 no Supabase para salvar interações no histórico."
@@ -1020,7 +1048,7 @@ export function CRMProvider({
 
       return created;
     },
-    [needsV2Schema, supabase, updateCompany, pushToast]
+    [needsV2Schema, leads, updateLead, supabase, updateCompany, pushToast]
   );
 
   const resolveMigrationReview = useCallback(
