@@ -17,9 +17,9 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#090D16",
+          background: "#0E1117",
           borderRadius: "40px",
-          border: "3px solid rgba(148,163,184,0.22)",
+          border: "3px solid rgba(129,140,248,0.28)",
         }}
       >
         <svg
@@ -29,10 +29,10 @@ export default function AppleIcon() {
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <path d="M12 50V17L21 23V50H12Z" fill="#FFFFFF" />
-          <path d="M43 23L52 17V50H43V23Z" fill="#94A3B8" />
-          <path d="M12 17L32 30.5L52 17L47.5 13.5L32 24L16.5 13.5L12 17Z" fill="#F8FAFC" />
-          <path d="M21 30.5L32 38L43 30.5V38L32 45.5L21 38V30.5Z" fill="#94A3B8" />
+          <path d="M12 50V17L21 23V50H12Z" fill="#EDF1F8" />
+          <path d="M43 23L52 17V50H43V23Z" fill="#818CF8" />
+          <path d="M12 17L32 30.5L52 17L47.5 13.5L32 24L16.5 13.5L12 17Z" fill="#EDF1F8" />
+          <path d="M21 30.5L32 38L43 30.5V38L32 45.5L21 38V30.5Z" fill="#818CF8" />
         </svg>
       </div>
     ),
