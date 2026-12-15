@@ -103,6 +103,7 @@ export const LEAD_STAGES: {
   shortLabel: string;
   description: string;
   dotColor: string;
+  colorHex: string;
 }[] = [
   {
     id: "mapeado",
@@ -110,41 +111,47 @@ export const LEAD_STAGES: {
     shortLabel: "Mapeado",
     description: "Encontrado no Maps ou Instagram",
     dotColor: "bg-[#64748B]",
+    colorHex: "#64748B",
   },
   {
     id: "abordado",
     label: "Abordado",
     shortLabel: "Abordado",
     description: "Primeiro contato enviado",
-    dotColor: "bg-[#94A3B8]",
+    dotColor: "bg-[#2563EB]",
+    colorHex: "#2563EB",
   },
   {
     id: "reuniao_demo",
-    label: "Reunião / Demo",
+    label: "Reunião/Demo",
     shortLabel: "Reunião",
     description: "Conversa em andamento",
-    dotColor: "bg-[#475569]",
+    dotColor: "bg-[#7C3AED]",
+    colorHex: "#7C3AED",
   },
   {
     id: "proposta_enviada",
     label: "Proposta Enviada",
     shortLabel: "Proposta",
     description: "Orçamento enviado",
-    dotColor: "bg-amber-500",
+    dotColor: "bg-[#D97706]",
+    colorHex: "#D97706",
   },
   {
     id: "fechado",
     label: "Fechado",
     shortLabel: "Fechado",
     description: "Pronto para produção",
-    dotColor: "bg-green-600",
+    dotColor: "bg-[#16A34A]",
+    colorHex: "#16A34A",
   },
   {
     id: "perdido",
     label: "Perdido",
     shortLabel: "Perdido",
     description: "Encerrado sem fechamento",
-    dotColor: "bg-red-700",
+    dotColor: "bg-[#DC2626]",
+    colorHex: "#DC2626",
   },
 ];
 

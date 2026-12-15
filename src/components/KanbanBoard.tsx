@@ -137,7 +137,7 @@ export function KanbanBoard({
               type="button"
               onClick={() => setSearch("")}
               aria-label="Limpar busca"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -153,14 +153,14 @@ export function KanbanBoard({
             style={
               onlyFollowups
                 ? {
-                    backgroundColor: "var(--status-warn-bg)",
+                    backgroundColor: "var(--warning-soft)",
                     borderColor: "var(--status-warn-border)",
-                    color: "var(--status-warn-text)",
+                    color: "var(--warning-soft-text)",
                   }
                 : {
-                    backgroundColor: "var(--bg-surface)",
-                    borderColor: "var(--border-hairline)",
-                    color: "var(--text-secondary)",
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--border)",
+                    color: "var(--text-muted)",
                   }
             }
           >
@@ -172,7 +172,7 @@ export function KanbanBoard({
             type="button"
             whileTap={{ scale: 0.98 }}
             onClick={() => onOpenNewLead("mapeado")}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer shrink-0"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer shrink-0"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Novo lead</span>
@@ -185,14 +185,14 @@ export function KanbanBoard({
         <button
           type="button"
           onClick={() => setMobileStageFilter("all")}
-          className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-medium border transition-colors cursor-pointer ${
+          className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[12px] leading-[16px] font-medium border transition-colors cursor-pointer ${
             mobileStageFilter === "all"
-              ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] border-transparent font-semibold"
-              : "bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-secondary)]"
+              ? "bg-[var(--primary)] text-[var(--primary-fg)] border-transparent font-semibold"
+              : "bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)]"
           }`}
         >
           Todas{" "}
-          <span className="font-mono text-[10px] opacity-80">
+          <span className="tabular-nums text-[12px] leading-[16px] opacity-80">
             ({filteredLeads.length})
           </span>
         </button>
@@ -205,15 +205,15 @@ export function KanbanBoard({
               key={stage.id}
               type="button"
               onClick={() => setMobileStageFilter(stage.id)}
-              className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium border transition-colors cursor-pointer ${
+              className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] leading-[16px] font-medium border transition-colors cursor-pointer ${
                 mobileStageFilter === stage.id
-                  ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] border-transparent font-semibold"
-                  : "bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-secondary)]"
+                  ? "bg-[var(--primary)] text-[var(--primary-fg)] border-transparent font-semibold"
+                  : "bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)]"
               }`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${stage.dotColor}`} />
               <span>{stage.shortLabel}</span>
-              <span className="font-mono text-[10px] opacity-75">{count}</span>
+              <span className="tabular-nums text-[12px] leading-[16px] opacity-75">{count}</span>
             </button>
           );
         })}
@@ -244,25 +244,25 @@ export function KanbanBoard({
                   : "w-[84vw] max-w-[320px] sm:w-[304px] lg:w-[292px]"
               } ${
                 isOver
-                  ? "bg-[var(--bg-surface-hover)] border-[var(--border-strong)]"
-                  : "bg-[var(--bg-column)] border-[var(--border-hairline)]"
+                  ? "bg-[var(--surface-muted)] border-[var(--border-strong)]"
+                  : "bg-[var(--surface-muted)] border-[var(--border)]"
               }`}
             >
               {/* Column Header */}
-              <div className="px-3.5 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+              <div className="px-3.5 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span
                       className={`h-2 w-2 rounded-full shrink-0 ${stage.dotColor}`}
                     />
-                    <h3 className="font-display text-xs font-semibold text-[var(--text-primary)] truncate">
+                    <h3 className="font-display text-xs font-semibold text-[var(--text)] truncate">
                       {stage.label}
                     </h3>
-                    <span className="rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                    <span className="rounded bg-[var(--surface-muted)] border border-[var(--border)] px-1.5 py-0.5 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                       {columnLeads.length}
                     </span>
                   </div>
-                  <p className="mt-1 font-mono text-[10px] text-[var(--text-muted)]">
+                  <p className="mt-1 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                     {formatCurrencyCompact(columnValue)}
                   </p>
                 </div>
@@ -273,7 +273,7 @@ export function KanbanBoard({
                   onClick={() => onOpenNewLead(stage.id)}
                   title={`Adicionar em ${stage.label}`}
                   aria-label={`Adicionar lead em ${stage.label}`}
-                  className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer shrink-0"
+                  className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer shrink-0"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </motion.button>
@@ -327,11 +327,11 @@ export function KanbanBoard({
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-1">
                                 <GripVertical className="hidden lg:block h-3.5 w-3.5 text-[var(--text-muted)]/40 group-hover:text-[var(--text-muted)] shrink-0 -ml-1 cursor-grab" />
-                                <h4 className="font-display text-[13px] font-semibold text-[var(--text-primary)] truncate">
+                                <h4 className="font-display text-[13px] leading-[18px] font-semibold text-[var(--text)] truncate">
                                   {lead.company_name}
                                 </h4>
                               </div>
-                              <p className="mt-0.5 text-[11px] text-[var(--text-secondary)] truncate">
+                              <p className="mt-0.5 text-[12px] leading-[16px] text-[var(--text-muted)] truncate">
                                 {lead.decision_maker}
                               </p>
                             </div>
@@ -345,7 +345,7 @@ export function KanbanBoard({
                                 onClick={() => onGenerateProposalFromLead(lead)}
                                 title={`Gerar Proposta para ${lead.company_name}`}
                                 aria-label={`Gerar proposta para ${lead.company_name}`}
-                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
                               >
                                 <FileText className="h-3.5 w-3.5" />
                               </button>
@@ -355,14 +355,14 @@ export function KanbanBoard({
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   title={`Abrir WhatsApp para ${lead.decision_maker}`}
-                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] transition-colors"
+                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)] transition-colors"
                                 >
                                   <MessageCircle className="h-3.5 w-3.5" />
                                 </a>
                               ) : (
                                 <span
                                   title="Sem telefone cadastrado"
-                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)]/35"
+                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] text-[var(--text-muted)]/35"
                                 >
                                   <MessageCircle className="h-3.5 w-3.5" />
                                 </span>
@@ -372,24 +372,24 @@ export function KanbanBoard({
 
                           {/* Niche & Primary Pain */}
                           <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                            <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                            <span className="rounded-md bg-[var(--surface-muted)] border border-[var(--border)] px-1.5 py-0.5 text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
                               {lead.niche}
                             </span>
                             {primaryPain && (
-                              <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+                              <span className="rounded-md bg-[var(--surface-muted)] border border-[var(--border)] px-1.5 py-0.5 text-[12px] leading-[16px] text-[var(--text-muted)]">
                                 {primaryPain}
                               </span>
                             )}
                             {lead.pain_points.length > 1 && (
-                              <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                              <span className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                                 +{lead.pain_points.length - 1}
                               </span>
                             )}
                           </div>
 
                           {/* Value & Follow-up Date */}
-                          <div className="mt-2.5 pt-2 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2">
-                            <div className="font-mono text-[11px] font-medium text-[var(--text-primary)] truncate">
+                          <div className="mt-2.5 pt-2 border-t border-[var(--border)] flex items-center justify-between gap-2">
+                            <div className="tabular-nums text-[12px] leading-[16px] font-medium text-[var(--text)] truncate">
                               <span>
                                 {formatCurrencyCompact(
                                   Number(lead.setup_value || 0)
@@ -407,28 +407,28 @@ export function KanbanBoard({
 
                             {lead.next_followup_date && (
                               <span
-                                className="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-medium shrink-0"
+                                className="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 tabular-nums text-[12px] leading-[16px] font-medium shrink-0"
                                 style={
                                   isOverdue
                                     ? {
-                                        color: "var(--status-danger-text)",
+                                        color: "var(--danger-soft-text)",
                                         backgroundColor:
-                                          "var(--status-danger-bg)",
+                                          "var(--danger-soft)",
                                         borderColor:
                                           "var(--status-danger-border)",
                                       }
                                     : isToday
                                     ? {
-                                        color: "var(--status-warn-text)",
+                                        color: "var(--warning-soft-text)",
                                         backgroundColor:
-                                          "var(--status-warn-bg)",
+                                          "var(--warning-soft)",
                                         borderColor:
                                           "var(--status-warn-border)",
                                       }
                                     : {
                                         color: "var(--text-muted)",
                                         backgroundColor: "transparent",
-                                        borderColor: "var(--border-hairline)",
+                                        borderColor: "var(--border)",
                                       }
                                 }
                               >
@@ -453,7 +453,7 @@ export function KanbanBoard({
                               onChange={(e) =>
                                 onMoveLead(lead.id, e.target.value as LeadStage)
                               }
-                              className="crm-input w-full rounded-md px-2 py-1.5 text-[11px] text-[var(--text-secondary)]"
+                              className="crm-input w-full rounded-md px-2 py-1.5 text-[12px] leading-[16px] text-[var(--text-muted)]"
                             >
                               {LEAD_STAGES.map((s) => (
                                 <option key={s.id} value={s.id}>
@@ -466,15 +466,15 @@ export function KanbanBoard({
                           {/* Fechado -> Converter direto em Projeto em Produção */}
                           {stage.id === "fechado" && (
                             <div
-                              className="mt-2.5 pt-2 border-t border-[var(--border-hairline)]"
+                              className="mt-2.5 pt-2 border-t border-[var(--border)]"
                               onClick={(e) => e.stopPropagation()}
                             >
                               {alreadyInProduction ? (
                                 <div
-                                  className="flex items-center justify-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium"
+                                  className="flex items-center justify-center gap-1 rounded-md border px-2 py-1 text-[12px] leading-[16px] font-medium"
                                   style={{
-                                    color: "var(--status-ok-text)",
-                                    backgroundColor: "var(--status-ok-bg)",
+                                    color: "var(--success-soft-text)",
+                                    backgroundColor: "var(--success-soft)",
                                     borderColor: "var(--status-ok-border)",
                                   }}
                                 >
@@ -486,7 +486,7 @@ export function KanbanBoard({
                                   type="button"
                                   whileTap={{ scale: 0.98 }}
                                   onClick={() => onConvertLeadToProject(lead)}
-                                  className="w-full inline-flex items-center justify-center gap-1 rounded-md bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-2.5 py-1.5 font-display text-[11px] font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+                                  className="w-full inline-flex items-center justify-center gap-1 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] px-2.5 py-1.5 font-display text-[12px] leading-[16px] font-semibold text-[var(--primary-fg)] transition cursor-pointer"
                                 >
                                   <span>Converter em produção</span>
                                   <ArrowUpRight className="h-3 w-3" />
@@ -501,8 +501,8 @@ export function KanbanBoard({
                 </AnimatePresence>
 
                 {columnLeads.length === 0 && (
-                  <div className="rounded-lg border border-dashed border-[var(--border-hairline)] py-7 px-3 text-center">
-                    <p className="text-[11px] font-medium text-[var(--text-muted)]">
+                  <div className="rounded-lg border border-dashed border-[var(--border)] py-7 px-3 text-center">
+                    <p className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
                       Nenhum lead nesta etapa
                     </p>
                   </div>

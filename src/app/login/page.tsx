@@ -50,23 +50,22 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[var(--bg-app)] text-[var(--text-primary)] flex items-center justify-center px-4 py-12">
+    <div className="min-h-screen w-full bg-[var(--bg)] text-[var(--text)] flex items-center justify-center px-4 py-12">
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.24, ease: APPLE_EASE }}
-        className="w-full max-w-[380px]"
+        className="w-full max-w-[400px]"
       >
-        {/* Official Brand Header (zero-flash CSS theme switching) */}
-        <div className="mb-7 flex flex-col items-center text-center">
-          <div className="theme-light-only mb-4 h-11 w-[176px] overflow-hidden rounded-lg bg-white border border-[var(--border-hairline)]">
+        <div className="mb-8 flex flex-col items-center text-center">
+          <div className="theme-light-only mb-4 h-11 w-[176px] overflow-hidden rounded-lg bg-[var(--surface)] border border-[var(--border)]">
             <img
               src="/brand/logo-light.jpeg"
               alt="MaschTech"
               className="h-full w-full object-cover scale-[1.55]"
             />
           </div>
-          <div className="theme-dark-only mb-4 h-12 w-12 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[#090D16]">
+          <div className="theme-dark-only mb-4 h-12 w-12 overflow-hidden rounded-xl border border-[var(--border)] bg-[#0E1117]">
             <img
               src="/brand/logo-icon.jpeg"
               alt="MaschTech"
@@ -74,23 +73,20 @@ export default function LoginPage() {
             />
           </div>
 
-          <h1 className="font-display text-xl font-bold tracking-[-0.03em] text-[var(--text-primary)]">
-            MaschTech CRM
-          </h1>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+          <h1 className="type-page-title text-[var(--text)]">MaschTech CRM</h1>
+          <p className="mt-1 type-secondary text-[var(--text-muted)]">
             Acesso administrativo interno
           </p>
         </div>
 
-        {/* Sober Architectural Card */}
         <div className="crm-surface rounded-xl p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
               <label
                 htmlFor="email"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
+                className="block type-label text-[var(--text-muted)]"
               >
-                E-mail
+                E-mail *
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
@@ -103,7 +99,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="voce@maschtech.com.br"
-                  className="crm-input w-full rounded-lg pl-9 pr-3 py-2.5 text-sm"
+                  className="crm-input w-full pl-9 pr-3 py-2.5"
                 />
               </div>
             </div>
@@ -111,9 +107,9 @@ export default function LoginPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="password"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
+                className="block type-label text-[var(--text-muted)]"
               >
-                Senha
+                Senha *
               </label>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
@@ -125,12 +121,12 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="crm-input w-full rounded-lg pl-9 pr-9 py-2.5 text-sm"
+                  className="crm-input w-full pl-9 pr-10 py-2.5"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer rounded"
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                 >
                   {showPassword ? (
@@ -147,11 +143,12 @@ export default function LoginPage() {
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.16 }}
-                className="flex items-start gap-2 rounded-lg border px-3 py-2 text-xs"
+                role="alert"
+                className="flex items-start gap-2 rounded-lg border px-3 py-2.5 type-secondary"
                 style={{
-                  backgroundColor: "var(--status-danger-bg)",
+                  backgroundColor: "var(--danger-soft)",
                   borderColor: "var(--status-danger-border)",
-                  color: "var(--status-danger-text)",
+                  color: "var(--danger-soft-text)",
                 }}
               >
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
@@ -162,11 +159,11 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none px-4 py-2.5 font-display text-sm font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none px-4 py-2.5 text-[14px] font-semibold text-[var(--primary-fg)] transition cursor-pointer"
             >
               {loading ? (
                 <>
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent opacity-70" />
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent opacity-75" />
                   <span>Entrando...</span>
                 </>
               ) : (
@@ -179,8 +176,8 @@ export default function LoginPage() {
           </form>
         </div>
 
-        <p className="mt-5 text-center font-mono text-[11px] text-[var(--text-muted)]">
-          MaschTech • Uso interno
+        <p className="mt-6 text-center type-label text-[var(--text-muted)]">
+          MaschTech · Uso interno
         </p>
       </motion.div>
     </div>

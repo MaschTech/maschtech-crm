@@ -9,8 +9,8 @@ export function BrandMark({ compact = false, size = "md" }: BrandMarkProps) {
   if (compact) {
     return (
       <div
-        className={`relative shrink-0 overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[#090D16] ${
-          size === "sm" ? "h-7 w-7" : "h-8 w-8"
+        className={`relative shrink-0 overflow-hidden rounded-lg border border-[var(--border)] bg-[#0E1117] ${
+          size === "sm" ? "h-8 w-8" : "h-9 w-9"
         }`}
       >
         <img
@@ -24,11 +24,10 @@ export function BrandMark({ compact = false, size = "md" }: BrandMarkProps) {
 
   return (
     <div className="flex items-center min-w-0">
-      {/* Light mode horizontal lockup (zero-flash via CSS theme classes) */}
       <div className="theme-light-only items-center">
         <div
-          className={`relative overflow-hidden rounded-md bg-white border border-[var(--border-hairline)] ${
-            size === "sm" ? "h-7 w-[110px]" : "h-8 w-[124px]"
+          className={`relative overflow-hidden rounded-lg bg-[var(--surface)] border border-[var(--border)] ${
+            size === "sm" ? "h-8 w-[116px]" : "h-9 w-[132px]"
           }`}
         >
           <img
@@ -39,11 +38,10 @@ export function BrandMark({ compact = false, size = "md" }: BrandMarkProps) {
         </div>
       </div>
 
-      {/* Dark mode icon + display wordmark (zero-flash via CSS theme classes) */}
       <div className="theme-dark-only items-center gap-2.5 min-w-0">
         <div
-          className={`relative shrink-0 overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[#090D16] ${
-            size === "sm" ? "h-7 w-7" : "h-8 w-8"
+          className={`relative shrink-0 overflow-hidden rounded-lg border border-[var(--border)] bg-[#0E1117] ${
+            size === "sm" ? "h-8 w-8" : "h-9 w-9"
           }`}
         >
           <img
@@ -53,10 +51,10 @@ export function BrandMark({ compact = false, size = "md" }: BrandMarkProps) {
           />
         </div>
         <div className="min-w-0">
-          <span className="block font-display text-[15px] font-bold tracking-[-0.03em] text-[var(--text-primary)] leading-none truncate">
+          <span className="block font-display text-[15px] leading-[18px] font-bold tracking-[-0.02em] text-[var(--text)] truncate">
             MaschTech
           </span>
-          <span className="block font-mono text-[10px] tracking-wider uppercase text-[var(--text-muted)] mt-1 leading-none">
+          <span className="block text-[12px] leading-[14px] font-medium text-[var(--text-muted)]">
             CRM
           </span>
         </div>

@@ -96,7 +96,7 @@ export function ProjectsSection({
     <div className="space-y-4">
       {/* Responsive Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="inline-flex items-center rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-1 self-start overflow-x-auto max-w-full no-scrollbar">
+        <div className="inline-flex items-center rounded-lg bg-[var(--surface)] border border-[var(--border)] p-1 self-start overflow-x-auto max-w-full no-scrollbar">
           {(
             [
               { id: "em_producao", label: "Em produção", count: activeCount },
@@ -112,20 +112,20 @@ export function ProjectsSection({
                 onClick={() => setFilterStatus(tab.id)}
                 className={`relative shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   active
-                    ? "text-[var(--text-primary)]"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    ? "text-[var(--text)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text)]"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="projects-filter-pill"
                     transition={APPLE_SPRING}
-                    className="absolute inset-0 rounded-md bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)]"
+                    className="absolute inset-0 rounded-md bg-[var(--surface-muted)] border border-[var(--border)]"
                   />
                 )}
                 <span className="relative z-10">
                   {tab.label}{" "}
-                  <span className="ml-1 font-mono text-[10px] opacity-75">
+                  <span className="ml-1 tabular-nums text-[12px] leading-[16px] opacity-75">
                     {tab.count}
                   </span>
                 </span>
@@ -138,7 +138,7 @@ export function ProjectsSection({
           type="button"
           whileTap={{ scale: 0.98 }}
           onClick={onOpenNewProject}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer shrink-0"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer shrink-0"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Novo projeto</span>
@@ -161,7 +161,7 @@ export function ProjectsSection({
               type="button"
               whileTap={{ scale: 0.98 }}
               onClick={onOpenNewProject}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Criar projeto</span>
@@ -184,34 +184,34 @@ export function ProjectsSection({
             const isCompleted = project.status === "concluido";
             const deadlineStyle = isCompleted
               ? {
-                  color: "var(--status-ok-text)",
-                  backgroundColor: "var(--status-ok-bg)",
+                  color: "var(--success-soft-text)",
+                  backgroundColor: "var(--success-soft)",
                   borderColor: "var(--status-ok-border)",
                 }
               : daysLeft < 0
               ? {
-                  color: "var(--status-danger-text)",
-                  backgroundColor: "var(--status-danger-bg)",
+                  color: "var(--danger-soft-text)",
+                  backgroundColor: "var(--danger-soft)",
                   borderColor: "var(--status-danger-border)",
                 }
               : daysLeft <= 5
               ? {
-                  color: "var(--status-warn-text)",
-                  backgroundColor: "var(--status-warn-bg)",
+                  color: "var(--warning-soft-text)",
+                  backgroundColor: "var(--warning-soft)",
                   borderColor: "var(--status-warn-border)",
                 }
               : {
-                  color: "var(--status-ok-text)",
-                  backgroundColor: "var(--status-ok-bg)",
+                  color: "var(--success-soft-text)",
+                  backgroundColor: "var(--success-soft)",
                   borderColor: "var(--status-ok-border)",
                 };
 
             const barColor =
               !isCompleted && daysLeft < 0
-                ? "var(--status-danger-text)"
+                ? "var(--danger-soft-text)"
                 : !isCompleted && daysLeft <= 5
-                ? "var(--status-warn-text)"
-                : "var(--text-primary)";
+                ? "var(--warning-soft-text)"
+                : "var(--text)";
 
             const githubHref = normalizeUrl(project.github_url);
             const stagingHref = normalizeUrl(project.staging_url);
@@ -236,14 +236,14 @@ export function ProjectsSection({
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-display text-sm font-bold text-[var(--text-primary)] truncate">
+                        <h3 className="font-display text-sm font-bold text-[var(--text)] truncate">
                           {project.client_name}
                         </h3>
-                        <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                        <span className="rounded-md bg-[var(--surface-muted)] border border-[var(--border)] px-1.5 py-0.5 text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
                           {project.project_type}
                         </span>
                       </div>
-                      <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
+                      <p className="mt-1 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                         Entrega: {formatDateBR(project.due_date)}
                         {Number(project.setup_value || 0) > 0 && (
                           <>
@@ -267,7 +267,7 @@ export function ProjectsSection({
 
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span
-                        className="rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium"
+                        className="rounded-md border px-2 py-0.5 tabular-nums text-[12px] leading-[16px] font-medium"
                         style={deadlineStyle}
                       >
                         {isCompleted
@@ -283,7 +283,7 @@ export function ProjectsSection({
                         onClick={() => onEditProject(project)}
                         title="Editar projeto"
                         aria-label={`Editar ${project.client_name}`}
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
@@ -292,13 +292,13 @@ export function ProjectsSection({
 
                   {/* Progress Bar */}
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
+                    <div className="flex items-center justify-between tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                       <span>
                         Etapas: {completedItems}/{totalItems}
                       </span>
                       <span>{progressPct}%</span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-[var(--surface-muted)] overflow-hidden">
                       <motion.div
                         initial={false}
                         animate={{ width: `${progressPct}%` }}
@@ -314,7 +314,7 @@ export function ProjectsSection({
                     {project.checklist.map((item) => (
                       <div
                         key={item.id}
-                        className="group flex items-center justify-between gap-2 rounded-md px-2 py-1.5 hover:bg-[var(--bg-subtle)] transition-colors"
+                        className="group flex items-center justify-between gap-2 rounded-md px-2 py-1.5 hover:bg-[var(--surface-muted)] transition-colors"
                       >
                         <button
                           type="button"
@@ -324,7 +324,7 @@ export function ProjectsSection({
                           <span
                             className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
                               item.done
-                                ? "bg-[var(--accent-bg)] border-transparent text-[var(--accent-fg)]"
+                                ? "bg-[var(--primary)] border-transparent text-[var(--primary-fg)]"
                                 : "border-[var(--border-strong)] bg-[var(--bg-input)]"
                             }`}
                           >
@@ -336,7 +336,7 @@ export function ProjectsSection({
                             className={`text-xs transition-colors truncate ${
                               item.done
                                 ? "line-through text-[var(--text-muted)]"
-                                : "text-[var(--text-primary)]"
+                                : "text-[var(--text)]"
                             }`}
                           >
                             {item.label}
@@ -348,7 +348,7 @@ export function ProjectsSection({
                           onClick={() => removeChecklistItem(project, item.id)}
                           title="Remover etapa"
                           aria-label={`Remover etapa ${item.label}`}
-                          className="opacity-65 sm:opacity-0 sm:group-hover:opacity-100 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition cursor-pointer shrink-0"
+                          className="opacity-65 sm:opacity-0 sm:group-hover:opacity-100 text-[var(--text-muted)] hover:text-[var(--text)] transition cursor-pointer shrink-0"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -379,7 +379,7 @@ export function ProjectsSection({
                           type="button"
                           whileTap={{ scale: 0.94 }}
                           onClick={() => addChecklistItem(project)}
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-strong)] text-[var(--text-secondary)] transition-colors cursor-pointer"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] hover:bg-[var(--surface-muted)] hover:border-[var(--border-strong)] text-[var(--text-muted)] transition-colors cursor-pointer"
                           title="Adicionar"
                           aria-label="Adicionar etapa"
                         >
@@ -391,14 +391,14 @@ export function ProjectsSection({
                 </div>
 
                 {/* Responsive Footer */}
-                <div className="pt-3 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="pt-3 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {githubHref ? (
                       <a
                         href={githubHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-muted)] hover:border-[var(--border-strong)] px-2 py-1 text-[12px] leading-[16px] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
                       >
                         <GitBranch className="h-3 w-3" />
                         <span>GitHub</span>
@@ -408,7 +408,7 @@ export function ProjectsSection({
                       <button
                         type="button"
                         onClick={() => onEditProject(project)}
-                        className="inline-flex items-center gap-1 rounded-md border border-dashed border-[var(--border-hairline)] px-2 py-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-md border border-dashed border-[var(--border)] px-2 py-1 text-[12px] leading-[16px] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
                       >
                         <GitBranch className="h-3 w-3" />
                         <span>+ GitHub</span>
@@ -420,7 +420,7 @@ export function ProjectsSection({
                         href={stagingHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-muted)] hover:border-[var(--border-strong)] px-2 py-1 text-[12px] leading-[16px] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
                       >
                         <Globe className="h-3 w-3" />
                         <span>Homologação</span>
@@ -430,7 +430,7 @@ export function ProjectsSection({
                       <button
                         type="button"
                         onClick={() => onEditProject(project)}
-                        className="inline-flex items-center gap-1 rounded-md border border-dashed border-[var(--border-hairline)] px-2 py-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-md border border-dashed border-[var(--border)] px-2 py-1 text-[12px] leading-[16px] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
                       >
                         <Globe className="h-3 w-3" />
                         <span>+ URL</span>
@@ -444,10 +444,10 @@ export function ProjectsSection({
                           await onDeleteProject(project.id);
                           setDeletingId(null);
                         }}
-                        className="rounded-md border px-2 py-1 text-[11px] font-medium cursor-pointer"
+                        className="rounded-md border px-2 py-1 text-[12px] leading-[16px] font-medium cursor-pointer"
                         style={{
-                          color: "var(--status-danger-text)",
-                          backgroundColor: "var(--status-danger-bg)",
+                          color: "var(--danger-soft-text)",
+                          backgroundColor: "var(--danger-soft)",
                           borderColor: "var(--status-danger-border)",
                         }}
                       >
@@ -459,7 +459,7 @@ export function ProjectsSection({
                         onClick={() => setDeletingId(project.id)}
                         title="Excluir projeto"
                         aria-label={`Excluir ${project.client_name}`}
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -471,7 +471,7 @@ export function ProjectsSection({
                       type="button"
                       whileTap={{ scale: 0.98 }}
                       onClick={() => onOpenCompleteModal(project)}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3 py-1.5 font-display text-[11px] font-semibold text-[var(--accent-fg)] transition cursor-pointer shrink-0"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] px-3 py-1.5 font-display text-[12px] leading-[16px] font-semibold text-[var(--primary-fg)] transition cursor-pointer shrink-0"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       <span>Concluir e mover para recorrente</span>

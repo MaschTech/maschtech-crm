@@ -1,6 +1,10 @@
 "use client";
 
-import { useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   LogOut,
@@ -25,6 +29,7 @@ export interface SidebarNavItem {
   id: ActiveTab;
   label: string;
   shortLabel: string;
+  href?: string;
   group: "operacao" | "financeiro";
   icon: LucideIcon;
 }
@@ -125,13 +130,13 @@ export function AppSidebar({
     compactMode: boolean
   ) {
     return (
-      <div className="space-y-0.5">
+      <div className="space-y-1">
         {!compactMode ? (
-          <p className="px-3 pb-1.5 pt-1 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)] select-none truncate">
+          <p className="px-3 pb-1.5 pt-1 type-group-label select-none truncate">
             {title}
           </p>
         ) : (
-          <div className="mx-2 my-1.5 h-px bg-[var(--border-hairline)] first:hidden" />
+          <div className="mx-2 my-2 h-px bg-[var(--border)] first:hidden" />
         )}
 
         {items.map((item) => {
@@ -141,10 +146,9 @@ export function AppSidebar({
           const hasBadge = typeof badge === "number" && badge > 0;
 
           return (
-            <motion.button
+            <button
               key={item.id}
               type="button"
-              whileTap={{ scale: 0.98 }}
               onClick={() => {
                 onNavigate(item.id);
                 hideTooltip();
@@ -166,22 +170,21 @@ export function AppSidebar({
               onBlur={hideTooltip}
               aria-label={compactMode ? item.label : undefined}
               aria-current={active ? "page" : undefined}
-              className={`group relative w-full flex items-center rounded-lg text-[13px] font-medium transition-colors cursor-pointer ${
+              className={`group relative w-full flex items-center rounded-lg text-[14px] leading-[20px] font-medium transition-colors cursor-pointer ${
                 compactMode
-                  ? "justify-center h-9 px-0"
+                  ? "justify-center h-10 px-0"
                   : "justify-between gap-2 px-3 py-2"
               } ${
                 active
-                  ? "text-[var(--text-primary)]"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                  ? "text-[var(--primary)] font-semibold"
+                  : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)]"
               }`}
             >
               {active && (
                 <motion.span
                   layoutId={`sidebar-active-${layoutScope}`}
                   transition={APPLE_SPRING}
-                  className="absolute inset-0 rounded-lg bg-[var(--bg-nav-active)] border border-[var(--border-hairline)]"
-                  style={{ boxShadow: "var(--shadow-card)" }}
+                  className="absolute inset-0 rounded-lg bg-[var(--primary-soft)]"
                 />
               )}
 
@@ -190,24 +193,26 @@ export function AppSidebar({
                   compactMode ? "justify-center" : "gap-2.5"
                 }`}
               >
-                <Icon
-                  className={`h-4 w-4 shrink-0 transition-opacity ${
-                    active ? "opacity-100" : "opacity-75 group-hover:opacity-100"
-                  }`}
-                />
+                <Icon className="h-5 w-5 shrink-0" />
                 {!compactMode && <span className="truncate">{item.label}</span>}
               </span>
 
               {!compactMode && hasBadge && (
-                <span className="relative z-10 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-hairline)]">
+                <span
+                  className={`relative z-10 rounded-full px-2 py-0.5 text-[12px] leading-[16px] font-medium tabular-nums ${
+                    active
+                      ? "bg-[var(--surface)] text-[var(--primary)]"
+                      : "bg-[var(--surface-muted)] text-[var(--text-muted)]"
+                  }`}
+                >
                   {badge}
                 </span>
               )}
 
               {compactMode && hasBadge && (
-                <span className="absolute right-1.5 top-1.5 z-10 h-1.5 w-1.5 rounded-full bg-[var(--text-primary)] opacity-85" />
+                <span className="absolute right-2 top-2 z-10 h-2 w-2 rounded-full bg-[var(--primary)]" />
               )}
-            </motion.button>
+            </button>
           );
         })}
       </div>
@@ -216,104 +221,98 @@ export function AppSidebar({
 
   return (
     <>
-      {/* ==================== DESKTOP SMART SIDEBAR (>= 1024px) ==================== */}
+      {/* Desktop Sidebar (>= 1024px) */}
       <aside
         aria-label="Navegação principal"
         aria-hidden={isHidden}
         data-resizing={isResizing ? "true" : "false"}
         data-hydrated={hydrated ? "true" : "false"}
-        className="app-sidebar-shell no-print relative hidden lg:flex shrink-0 flex-col border-r border-[var(--border-hairline)] bg-[var(--bg-sidebar)] sticky top-0 h-screen select-none"
+        className="app-sidebar-shell no-print relative hidden lg:flex shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] sticky top-0 h-screen select-none"
       >
-        {/* Top Header aligned with main header (h-14) */}
         <div
-          className={`h-14 shrink-0 border-b border-[var(--border-hairline)] flex items-center ${
-            isCompact ? "justify-center px-2" : "justify-between gap-2 px-3.5"
+          className={`h-16 shrink-0 border-b border-[var(--border)] flex items-center ${
+            isCompact ? "justify-center px-2" : "justify-between gap-2 px-4"
           }`}
         >
           {isCompact ? (
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.95 }}
               onClick={() => {
                 hideTooltip();
                 onSetMode("expanded");
               }}
               onMouseEnter={(e) =>
-                showCompactTooltip(e.currentTarget, "Expandir barra lateral", {
+                showCompactTooltip(e.currentTarget, "Expandir menu", {
                   shortcut: "Ctrl+B",
                 })
               }
               onMouseLeave={hideTooltip}
               onFocus={(e) =>
-                showCompactTooltip(e.currentTarget, "Expandir barra lateral", {
+                showCompactTooltip(e.currentTarget, "Expandir menu", {
                   shortcut: "Ctrl+B",
                 })
               }
               onBlur={hideTooltip}
-              aria-label="Expandir barra lateral"
-              className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+              aria-label="Expandir menu lateral"
+              className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
             >
               <BrandMark compact size="sm" />
-            </motion.button>
+            </button>
           ) : (
             <>
               <button
                 type="button"
                 onClick={() => onNavigate("overview")}
-                className="min-w-0 text-left cursor-pointer focus:outline-none"
+                className="min-w-0 text-left cursor-pointer rounded-lg"
                 title="Ir para Hoje"
               >
                 <BrandMark size="sm" />
               </button>
 
-              <motion.button
+              <button
                 type="button"
-                whileTap={{ scale: 0.94 }}
                 onClick={onCycleMode}
-                title="Recolher para ícones (Ctrl+B)"
-                aria-label="Recolher barra lateral para modo compacto"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+                title="Recolher menu (Ctrl+B)"
+                aria-label="Recolher menu para ícones"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
               >
                 <PanelLeftClose className="h-4 w-4" />
-              </motion.button>
+              </button>
             </>
           )}
         </div>
 
-        {/* Compact Rail Quick Mode Toggle (Compact -> Hidden) */}
         {isCompact && (
           <div className="px-2 pt-2.5 pb-1 flex justify-center">
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.94 }}
               onClick={() => {
                 hideTooltip();
                 onCycleMode();
               }}
               onMouseEnter={(e) =>
-                showCompactTooltip(e.currentTarget, "Ocultar barra lateral", {
+                showCompactTooltip(e.currentTarget, "Ocultar menu", {
                   shortcut: "Ctrl+B",
                 })
               }
               onMouseLeave={hideTooltip}
               onFocus={(e) =>
-                showCompactTooltip(e.currentTarget, "Ocultar barra lateral", {
+                showCompactTooltip(e.currentTarget, "Ocultar menu", {
                   shortcut: "Ctrl+B",
                 })
               }
               onBlur={hideTooltip}
-              aria-label="Ocultar barra lateral"
-              className="flex h-8 w-full items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+              aria-label="Ocultar menu lateral"
+              className="flex h-9 w-full items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
             >
-              <PanelLeftClose className="h-3.5 w-3.5" />
-            </motion.button>
+              <PanelLeftClose className="h-4 w-4" />
+            </button>
           </div>
         )}
 
-        {/* Navigation Groups */}
         <nav
           className={`flex-1 overflow-y-auto overflow-x-hidden ${
-            isCompact ? "px-2 py-2 space-y-1" : "p-2.5 space-y-5"
+            isCompact ? "px-2 py-2 space-y-1" : "p-3 space-y-5"
           }`}
         >
           {renderNavGroup("Operação", operacaoNav, "desktop", isCompact)}
@@ -325,16 +324,14 @@ export function AppSidebar({
           )}
         </nav>
 
-        {/* Bottom Controls */}
+        {/* Rodapé */}
         <div
-          className={`shrink-0 border-t border-[var(--border-hairline)] ${
-            isCompact ? "p-2 space-y-1.5" : "p-2.5 space-y-2"
+          className={`shrink-0 border-t border-[var(--border)] ${
+            isCompact ? "p-2 space-y-1.5" : "p-3 space-y-2"
           }`}
         >
-          {/* Theme Switcher (zero-flash CSS dark/light icons) */}
-          <motion.button
+          <button
             type="button"
-            whileTap={{ scale: 0.98 }}
             onClick={toggleTheme}
             onMouseEnter={(e) =>
               isCompact && showCompactTooltip(e.currentTarget, "Alternar tema")
@@ -344,39 +341,37 @@ export function AppSidebar({
               isCompact && showCompactTooltip(e.currentTarget, "Alternar tema")
             }
             onBlur={hideTooltip}
-            aria-label="Alternar tema claro/escuro"
-            className={`w-full flex items-center rounded-lg text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer ${
+            aria-label="Alternar tema claro ou escuro"
+            className={`w-full flex items-center rounded-lg type-secondary font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer ${
               isCompact
                 ? "justify-center h-9 px-0"
                 : "justify-between px-3 py-2"
             }`}
           >
             <span className="theme-dark-only items-center gap-2.5">
-              <Moon className="h-3.5 w-3.5 shrink-0" />
+              <Moon className="h-4 w-4 shrink-0" />
               {!isCompact && <span>Tema escuro</span>}
             </span>
             <span className="theme-light-only items-center gap-2.5">
-              <Sun className="h-3.5 w-3.5 shrink-0" />
+              <Sun className="h-4 w-4 shrink-0" />
               {!isCompact && <span>Tema claro</span>}
             </span>
 
             {!isCompact && (
               <>
-                <span className="theme-dark-only font-mono text-[10px] text-[var(--text-muted)]">
-                  DARK
+                <span className="theme-dark-only type-label text-[var(--text-muted)]">
+                  Escuro
                 </span>
-                <span className="theme-light-only font-mono text-[10px] text-[var(--text-muted)]">
-                  LIGHT
+                <span className="theme-light-only type-label text-[var(--text-muted)]">
+                  Claro
                 </span>
               </>
             )}
-          </motion.button>
+          </button>
 
-          {/* User Profile & Sign Out */}
           {isCompact ? (
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.96 }}
               onClick={onSignOut}
               onMouseEnter={(e) =>
                 showCompactTooltip(e.currentTarget, `Sair (${userEmail})`)
@@ -386,39 +381,38 @@ export function AppSidebar({
                 showCompactTooltip(e.currentTarget, `Sair (${userEmail})`)
               }
               onBlur={hideTooltip}
-              aria-label="Sair"
-              className="flex h-9 w-full items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+              aria-label="Sair da conta"
+              className="flex h-9 w-full items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
             >
-              <LogOut className="h-3.5 w-3.5" />
-            </motion.button>
+              <LogOut className="h-4 w-4" />
+            </button>
           ) : (
-            <div className="flex items-center justify-between gap-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-2.5 py-2">
-              <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-[var(--surface-muted)] border border-[var(--border)] px-3 py-2">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <BrandMark compact size="sm" />
                 <div className="min-w-0">
-                  <p className="text-[11px] font-medium text-[var(--text-primary)] truncate">
+                  <p className="type-label text-[var(--text)] truncate">
                     {userEmail}
                   </p>
-                  <p className="font-mono text-[9px] text-[var(--text-muted)]">
-                    Ctrl+B · Barra
+                  <p className="type-label text-[var(--text-muted)]">
+                    Ctrl+B recolher
                   </p>
                 </div>
               </div>
-              <motion.button
+              <button
                 type="button"
-                whileTap={{ scale: 0.94 }}
                 onClick={onSignOut}
                 title="Sair"
-                aria-label="Sair"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+                aria-label="Sair da conta"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
               >
-                <LogOut className="h-3.5 w-3.5" />
-              </motion.button>
+                <LogOut className="h-4 w-4" />
+              </button>
             </div>
           )}
         </div>
 
-        {/* Subtle Draggable Resize Divider (Expanded Desktop Only) */}
+        {/* Divisória ajustável */}
         {mode === "expanded" && (
           <div
             role="separator"
@@ -428,24 +422,24 @@ export function AppSidebar({
             aria-valuemax={SIDEBAR_MAX_WIDTH}
             aria-valuenow={width}
             tabIndex={0}
-            title="Arraste para redimensionar · Duplo clique para restaurar"
+            title="Arraste para redimensionar · Duplo clique para padrão"
             onPointerDown={onStartResize}
             onDoubleClick={onResetWidth}
             onKeyDown={handleSeparatorKeyDown}
-            className="group absolute top-0 -right-1 bottom-0 z-30 flex w-2.5 cursor-col-resize items-center justify-center focus:outline-none"
+            className="group absolute top-0 -right-1 bottom-0 z-30 flex w-2.5 cursor-col-resize items-center justify-center"
           >
             <span
               className={`h-full w-[2px] rounded-full transition-colors duration-150 ${
                 isResizing
-                  ? "bg-[var(--text-secondary)]"
-                  : "bg-transparent group-hover:bg-[var(--border-strong)] group-focus-visible:bg-[var(--text-secondary)]"
+                  ? "bg-[var(--primary)]"
+                  : "bg-transparent group-hover:bg-[var(--primary)]/60 group-focus-visible:bg-[var(--primary)]"
               }`}
             />
           </div>
         )}
       </aside>
 
-      {/* ==================== COMPACT FLOATING TOOLTIP (ZERO CLIPPING) ==================== */}
+      {/* Tooltip flutuante modo compacto */}
       <AnimatePresence>
         {isCompact && tooltip && (
           <motion.div
@@ -459,18 +453,18 @@ export function AppSidebar({
               left: tooltip.left,
               transform: "translateY(-50%)",
             }}
-            className="no-print pointer-events-none fixed z-[75] hidden lg:flex items-center gap-2 rounded-lg crm-elevated px-2.5 py-1.5 whitespace-nowrap"
+            className="no-print pointer-events-none fixed z-[75] hidden lg:flex items-center gap-2 rounded-lg crm-elevated px-3 py-1.5 whitespace-nowrap"
           >
-            <span className="text-xs font-medium text-[var(--text-primary)]">
+            <span className="type-secondary font-medium text-[var(--text)]">
               {tooltip.label}
             </span>
             {typeof tooltip.badge === "number" && (
-              <span className="rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
+              <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 type-label tabular-nums text-[var(--primary)]">
                 {tooltip.badge}
               </span>
             )}
             {tooltip.shortcut && (
-              <kbd className="rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+              <kbd className="rounded-md bg-[var(--surface-muted)] border border-[var(--border)] px-1.5 py-0.5 type-label text-[var(--text-muted)]">
                 {tooltip.shortcut}
               </kbd>
             )}
@@ -478,11 +472,10 @@ export function AppSidebar({
         )}
       </AnimatePresence>
 
-      {/* ==================== MOBILE & TABLET DRAWER (< 1024px) ==================== */}
+      {/* Drawer Mobile & Tablet (< 1024px) */}
       <AnimatePresence>
         {mobileOpen && (
           <div className="no-print fixed inset-0 z-50 flex lg:hidden">
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -490,10 +483,9 @@ export function AppSidebar({
               transition={{ duration: 0.18 }}
               onClick={onCloseMobile}
               aria-hidden="true"
-              className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
             />
 
-            {/* Slide-Over Drawer */}
             <motion.aside
               role="dialog"
               aria-modal="true"
@@ -502,23 +494,20 @@ export function AppSidebar({
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={APPLE_SHEET_SPRING}
-              className="relative z-10 flex h-[100dvh] w-[280px] max-w-[85vw] flex-col border-r border-[var(--border-hairline)] bg-[var(--bg-sidebar)] shadow-2xl"
+              className="relative z-10 flex h-[100dvh] w-[284px] max-w-[85vw] flex-col border-r border-[var(--border)] bg-[var(--surface)] shadow-2xl"
             >
-              {/* Drawer Header */}
-              <div className="h-14 shrink-0 flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] px-4">
+              <div className="h-16 shrink-0 flex items-center justify-between gap-2 border-b border-[var(--border)] px-4">
                 <BrandMark size="sm" />
-                <motion.button
+                <button
                   type="button"
-                  whileTap={{ scale: 0.94 }}
                   onClick={onCloseMobile}
                   aria-label="Fechar menu"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
                 >
                   <X className="h-4 w-4" />
-                </motion.button>
+                </button>
               </div>
 
-              {/* Drawer Nav */}
               <nav className="flex-1 overflow-y-auto p-3 space-y-5">
                 {renderNavGroup("Operação", operacaoNav, "mobile", false)}
                 {renderNavGroup(
@@ -529,34 +518,32 @@ export function AppSidebar({
                 )}
               </nav>
 
-              {/* Drawer Footer */}
-              <div className="shrink-0 border-t border-[var(--border-hairline)] p-3 space-y-2 pb-safe">
-                <motion.button
+              <div className="shrink-0 border-t border-[var(--border)] p-3 space-y-2 pb-safe">
+                <button
                   type="button"
-                  whileTap={{ scale: 0.98 }}
                   onClick={toggleTheme}
-                  className="w-full flex items-center justify-between rounded-lg hover:bg-[var(--bg-surface-hover)] px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between rounded-lg hover:bg-[var(--surface-muted)] px-3 py-2 type-secondary font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
                 >
                   <span className="theme-dark-only items-center gap-2.5">
-                    <Moon className="h-3.5 w-3.5" />
+                    <Moon className="h-4 w-4" />
                     <span>Tema escuro</span>
                   </span>
                   <span className="theme-light-only items-center gap-2.5">
-                    <Sun className="h-3.5 w-3.5" />
+                    <Sun className="h-4 w-4" />
                     <span>Tema claro</span>
                   </span>
-                  <span className="theme-dark-only font-mono text-[10px] text-[var(--text-muted)]">
-                    DARK
+                  <span className="theme-dark-only type-label text-[var(--text-muted)]">
+                    Escuro
                   </span>
-                  <span className="theme-light-only font-mono text-[10px] text-[var(--text-muted)]">
-                    LIGHT
+                  <span className="theme-light-only type-label text-[var(--text-muted)]">
+                    Claro
                   </span>
-                </motion.button>
+                </button>
 
-                <div className="flex items-center justify-between gap-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-2.5 py-2">
-                  <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-center justify-between gap-2 rounded-lg bg-[var(--surface-muted)] border border-[var(--border)] px-3 py-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <BrandMark compact size="sm" />
-                    <p className="text-[11px] font-medium text-[var(--text-primary)] truncate">
+                    <p className="type-label text-[var(--text)] truncate">
                       {userEmail}
                     </p>
                   </div>
@@ -567,10 +554,10 @@ export function AppSidebar({
                       onSignOut();
                     }}
                     title="Sair"
-                    aria-label="Sair"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+                    aria-label="Sair da conta"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
                   >
-                    <LogOut className="h-3.5 w-3.5" />
+                    <LogOut className="h-4 w-4" />
                   </button>
                 </div>
               </div>
@@ -582,9 +569,6 @@ export function AppSidebar({
   );
 }
 
-/**
- * Clean desktop sidebar restore button shown in the main top bar when sidebar is hidden or compact.
- */
 export function SidebarRestoreButton({
   mode,
   onRestore,
@@ -595,9 +579,8 @@ export function SidebarRestoreButton({
   if (mode === "expanded") return null;
 
   return (
-    <motion.button
+    <button
       type="button"
-      whileTap={{ scale: 0.94 }}
       onClick={onRestore}
       title={
         mode === "hidden"
@@ -607,9 +590,9 @@ export function SidebarRestoreButton({
       aria-label={
         mode === "hidden" ? "Mostrar barra lateral" : "Expandir barra lateral"
       }
-      className="hidden lg:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+      className="hidden lg:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
     >
       <PanelLeftOpen className="h-4 w-4" />
-    </motion.button>
+    </button>
   );
 }

@@ -109,7 +109,7 @@ export function NewLeadModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-[var(--border-hairline)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="rounded-lg border border-[var(--border)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
           >
             Cancelar
           </button>
@@ -118,7 +118,7 @@ export function NewLeadModal({
             form="new-lead-form"
             whileTap={{ scale: 0.98 }}
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>{submitting ? "Salvando..." : "Criar lead"}</span>
@@ -129,7 +129,7 @@ export function NewLeadModal({
       <form id="new-lead-form" onSubmit={handleSubmit} className="space-y-3.5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Empresa / Negócio *
             </label>
             <input
@@ -143,7 +143,7 @@ export function NewLeadModal({
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Contato *
             </label>
             <input
@@ -159,7 +159,7 @@ export function NewLeadModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               WhatsApp
             </label>
             <input
@@ -167,11 +167,11 @@ export function NewLeadModal({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="11999998888"
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Nicho
             </label>
             <input
@@ -188,7 +188,7 @@ export function NewLeadModal({
             </datalist>
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Etapa
             </label>
             <select
@@ -207,7 +207,7 @@ export function NewLeadModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Setup (R$)
             </label>
             <input
@@ -216,11 +216,11 @@ export function NewLeadModal({
               step="0.01"
               value={setupValue}
               onChange={(e) => setSetupValue(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Mensal (R$)
             </label>
             <input
@@ -229,25 +229,25 @@ export function NewLeadModal({
               step="0.01"
               value={monthlyValue}
               onChange={(e) => setMonthlyValue(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Follow-up
             </label>
             <input
               type="date"
               value={nextFollowupDate}
               onChange={(e) => setNextFollowupDate(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Instagram
             </label>
             <input
@@ -259,7 +259,7 @@ export function NewLeadModal({
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Site atual
             </label>
             <input
@@ -273,7 +273,7 @@ export function NewLeadModal({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+          <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
             Dor principal
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -285,10 +285,10 @@ export function NewLeadModal({
                   type="button"
                   whileTap={{ scale: 0.96 }}
                   onClick={() => togglePain(tag)}
-                  className={`rounded-md px-2.5 py-1 text-[11px] font-medium border transition-colors cursor-pointer ${
+                  className={`rounded-md px-2.5 py-1 text-[12px] leading-[16px] font-medium border transition-colors cursor-pointer ${
                     selected
-                      ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] border-transparent"
-                      : "bg-[var(--bg-subtle)] border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      ? "bg-[var(--primary)] text-[var(--primary-fg)] border-transparent"
+                      : "bg-[var(--surface-muted)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
                   {tag}
@@ -299,7 +299,7 @@ export function NewLeadModal({
         </div>
 
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+          <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
             Observação inicial
           </label>
           <textarea

@@ -153,7 +153,7 @@ export function ProjectFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-[var(--border-hairline)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="rounded-lg border border-[var(--border)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
           >
             Cancelar
           </button>
@@ -162,7 +162,7 @@ export function ProjectFormModal({
             form="project-form"
             whileTap={{ scale: 0.98 }}
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer"
           >
             {editingProject ? (
               <Save className="h-3.5 w-3.5" />
@@ -183,7 +183,7 @@ export function ProjectFormModal({
       <form id="project-form" onSubmit={handleSubmit} className="space-y-3.5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Cliente *
             </label>
             <input
@@ -197,7 +197,7 @@ export function ProjectFormModal({
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Tipo *
             </label>
             <select
@@ -216,7 +216,7 @@ export function ProjectFormModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Responsável
             </label>
             <input
@@ -227,7 +227,7 @@ export function ProjectFormModal({
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Data de entrega *
             </label>
             <input
@@ -235,14 +235,14 @@ export function ProjectFormModal({
               required
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Setup (R$)
             </label>
             <input
@@ -251,11 +251,11 @@ export function ProjectFormModal({
               step="0.01"
               value={setupValue}
               onChange={(e) => setSetupValue(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Mensal (R$)
             </label>
             <input
@@ -264,11 +264,11 @@ export function ProjectFormModal({
               step="0.01"
               value={monthlyValue}
               onChange={(e) => setMonthlyValue(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               WhatsApp
             </label>
             <input
@@ -276,14 +276,14 @@ export function ProjectFormModal({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="11999998888"
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Repositório GitHub
             </label>
             <input
@@ -295,7 +295,7 @@ export function ProjectFormModal({
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               URL Homologação
             </label>
             <input
@@ -309,7 +309,7 @@ export function ProjectFormModal({
         </div>
 
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+          <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
             Observações
           </label>
           <textarea
@@ -390,7 +390,7 @@ export function CompleteProjectModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-[var(--border-hairline)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="rounded-lg border border-[var(--border)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
           >
             Cancelar
           </button>
@@ -399,7 +399,7 @@ export function CompleteProjectModal({
             form="complete-project-form"
             whileTap={{ scale: 0.98 }}
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer"
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
             <span>{submitting ? "Salvando..." : "Confirmar"}</span>
@@ -413,7 +413,7 @@ export function CompleteProjectModal({
         className="space-y-3.5"
       >
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+          <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
             Plano / Serviço *
           </label>
           <input
@@ -427,7 +427,7 @@ export function CompleteProjectModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Valor mensal (R$) *
             </label>
             <input
@@ -437,11 +437,11 @@ export function CompleteProjectModal({
               step="0.01"
               value={monthlyValue}
               onChange={(e) => setMonthlyValue(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Dia vencimento *
             </label>
             <input
@@ -451,13 +451,13 @@ export function CompleteProjectModal({
               max="31"
               value={billingDay}
               onChange={(e) => setBillingDay(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
         </div>
 
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+          <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
             URL em produção
           </label>
           <input

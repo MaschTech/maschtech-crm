@@ -56,10 +56,10 @@ export function ProposalPrintModal({
           {/* Action Toolbar (hidden when printing) */}
           <div className="no-print mx-auto mb-3 sm:mb-4 w-full max-w-[210mm] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl crm-elevated px-4 py-3">
             <div className="min-w-0">
-              <p className="font-display text-xs font-bold text-[var(--text-primary)]">
+              <p className="font-display text-xs font-bold text-[var(--text)]">
                 Pré-visualização A4 — Proposta Comercial
               </p>
-              <p className="text-[11px] text-[var(--text-muted)]">
+              <p className="text-[12px] leading-[16px] text-[var(--text-muted)]">
                 Documento limpo para o cliente (sem custos internos ou preço
                 piso)
               </p>
@@ -69,7 +69,7 @@ export function ProposalPrintModal({
                 type="button"
                 whileTap={{ scale: 0.98 }}
                 onClick={onCopyWhatsApp}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] hover:bg-[var(--surface-muted)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text)] transition-colors cursor-pointer"
               >
                 <Copy className="h-3.5 w-3.5" />
                 <span>Copiar WhatsApp</span>
@@ -78,7 +78,7 @@ export function ProposalPrintModal({
                 type="button"
                 whileTap={{ scale: 0.98 }}
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer"
               >
                 <Printer className="h-3.5 w-3.5" />
                 <span>Imprimir / Salvar PDF</span>
@@ -88,7 +88,7 @@ export function ProposalPrintModal({
                 whileTap={{ scale: 0.92 }}
                 onClick={onClose}
                 aria-label="Fechar pré-visualização"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </motion.button>
@@ -101,10 +101,10 @@ export function ProposalPrintModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={APPLE_MODAL}
-            className="proposal-print-root mx-auto w-full max-w-[210mm] rounded-xl bg-white text-[#0F172A] shadow-2xl border border-[#E2E8F0] p-5 sm:p-10 space-y-6 sm:space-y-7"
+            className="proposal-print-root mx-auto w-full max-w-[210mm] rounded-xl bg-white text-[#141824] shadow-2xl border border-[#E2E6EF] p-5 sm:p-10 space-y-6 sm:space-y-7"
           >
             {/* Brand Header */}
-            <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E8F0] pb-5">
+            <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E6EF] pb-5">
               <div className="h-10 w-[160px] overflow-hidden bg-white">
                 <img
                   src="/brand/logo-light.jpeg"
@@ -114,14 +114,14 @@ export function ProposalPrintModal({
               </div>
 
               <div className="text-left sm:text-right">
-                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#475569]">
+                <p className="tabular-nums text-[12px] leading-[16px] font-medium text-[#5B6478]">
                   Proposta Comercial
                 </p>
-                <p className="mt-0.5 font-mono text-xs text-[#0F172A]">
+                <p className="mt-0.5 tabular-nums text-[13px] leading-[18px] text-[#141824]">
                   Emissão: {formatDateBR(getTodayISO())}
                 </p>
                 {validUntil && (
-                  <p className="font-mono text-[11px] text-[#475569]">
+                  <p className="tabular-nums text-[12px] leading-[16px] text-[#5B6478]">
                     Válida até: {formatDateBR(validUntil)}
                   </p>
                 )}
@@ -130,15 +130,15 @@ export function ProposalPrintModal({
 
             {/* Client Intro */}
             <section className="space-y-1.5">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-[#475569]">
+              <p className="text-[12px] leading-[16px] font-medium text-[#5B6478]">
                 Preparada para
               </p>
-              <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-[-0.03em] text-[#0F172A]">
+              <h1 className="type-page-title text-[#141824]">
                 {companyName || "Cliente"}
               </h1>
-              <p className="text-sm text-[#475569]">
+              <p className="type-body text-[#5B6478]">
                 A/C{" "}
-                <strong className="text-[#0F172A]">
+                <strong className="text-[#141824]">
                   {clientName || "Responsável"}
                 </strong>{" "}
                 — Soluções digitais sob medida desenvolvidas pela MaschTech com
@@ -149,7 +149,7 @@ export function ProposalPrintModal({
 
             {/* Anchored Options Comparison */}
             <section className="space-y-3">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-[#475569]">
+              <p className="tabular-nums text-[12px] leading-[16px] text-[#475569]">
                 {options.length > 1
                   ? "Opções de Investimento e Escopo"
                   : "Escopo e Investimento"}
@@ -177,11 +177,11 @@ export function ProposalPrintModal({
                     >
                       <div className="space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[10px] uppercase tracking-wider text-[#475569]">
+                          <span className="tabular-nums text-[12px] leading-[16px] text-[#475569]">
                             Opção 0{idx + 1} · {opt.label}
                           </span>
                           {opt.highlighted && (
-                            <span className="rounded bg-[#0F172A] px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-white">
+                            <span className="rounded bg-[#0F172A] px-2 py-0.5 tabular-nums text-[12px] leading-[16px] text-white">
                               Recomendada
                             </span>
                           )}
@@ -216,23 +216,23 @@ export function ProposalPrintModal({
                       <div className="pt-4 border-t border-[#E2E8F0] space-y-2">
                         {opt.setup_price > 0 && (
                           <div>
-                            <p className="font-mono text-[10px] uppercase text-[#475569]">
+                            <p className="tabular-nums text-[12px] leading-[16px] text-[#475569]">
                               Implantação / Setup
                             </p>
                             {opt.pix_discount_pct > 0 ? (
                               <div className="mt-0.5 space-y-0.5">
-                                <p className="font-mono text-lg font-bold text-[#0F172A]">
+                                <p className="tabular-nums text-lg font-bold text-[#0F172A]">
                                   {formatCurrency(pixSetup)}{" "}
-                                  <span className="text-[11px] font-medium text-[#475569]">
+                                  <span className="text-[12px] leading-[16px] font-medium text-[#475569]">
                                     à vista (Pix {opt.pix_discount_pct}% OFF)
                                   </span>
                                 </p>
-                                <p className="font-mono text-[11px] text-[#475569]">
+                                <p className="tabular-nums text-[12px] leading-[16px] text-[#475569]">
                                   Parcelado: {formatCurrency(opt.setup_price)}
                                 </p>
                               </div>
                             ) : (
-                              <p className="mt-0.5 font-mono text-lg font-bold text-[#0F172A]">
+                              <p className="mt-0.5 tabular-nums text-lg font-bold text-[#0F172A]">
                                 {formatCurrency(opt.setup_price)}
                               </p>
                             )}
@@ -241,17 +241,17 @@ export function ProposalPrintModal({
 
                         {opt.monthly_price > 0 && (
                           <div className="pt-1">
-                            <p className="font-mono text-[10px] uppercase text-[#475569]">
+                            <p className="tabular-nums text-[12px] leading-[16px] text-[#475569]">
                               Recorrência Mensal
                             </p>
-                            <p className="mt-0.5 font-mono text-base font-bold text-[#0F172A]">
+                            <p className="mt-0.5 tabular-nums text-base font-bold text-[#0F172A]">
                               {formatCurrency(opt.monthly_price)}
                               <span className="text-xs font-normal text-[#475569]">
                                 /mês
                               </span>
                             </p>
                             {opt.fidelity_6m && (
-                              <p className="mt-1 text-[11px] text-[#475569]">
+                              <p className="mt-1 text-[12px] leading-[16px] text-[#475569]">
                                 Condição promocional de setup vinculada à
                                 fidelidade mínima de 6 meses.
                               </p>
@@ -259,7 +259,7 @@ export function ProposalPrintModal({
                           </div>
                         )}
 
-                        <p className="pt-2 font-mono text-[11px] text-[#475569]">
+                        <p className="pt-2 tabular-nums text-[12px] leading-[16px] text-[#475569]">
                           Prazo de entrega:{" "}
                           <strong className="text-[#0F172A]">
                             {opt.delivery_days} dias úteis
@@ -274,7 +274,7 @@ export function ProposalPrintModal({
 
             {/* Commercial Terms */}
             <section className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 space-y-2 text-xs text-[#475569]">
-              <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[#0F172A]">
+              <h3 className="font-display text-xs font-bold text-[#0F172A]">
                 Condições Comerciais &amp; Início do Projeto
               </h3>
               <ul className="space-y-1">
@@ -300,7 +300,7 @@ export function ProposalPrintModal({
             </section>
 
             {/* Footer */}
-            <footer className="border-t border-[#E2E8F0] pt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-[#475569]">
+            <footer className="border-t border-[#E2E8F0] pt-4 flex flex-wrap items-center justify-between gap-2 tabular-nums text-[12px] leading-[16px] text-[#475569]">
               <span>MaschTech Digital Solutions • maschtech.com.br</span>
               <span>Desenvolvimento Web, Sistemas &amp; Presença Digital</span>
             </footer>

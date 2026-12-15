@@ -197,15 +197,15 @@ export function LeadSheetDrawer({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={APPLE_SHEET_SPRING}
-            className="relative z-10 flex h-[100dvh] w-full max-w-lg flex-col bg-[var(--bg-surface-elevated)] border-l border-[var(--border-hairline)] shadow-2xl"
+            className="relative z-10 flex h-[100dvh] w-full max-w-lg flex-col bg-[var(--surface)] border-l border-[var(--border)] shadow-2xl"
           >
             {/* Pinned Header */}
-            <div className="shrink-0 flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-4 sm:px-5 py-3.5">
+            <div className="shrink-0 flex items-center justify-between gap-3 border-b border-[var(--border)] px-4 sm:px-5 py-3.5">
               <div className="min-w-0">
-                <h2 className="font-display text-sm font-bold text-[var(--text-primary)] truncate">
+                <h2 className="font-display text-sm font-bold text-[var(--text)] truncate">
                   {lead.company_name}
                 </h2>
-                <p className="text-[11px] text-[var(--text-muted)] truncate">
+                <p className="text-[12px] leading-[16px] text-[var(--text-muted)] truncate">
                   {lead.decision_maker}
                 </p>
               </div>
@@ -215,7 +215,7 @@ export function LeadSheetDrawer({
                     href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] transition-colors"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">WhatsApp</span>
@@ -225,7 +225,7 @@ export function LeadSheetDrawer({
                   type="button"
                   whileTap={{ scale: 0.92 }}
                   onClick={onClose}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
                   aria-label="Fechar"
                 >
                   <X className="h-4 w-4" />
@@ -242,7 +242,7 @@ export function LeadSheetDrawer({
                       href={igHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--surface-muted)] hover:bg-[var(--surface-muted)] border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
                     >
                       <Instagram className="h-3.5 w-3.5" />
                       <span>Instagram</span>
@@ -254,7 +254,7 @@ export function LeadSheetDrawer({
                       href={siteHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--surface-muted)] hover:bg-[var(--surface-muted)] border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
                     >
                       <Globe className="h-3.5 w-3.5" />
                       <span>Site atual</span>
@@ -271,7 +271,7 @@ export function LeadSheetDrawer({
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+                    <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
                       Empresa / Negócio
                     </label>
                     <input
@@ -283,7 +283,7 @@ export function LeadSheetDrawer({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+                    <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
                       Contato / Decisor
                     </label>
                     <input
@@ -298,7 +298,7 @@ export function LeadSheetDrawer({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+                    <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
                       WhatsApp
                     </label>
                     <input
@@ -306,11 +306,11 @@ export function LeadSheetDrawer({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="11999998888"
-                      className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+                      className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+                    <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
                       Nicho
                     </label>
                     <input
@@ -327,7 +327,7 @@ export function LeadSheetDrawer({
                     </datalist>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+                    <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
                       Etapa
                     </label>
                     <select
@@ -346,7 +346,7 @@ export function LeadSheetDrawer({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+                    <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
                       Setup (R$)
                     </label>
                     <input
@@ -355,11 +355,11 @@ export function LeadSheetDrawer({
                       step="0.01"
                       value={setupValue}
                       onChange={(e) => setSetupValue(e.target.value)}
-                      className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+                      className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+                    <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
                       Mensal (R$)
                     </label>
                     <input
@@ -368,11 +368,11 @@ export function LeadSheetDrawer({
                       step="0.01"
                       value={monthlyValue}
                       onChange={(e) => setMonthlyValue(e.target.value)}
-                      className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+                      className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-secondary)] flex items-center gap-1">
+                    <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)] flex items-center gap-1">
                       <Calendar className="h-3 w-3" />
                       Follow-up
                     </label>
@@ -380,14 +380,14 @@ export function LeadSheetDrawer({
                       type="date"
                       value={nextFollowupDate}
                       onChange={(e) => setNextFollowupDate(e.target.value)}
-                      className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+                      className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+                    <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
                       Instagram
                     </label>
                     <input
@@ -399,7 +399,7 @@ export function LeadSheetDrawer({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+                    <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
                       Site atual
                     </label>
                     <input
@@ -413,7 +413,7 @@ export function LeadSheetDrawer({
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+                  <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
                     Dores identificadas
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -427,10 +427,10 @@ export function LeadSheetDrawer({
                           type="button"
                           whileTap={{ scale: 0.96 }}
                           onClick={() => togglePain(tag)}
-                          className={`rounded-md px-2.5 py-1 text-[11px] font-medium border transition-colors cursor-pointer ${
+                          className={`rounded-md px-2.5 py-1 text-[12px] leading-[16px] font-medium border transition-colors cursor-pointer ${
                             active
-                              ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] border-transparent"
-                              : "bg-[var(--bg-subtle)] border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                              ? "bg-[var(--primary)] text-[var(--primary-fg)] border-transparent"
+                              : "bg-[var(--surface-muted)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
                           }`}
                         >
                           {tag}
@@ -457,7 +457,7 @@ export function LeadSheetDrawer({
                       whileTap={{ scale: 0.94 }}
                       onClick={addCustomPain}
                       aria-label="Adicionar dor"
-                      className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-strong)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] transition-colors cursor-pointer"
+                      className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] hover:bg-[var(--surface-muted)] hover:border-[var(--border-strong)] px-2.5 py-1.5 text-xs text-[var(--text-muted)] transition-colors cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </motion.button>
@@ -466,9 +466,9 @@ export function LeadSheetDrawer({
               </form>
 
               {/* Notes */}
-              <div className="pt-4 border-t border-[var(--border-hairline)] space-y-3">
+              <div className="pt-4 border-t border-[var(--border)] space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                  <h3 className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                     Anotações ({(lead.notes_history ?? []).length})
                   </h3>
                 </div>
@@ -492,7 +492,7 @@ export function LeadSheetDrawer({
                     whileTap={{ scale: 0.94 }}
                     onClick={handleAddNote}
                     disabled={!newNote.trim()}
-                    className="self-end flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-40 text-[var(--accent-fg)] transition cursor-pointer"
+                    className="self-end flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] disabled:opacity-40 text-[var(--primary-fg)] transition cursor-pointer"
                     title="Salvar anotação"
                     aria-label="Salvar anotação"
                   >
@@ -502,7 +502,7 @@ export function LeadSheetDrawer({
 
                 <div className="space-y-2">
                   {(lead.notes_history ?? []).length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-[var(--border-hairline)] px-3 py-4 text-center">
+                    <div className="rounded-lg border border-dashed border-[var(--border)] px-3 py-4 text-center">
                       <p className="text-xs text-[var(--text-muted)]">
                         Nenhuma anotação registrada.
                       </p>
@@ -511,23 +511,23 @@ export function LeadSheetDrawer({
                     (lead.notes_history ?? []).map((note) => (
                       <div
                         key={note.id}
-                        className="group rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] p-3"
+                        className="group rounded-lg bg-[var(--surface-muted)] border border-[var(--border)] p-3"
                       >
                         <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                          <span className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                             {formatDateTimeBR(note.created_at)}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleDeleteNote(note.id)}
-                            className="opacity-65 sm:opacity-0 sm:group-hover:opacity-100 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition cursor-pointer"
+                            className="opacity-65 sm:opacity-0 sm:group-hover:opacity-100 text-[var(--text-muted)] hover:text-[var(--text)] transition cursor-pointer"
                             title="Remover anotação"
                             aria-label="Remover anotação"
                           >
                             <X className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                        <p className="text-xs text-[var(--text-primary)] whitespace-pre-wrap leading-relaxed">
+                        <p className="text-xs text-[var(--text)] whitespace-pre-wrap leading-relaxed">
                           {note.content}
                         </p>
                       </div>
@@ -538,13 +538,13 @@ export function LeadSheetDrawer({
             </div>
 
             {/* Pinned Responsive Footer */}
-            <div className="shrink-0 border-t border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-4 sm:px-5 py-3 pb-safe flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="shrink-0 border-t border-[var(--border)] bg-[var(--surface)] px-4 sm:px-5 py-3 pb-safe flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-1.5">
                 {!confirmDelete ? (
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] px-2.5 py-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>Excluir</span>
@@ -558,8 +558,8 @@ export function LeadSheetDrawer({
                     }}
                     className="rounded-lg border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer"
                     style={{
-                      color: "var(--status-danger-text)",
-                      backgroundColor: "var(--status-danger-bg)",
+                      color: "var(--danger-soft-text)",
+                      backgroundColor: "var(--danger-soft)",
                       borderColor: "var(--status-danger-border)",
                     }}
                   >
@@ -573,7 +573,7 @@ export function LeadSheetDrawer({
                     onGenerateProposalFromLead(lead);
                     onClose();
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] transition-colors cursor-pointer"
                 >
                   <FileText className="h-3.5 w-3.5" />
                   <span>Proposta</span>
@@ -585,7 +585,7 @@ export function LeadSheetDrawer({
                     onConvertLeadToProject(lead);
                     onClose();
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] transition-colors cursor-pointer"
                 >
                   <span>Produção</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -597,7 +597,7 @@ export function LeadSheetDrawer({
                 form="lead-sheet-form"
                 whileTap={{ scale: 0.98 }}
                 disabled={saving}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-4 py-2 sm:py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] disabled:opacity-50 px-4 py-2 sm:py-1.5 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer"
               >
                 <Save className="h-3.5 w-3.5" />
                 <span>{saving ? "Salvando..." : "Salvar"}</span>

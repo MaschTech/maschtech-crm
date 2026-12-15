@@ -37,7 +37,7 @@ function applyThemeToDom(next: Theme) {
   root.dataset.theme = next;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", next === "light" ? "#F8FAFC" : "#090D16");
+    meta.setAttribute("content", next === "light" ? "#F6F7F9" : "#0E1117");
   }
 }
 

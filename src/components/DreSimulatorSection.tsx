@@ -222,7 +222,7 @@ export function DreSimulatorSection({
       {/* Header & Scenario Switch */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+          <h2 className="font-display text-sm font-bold text-[var(--text)]">
             DRE Mensal &amp; Simulador de Meta (6 Clientes)
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
@@ -231,7 +231,7 @@ export function DreSimulatorSection({
           </p>
         </div>
 
-        <div className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex items-center rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-1 shrink-0">
+        <div className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex items-center rounded-lg bg-[var(--surface)] border border-[var(--border)] p-1 shrink-0">
           {(
             [
               { id: "enxuto", label: "Enxuto" },
@@ -246,15 +246,15 @@ export function DreSimulatorSection({
                 onClick={() => handleSwitchMode(item.id)}
                 className={`relative rounded-md px-3 py-1.5 text-xs font-medium text-center transition-colors cursor-pointer ${
                   active
-                    ? "text-[var(--accent-fg)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    ? "text-[var(--primary-fg)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text)]"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="dre-mode-pill"
                     transition={APPLE_SPRING}
-                    className="absolute inset-0 rounded-md bg-[var(--accent-bg)]"
+                    className="absolute inset-0 rounded-md bg-[var(--primary)]"
                   />
                 )}
                 <span className="relative z-10">{item.label}</span>
@@ -269,23 +269,23 @@ export function DreSimulatorSection({
         {/* Time Occupancy */}
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            <span className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
               Ocupação de Tempo (Recorrência)
             </span>
             <span
-              className="font-mono text-xs font-semibold"
+              className="tabular-nums text-xs font-semibold"
               style={{
                 color: isOverloaded
-                  ? "var(--status-danger-text)"
+                  ? "var(--danger-soft-text)"
                   : occupancyPct >= 80
-                  ? "var(--status-warn-text)"
-                  : "var(--text-primary)",
+                  ? "var(--warning-soft-text)"
+                  : "var(--text)",
               }}
             >
               {occupiedHours}h / {totalBillableHours}h ({occupancyPct}%)
             </span>
           </div>
-          <div className="h-2 w-full rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+          <div className="h-2 w-full rounded-full bg-[var(--surface-muted)] overflow-hidden">
             <motion.div
               initial={false}
               animate={{ width: `${occupancyPct}%` }}
@@ -293,14 +293,14 @@ export function DreSimulatorSection({
               className="h-full rounded-full"
               style={{
                 backgroundColor: isOverloaded
-                  ? "var(--status-danger-text)"
+                  ? "var(--danger-soft-text)"
                   : occupancyPct >= 80
-                  ? "var(--status-warn-text)"
-                  : "var(--text-primary)",
+                  ? "var(--warning-soft-text)"
+                  : "var(--text)",
               }}
             />
           </div>
-          <p className="font-mono text-[11px] text-[var(--text-secondary)] leading-relaxed">
+          <p className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)] leading-relaxed">
             {isOverloaded
               ? `${occupiedHours}h de ${totalBillableHours}h — sobrecarga de ${
                   occupiedHours - totalBillableHours
@@ -312,26 +312,26 @@ export function DreSimulatorSection({
         {/* 6-Client Target Progress */}
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            <span className="inline-flex items-center gap-1.5 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
               <Target className="h-3 w-3" />
               Meta de Carteira Ativa
             </span>
-            <span className="font-mono text-xs font-semibold text-[var(--text-primary)]">
+            <span className="tabular-nums text-xs font-semibold text-[var(--text)]">
               {totalClientsCount} / 6 clientes ({activeClients.length} reais +{" "}
               {slots.length} simulados)
             </span>
           </div>
-          <div className="h-2 w-full rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+          <div className="h-2 w-full rounded-full bg-[var(--surface-muted)] overflow-hidden">
             <motion.div
               initial={false}
               animate={{ width: `${targetProgressPct}%` }}
               transition={APPLE_FAST}
-              className="h-full rounded-full bg-[var(--text-primary)]"
+              className="h-full rounded-full bg-[var(--text)]"
             />
           </div>
-          <p className="font-mono text-[11px] text-[var(--text-secondary)] leading-relaxed">
+          <p className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)] leading-relaxed">
             Meta de pró-labore:{" "}
-            <strong className="text-[var(--text-primary)]">
+            <strong className="text-[var(--text)]">
               {formatCurrency(Number(settings.pro_labore_target))}
             </strong>{" "}
             · Recorrência cobre{" "}
@@ -339,8 +339,8 @@ export function DreSimulatorSection({
               style={{
                 color:
                   netProfitRecurringOnly >= Number(settings.pro_labore_target)
-                    ? "var(--status-ok-text)"
-                    : "var(--status-warn-text)",
+                    ? "var(--success-soft-text)"
+                    : "var(--warning-soft-text)",
               }}
             >
               {formatPct(
@@ -363,16 +363,16 @@ export function DreSimulatorSection({
         <div className="lg:col-span-7 space-y-4">
           {/* Real Clients */}
           <section className="crm-surface rounded-xl overflow-hidden">
-            <div className="px-4 py-3.5 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
+            <div className="px-4 py-3.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                <h3 className="font-display text-xs font-bold text-[var(--text)]">
                   Clientes Reais Ativos
                 </h3>
-                <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                <span className="rounded-md bg-[var(--surface-muted)] border border-[var(--border)] px-1.5 py-0.5 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                   {activeClients.length}
                 </span>
               </div>
-              <span className="font-mono text-xs font-semibold text-[var(--text-primary)]">
+              <span className="tabular-nums text-xs font-semibold text-[var(--text)]">
                 {formatCurrency(realSummary.mrr)}/mês
               </span>
             </div>
@@ -385,7 +385,7 @@ export function DreSimulatorSection({
                 description="Use os slots simulados abaixo para planejar sua meta de 6 clientes."
               />
             ) : (
-              <div className="divide-y divide-[var(--border-hairline)]">
+              <div className="divide-y divide-[var(--border)]">
                 {activeClients.map((client) => {
                   const inferred = inferRealClientEffort(client, services);
                   const hoursVal =
@@ -397,16 +397,16 @@ export function DreSimulatorSection({
                       className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="font-medium text-[var(--text-primary)] truncate">
+                        <p className="font-medium text-[var(--text)] truncate">
                           {client.client_name}
                         </p>
-                        <p className="text-[11px] text-[var(--text-muted)] truncate">
+                        <p className="text-[12px] leading-[16px] text-[var(--text-muted)] truncate">
                           {client.plan_service}
                         </p>
                       </div>
 
                       <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                        <label className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
+                        <label className="inline-flex items-center gap-1.5 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                           <input
                             type="number"
                             min="0"
@@ -421,11 +421,11 @@ export function DreSimulatorSection({
                                 ),
                               }))
                             }
-                            className="crm-input w-14 rounded-md px-2 py-1 text-right font-mono text-[11px]"
+                            className="crm-input w-14 rounded-md px-2 py-1 text-right tabular-nums text-[12px] leading-[16px]"
                           />
                           <span>h/m</span>
                         </label>
-                        <span className="font-mono font-medium text-[var(--text-primary)] sm:w-24 text-right">
+                        <span className="tabular-nums font-medium text-[var(--text)] sm:w-24 text-right">
                           {formatCurrency(Number(client.monthly_value || 0))}
                         </span>
                       </div>
@@ -438,12 +438,12 @@ export function DreSimulatorSection({
 
           {/* Simulated Slots */}
           <section className="crm-surface rounded-xl overflow-hidden">
-            <div className="px-4 py-3.5 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
+            <div className="px-4 py-3.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                <h3 className="font-display text-xs font-bold text-[var(--text)]">
                   Slots Simulados
                 </h3>
-                <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                <span className="rounded-md bg-[var(--surface-muted)] border border-[var(--border)] px-1.5 py-0.5 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                   {slots.length}
                 </span>
               </div>
@@ -453,7 +453,7 @@ export function DreSimulatorSection({
                   <button
                     type="button"
                     onClick={fillToSixClients}
-                    className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+                    className="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)] px-2.5 py-1 text-[12px] leading-[16px] font-medium text-[var(--text)] transition-colors cursor-pointer"
                   >
                     Completar até 6
                   </button>
@@ -464,7 +464,7 @@ export function DreSimulatorSection({
                     onClick={() => setSlots([])}
                     title="Limpar simulação"
                     aria-label="Limpar simulação"
-                    className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer"
+                    className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] cursor-pointer"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                   </button>
@@ -474,7 +474,7 @@ export function DreSimulatorSection({
                   whileTap={{ scale: 0.97 }}
                   onClick={addSlot}
                   disabled={recurringServices.length === 0}
-                  className="inline-flex items-center gap-1 rounded-md bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-40 px-2.5 py-1 font-display text-[11px] font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] disabled:opacity-40 px-2.5 py-1 font-display text-[12px] leading-[16px] font-semibold text-[var(--primary-fg)] transition cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Slot</span>
@@ -490,7 +490,7 @@ export function DreSimulatorSection({
                 description="Adicione slots de serviços recorrentes do cardápio para projetar receita e ocupação."
               />
             ) : (
-              <div className="divide-y divide-[var(--border-hairline)]">
+              <div className="divide-y divide-[var(--border)]">
                 {slots.map((slot, idx) => {
                   const svc = services.find((s) => s.id === slot.serviceId);
                   const monthlyVal = svc
@@ -505,7 +505,7 @@ export function DreSimulatorSection({
                       className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                     >
                       <div className="flex items-center gap-2 flex-1 min-w-0">
-                        <span className="font-mono text-[10px] text-[var(--text-muted)] w-6 shrink-0">
+                        <span className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)] w-6 shrink-0">
                           #{activeClients.length + idx + 1}
                         </span>
                         <select
@@ -524,16 +524,16 @@ export function DreSimulatorSection({
                       </div>
 
                       <div className="flex items-center justify-between sm:justify-end gap-2.5 pl-8 sm:pl-0 shrink-0">
-                        <div className="inline-flex rounded-md border border-[var(--border-hairline)] p-0.5 bg-[var(--bg-input)]">
+                        <div className="inline-flex rounded-md border border-[var(--border)] p-0.5 bg-[var(--bg-input)]">
                           {(["tabela", "piso"] as const).map((tier) => (
                             <button
                               key={tier}
                               type="button"
                               onClick={() => updateSlot(slot.id, { tier })}
-                              className={`rounded px-2 py-0.5 font-mono text-[10px] capitalize cursor-pointer transition-colors ${
+                              className={`rounded px-2 py-0.5 tabular-nums text-[12px] leading-[16px] capitalize cursor-pointer transition-colors ${
                                 slot.tier === tier
-                                  ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] font-semibold"
-                                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                                  ? "bg-[var(--primary)] text-[var(--primary-fg)] font-semibold"
+                                  : "text-[var(--text-muted)] hover:text-[var(--text)]"
                               }`}
                             >
                               {tier}
@@ -542,13 +542,13 @@ export function DreSimulatorSection({
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-medium text-[var(--text-primary)] w-20 text-right">
+                          <span className="tabular-nums text-xs font-medium text-[var(--text)] w-20 text-right">
                             {formatCurrencyCompact(monthlyVal)}
                           </span>
                           <button
                             type="button"
                             onClick={() => removeSlot(slot.id)}
-                            className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
+                            className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] cursor-pointer"
                             title="Remover slot"
                             aria-label="Remover slot"
                           >
@@ -566,17 +566,17 @@ export function DreSimulatorSection({
           {/* Monthly New Setups Projection */}
           <section className="crm-surface rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+              <h3 className="font-display text-xs font-bold text-[var(--text)]">
                 Projeção de Novos Setups / Mês
               </h3>
-              <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+              <p className="mt-0.5 text-[12px] leading-[16px] text-[var(--text-muted)]">
                 Receita avulsa de implantação além da recorrência mensal
               </p>
             </div>
 
             <div className="grid grid-cols-2 sm:flex items-end gap-2.5 w-full sm:w-auto shrink-0">
               <div className="space-y-1">
-                <label className="block font-mono text-[10px] text-[var(--text-muted)]">
+                <label className="block tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                   Qtd/mês
                 </label>
                 <input
@@ -585,11 +585,11 @@ export function DreSimulatorSection({
                   max="20"
                   value={newSetupsCount}
                   onChange={(e) => setNewSetupsCount(e.target.value)}
-                  className="crm-input w-full sm:w-16 rounded-lg px-2.5 py-1.5 font-mono text-xs"
+                  className="crm-input w-full sm:w-16 rounded-lg px-2.5 py-1.5 tabular-nums text-xs"
                 />
               </div>
               <div className="space-y-1">
-                <label className="block font-mono text-[10px] text-[var(--text-muted)]">
+                <label className="block tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                   Ticket médio (R$)
                 </label>
                 <input
@@ -598,7 +598,7 @@ export function DreSimulatorSection({
                   step="50"
                   value={avgSetupTicket}
                   onChange={(e) => setAvgSetupTicket(e.target.value)}
-                  className="crm-input w-full sm:w-28 rounded-lg px-2.5 py-1.5 font-mono text-xs"
+                  className="crm-input w-full sm:w-28 rounded-lg px-2.5 py-1.5 tabular-nums text-xs"
                 />
               </div>
             </div>
@@ -608,12 +608,12 @@ export function DreSimulatorSection({
         {/* Right: DRE Mensal Simplificado */}
         <section className="lg:col-span-5 crm-surface rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-5">
           <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
               <div>
-                <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                <h3 className="font-display text-sm font-bold text-[var(--text)]">
                   DRE Mensal Simplificado
                 </h3>
-                <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                <p className="mt-0.5 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                   Cenário {settings.mode === "enxuto" ? "Enxuto" : "Escala"} ·
                   Taxa receb. {formatPct(settings.default_payment_fee_pct)}
                 </p>
@@ -622,67 +622,67 @@ export function DreSimulatorSection({
 
             <div className="space-y-2.5 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[var(--text-secondary)]">
+                <span className="text-[var(--text-muted)]">
                   (+) MRR Real ({activeClients.length}{" "}
                   {activeClients.length === 1 ? "cliente" : "clientes"})
                 </span>
-                <span className="font-mono font-medium text-[var(--text-primary)] shrink-0">
+                <span className="tabular-nums font-medium text-[var(--text)] shrink-0">
                   {formatCurrency(realSummary.mrr)}
                 </span>
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[var(--text-secondary)]">
+                <span className="text-[var(--text-muted)]">
                   (+) MRR Simulado ({slots.length}{" "}
                   {slots.length === 1 ? "slot" : "slots"})
                 </span>
-                <span className="font-mono font-medium text-[var(--text-primary)] shrink-0">
+                <span className="tabular-nums font-medium text-[var(--text)] shrink-0">
                   {formatCurrency(simSummary.mrr)}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-hairline)]">
-                <span className="text-[var(--text-secondary)]">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+                <span className="text-[var(--text-muted)]">
                   (+) Novos Setups ({Number(newSetupsCount) || 0}×{" "}
                   {formatCurrencyCompact(Number(avgSetupTicket) || 0)})
                 </span>
-                <span className="font-mono font-medium text-[var(--text-primary)] shrink-0">
+                <span className="tabular-nums font-medium text-[var(--text)] shrink-0">
                   {formatCurrency(setupsProjectedRevenue)}
                 </span>
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[var(--text-secondary)]">
+                <span className="text-[var(--text-muted)]">
                   (-) Custo Fixo Operacional
                 </span>
                 <span
-                  className="font-mono shrink-0"
-                  style={{ color: "var(--status-danger-text)" }}
+                  className="tabular-nums shrink-0"
+                  style={{ color: "var(--danger-soft-text)" }}
                 >
                   - {formatCurrency(metrics.monthlyFixedTotal)}
                 </span>
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[var(--text-secondary)]">
+                <span className="text-[var(--text-muted)]">
                   (-) Custos Extras dos Clientes
                 </span>
                 <span
-                  className="font-mono shrink-0"
-                  style={{ color: "var(--status-danger-text)" }}
+                  className="tabular-nums shrink-0"
+                  style={{ color: "var(--danger-soft-text)" }}
                 >
                   - {formatCurrency(totalExtraCosts)}
                 </span>
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[var(--text-secondary)]">
+                <span className="text-[var(--text-muted)]">
                   (-) Taxa de Recebimento (
                   {formatPct(settings.default_payment_fee_pct)})
                 </span>
                 <span
-                  className="font-mono shrink-0"
-                  style={{ color: "var(--status-danger-text)" }}
+                  className="tabular-nums shrink-0"
+                  style={{ color: "var(--danger-soft-text)" }}
                 >
                   - {formatCurrency(paymentFeeWithSetups)}
                 </span>
@@ -691,47 +691,47 @@ export function DreSimulatorSection({
           </div>
 
           {/* Bottom Results */}
-          <div className="space-y-3 pt-4 border-t border-[var(--border-hairline)]">
-            <div className="rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="space-y-3 pt-4 border-t border-[var(--border)]">
+            <div className="rounded-lg bg-[var(--surface-muted)] border border-[var(--border)] p-3.5 flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                <p className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                   (=) Lucro Líquido — Só Recorrência
                 </p>
-                <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                <p className="text-[12px] leading-[16px] text-[var(--text-muted)] mt-0.5">
                   Sem depender de vender novos sites no mês
                 </p>
               </div>
               <span
-                className="font-mono text-base font-bold shrink-0"
+                className="tabular-nums text-base font-bold shrink-0"
                 style={{
                   color:
                     netProfitRecurringOnly >= Number(settings.pro_labore_target)
-                      ? "var(--status-ok-text)"
+                      ? "var(--success-soft-text)"
                       : netProfitRecurringOnly < 0
-                      ? "var(--status-danger-text)"
-                      : "var(--text-primary)",
+                      ? "var(--danger-soft-text)"
+                      : "var(--text)",
                 }}
               >
                 {formatCurrency(netProfitRecurringOnly)}
               </span>
             </div>
 
-            <div className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] p-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] p-4 flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                <p className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                   (=) Lucro Líquido Total (c/ Setups)
                 </p>
-                <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                <p className="text-[12px] leading-[16px] text-[var(--text-muted)] mt-0.5">
                   Disponível para pró-labore + caixa da empresa
                 </p>
               </div>
               <span
-                className="font-mono text-xl font-bold shrink-0"
+                className="tabular-nums text-xl font-bold shrink-0"
                 style={{
                   color:
                     netProfitWithSetups >= 0
-                      ? "var(--status-ok-text)"
-                      : "var(--status-danger-text)",
+                      ? "var(--success-soft-text)"
+                      : "var(--danger-soft-text)",
                 }}
               >
                 {formatCurrency(netProfitWithSetups)}

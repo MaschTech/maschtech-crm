@@ -76,25 +76,25 @@ export function OverviewSection({
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
       {/* 1. Quem chamar hoje */}
       <section className="crm-surface rounded-xl flex flex-col overflow-hidden">
-        <div className="px-4 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+        <div className="px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <h2 className="font-display text-sm font-semibold text-[var(--text-primary)] truncate">
+            <h2 className="font-display text-sm font-semibold text-[var(--text)] truncate">
               Chamar hoje
             </h2>
-            <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+            <span className="rounded-md bg-[var(--surface-muted)] border border-[var(--border)] px-1.5 py-0.5 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
               {dueFollowups.length}
             </span>
           </div>
           <button
             type="button"
             onClick={() => onNavigate("pipeline", { filterFollowups: true })}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer shrink-0"
           >
             Funil <ArrowRight className="h-3 w-3" />
           </button>
         </div>
 
-        <div className="divide-y divide-[var(--border-hairline)] flex-1">
+        <div className="divide-y divide-[var(--border)] flex-1">
           {dueFollowups.length === 0 ? (
             <EmptyState
               compact
@@ -111,25 +111,25 @@ export function OverviewSection({
               return (
                 <div
                   key={lead.id}
-                  className="px-4 py-3 flex items-center justify-between gap-2.5 hover:bg-[var(--bg-surface-hover)] transition-colors"
+                  className="px-4 py-3 flex items-center justify-between gap-2.5 hover:bg-[var(--surface-muted)] transition-colors"
                 >
                   <button
                     type="button"
                     onClick={() => onOpenLead(lead)}
                     className="min-w-0 flex-1 text-left cursor-pointer"
                   >
-                    <p className="text-xs font-medium text-[var(--text-primary)] truncate">
+                    <p className="text-xs font-medium text-[var(--text)] truncate">
                       {lead.company_name}
                     </p>
-                    <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+                    <div className="mt-0.5 flex items-center gap-1.5 text-[12px] leading-[16px] text-[var(--text-muted)]">
                       <span className="truncate">{lead.decision_maker}</span>
                       <span>·</span>
                       <span
-                        className="font-mono shrink-0"
+                        className="tabular-nums shrink-0"
                         style={{
                           color: isOverdue
-                            ? "var(--status-danger-text)"
-                            : "var(--status-warn-text)",
+                            ? "var(--danger-soft-text)"
+                            : "var(--warning-soft-text)",
                         }}
                       >
                         {isOverdue ? `${Math.abs(days!)}d atraso` : "Hoje"}
@@ -143,7 +143,7 @@ export function OverviewSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       title={`WhatsApp: ${lead.decision_maker}`}
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
                     </a>
@@ -157,25 +157,25 @@ export function OverviewSection({
 
       {/* 2. Entregas & Próximos Prazos */}
       <section className="crm-surface rounded-xl flex flex-col overflow-hidden">
-        <div className="px-4 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+        <div className="px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <h2 className="font-display text-sm font-semibold text-[var(--text-primary)] truncate">
+            <h2 className="font-display text-sm font-semibold text-[var(--text)] truncate">
               Prazos de entrega
             </h2>
-            <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+            <span className="rounded-md bg-[var(--surface-muted)] border border-[var(--border)] px-1.5 py-0.5 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
               {activeProjects.length}
             </span>
           </div>
           <button
             type="button"
             onClick={() => onNavigate("projects")}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer shrink-0"
           >
             Produção <ArrowRight className="h-3 w-3" />
           </button>
         </div>
 
-        <div className="divide-y divide-[var(--border-hairline)] flex-1">
+        <div className="divide-y divide-[var(--border)] flex-1">
           {activeProjects.length === 0 ? (
             <EmptyState
               compact
@@ -191,24 +191,24 @@ export function OverviewSection({
               const pct = Math.round((done / total) * 100);
               const toneStyle =
                 days < 0
-                  ? { color: "var(--status-danger-text)" }
+                  ? { color: "var(--danger-soft-text)" }
                   : days <= 5
-                  ? { color: "var(--status-warn-text)" }
-                  : { color: "var(--status-ok-text)" };
+                  ? { color: "var(--warning-soft-text)" }
+                  : { color: "var(--success-soft-text)" };
 
               return (
                 <button
                   key={project.id}
                   type="button"
                   onClick={() => onNavigate("projects")}
-                  className="w-full text-left px-4 py-3 hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+                  className="w-full text-left px-4 py-3 hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-[var(--text-primary)] truncate">
+                    <span className="text-xs font-medium text-[var(--text)] truncate">
                       {project.client_name}
                     </span>
                     <span
-                      className="font-mono text-[11px] font-medium shrink-0"
+                      className="tabular-nums text-[12px] leading-[16px] font-medium shrink-0"
                       style={toneStyle}
                     >
                       {days < 0
@@ -219,13 +219,13 @@ export function OverviewSection({
                     </span>
                   </div>
                   <div className="mt-2 flex items-center gap-2.5">
-                    <div className="h-1.5 flex-1 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+                    <div className="h-1.5 flex-1 rounded-full bg-[var(--surface-muted)] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[var(--text-primary)] transition-all duration-300"
+                        className="h-full rounded-full bg-[var(--text)] transition-all duration-300"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                    <span className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                       {done}/{total}
                     </span>
                   </div>
@@ -240,25 +240,25 @@ export function OverviewSection({
       <div className="md:col-span-2 lg:col-span-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4 sm:gap-5">
         {/* Mensalidades Pendentes */}
         <section className="crm-surface rounded-xl overflow-hidden flex flex-col">
-          <div className="px-4 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+          <div className="px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <h2 className="font-display text-sm font-semibold text-[var(--text-primary)] truncate">
+              <h2 className="font-display text-sm font-semibold text-[var(--text)] truncate">
                 Pagamentos pendentes
               </h2>
-              <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+              <span className="rounded-md bg-[var(--surface-muted)] border border-[var(--border)] px-1.5 py-0.5 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                 {pendingClients.length}
               </span>
             </div>
             <button
               type="button"
               onClick={() => onNavigate("recurring")}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer shrink-0"
             >
               Carteira <ArrowRight className="h-3 w-3" />
             </button>
           </div>
 
-          <div className="divide-y divide-[var(--border-hairline)] flex-1">
+          <div className="divide-y divide-[var(--border)] flex-1">
             {pendingClients.length === 0 ? (
               <EmptyState
                 compact
@@ -272,19 +272,19 @@ export function OverviewSection({
                 return (
                   <div
                     key={client.id}
-                    className="px-4 py-3 flex items-center justify-between gap-2.5 hover:bg-[var(--bg-surface-hover)] transition-colors"
+                    className="px-4 py-3 flex items-center justify-between gap-2.5 hover:bg-[var(--surface-muted)] transition-colors"
                   >
                     <div className="min-w-0">
-                      <p className="text-xs font-medium text-[var(--text-primary)] truncate">
+                      <p className="text-xs font-medium text-[var(--text)] truncate">
                         {client.client_name}
                       </p>
-                      <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                      <p className="mt-0.5 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                         {formatCurrencyCompact(Number(client.monthly_value || 0))}{" "}
                         ·{" "}
                         <span
                           style={
                             isLate
-                              ? { color: "var(--status-danger-text)" }
+                              ? { color: "var(--danger-soft-text)" }
                               : undefined
                           }
                         >
@@ -296,7 +296,7 @@ export function OverviewSection({
                       type="button"
                       whileTap={{ scale: 0.96 }}
                       onClick={() => onTogglePayment(client)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)] px-2.5 py-1 text-[12px] leading-[16px] font-medium text-[var(--text)] transition-colors cursor-pointer shrink-0"
                     >
                       <Check className="h-3 w-3" />
                       Pago
@@ -310,25 +310,25 @@ export function OverviewSection({
 
         {/* Chamados Abertos */}
         <section className="crm-surface rounded-xl overflow-hidden flex flex-col">
-          <div className="px-4 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+          <div className="px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <h2 className="font-display text-sm font-semibold text-[var(--text-primary)] truncate">
+              <h2 className="font-display text-sm font-semibold text-[var(--text)] truncate">
                 Chamados abertos
               </h2>
-              <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+              <span className="rounded-md bg-[var(--surface-muted)] border border-[var(--border)] px-1.5 py-0.5 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                 {openTickets.length}
               </span>
             </div>
             <button
               type="button"
               onClick={() => onNavigate("recurring")}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer shrink-0"
             >
               SLA <ArrowRight className="h-3 w-3" />
             </button>
           </div>
 
-          <div className="divide-y divide-[var(--border-hairline)] flex-1">
+          <div className="divide-y divide-[var(--border)] flex-1">
             {openTickets.length === 0 ? (
               <EmptyState
                 compact
@@ -342,15 +342,15 @@ export function OverviewSection({
                 return (
                   <div
                     key={ticket.id}
-                    className="px-4 py-3 flex items-center justify-between gap-2.5 hover:bg-[var(--bg-surface-hover)] transition-colors"
+                    className="px-4 py-3 flex items-center justify-between gap-2.5 hover:bg-[var(--surface-muted)] transition-colors"
                   >
                     <div className="min-w-0">
-                      <p className="text-xs font-medium text-[var(--text-primary)] truncate">
+                      <p className="text-xs font-medium text-[var(--text)] truncate">
                         {ticket.title}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[var(--text-muted)] truncate">
+                      <p className="mt-0.5 text-[12px] leading-[16px] text-[var(--text-muted)] truncate">
                         {client?.client_name ?? "Cliente"} ·{" "}
-                        <span className="font-mono">
+                        <span className="tabular-nums">
                           {formatElapsedSLA(ticket.opened_at)}
                         </span>
                       </p>
@@ -359,7 +359,7 @@ export function OverviewSection({
                       type="button"
                       whileTap={{ scale: 0.96 }}
                       onClick={() => onResolveTicket(ticket)}
-                      className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
+                      className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)] px-2.5 py-1 text-[12px] leading-[16px] font-medium text-[var(--text)] transition-colors cursor-pointer shrink-0"
                     >
                       Resolver
                     </motion.button>

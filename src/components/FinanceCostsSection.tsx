@@ -210,7 +210,7 @@ export function FinanceCostsSection({
       {/* Top Scenario Switch */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+          <h2 className="font-display text-sm font-bold text-[var(--text)]">
             Custos Fixos &amp; Hora-Máquina
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
@@ -219,7 +219,7 @@ export function FinanceCostsSection({
           </p>
         </div>
 
-        <div className="w-full md:w-auto grid grid-cols-2 md:inline-flex items-center rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-1 shrink-0">
+        <div className="w-full md:w-auto grid grid-cols-2 md:inline-flex items-center rounded-lg bg-[var(--surface)] border border-[var(--border)] p-1 shrink-0">
           {(
             [
               {
@@ -242,15 +242,15 @@ export function FinanceCostsSection({
                 onClick={() => handleModeSwitch(item.id)}
                 className={`relative rounded-md px-3 py-1.5 text-xs font-medium text-center transition-colors cursor-pointer ${
                   active
-                    ? "text-[var(--accent-fg)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    ? "text-[var(--primary-fg)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text)]"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="finance-mode-pill"
                     transition={APPLE_SPRING}
-                    className="absolute inset-0 rounded-md bg-[var(--accent-bg)]"
+                    className="absolute inset-0 rounded-md bg-[var(--primary)]"
                   />
                 )}
                 <span className="relative z-10 sm:hidden">{item.short}</span>
@@ -273,10 +273,10 @@ export function FinanceCostsSection({
                 idx > 0 ? "border-t sm:border-t-0" : ""
               } ${idx % 2 === 1 ? "sm:border-l" : ""} ${
                 idx >= 2 ? "sm:border-t xl:border-t-0" : ""
-              } ${idx === 2 ? "xl:border-l" : ""} border-[var(--border-hairline)]`}
+              } ${idx === 2 ? "xl:border-l" : ""} border-[var(--border)]`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                <span className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                   {kpi.label}
                 </span>
                 <div className="relative">
@@ -290,7 +290,7 @@ export function FinanceCostsSection({
                       )
                     }
                     aria-label={`Ver fórmula de ${kpi.label}`}
-                    className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+                    className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
                   >
                     <Info className="h-3.5 w-3.5" />
                   </button>
@@ -301,7 +301,7 @@ export function FinanceCostsSection({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 2 }}
                         transition={{ duration: 0.14 }}
-                        className="absolute right-0 top-7 z-40 w-60 sm:w-64 rounded-lg crm-elevated p-3 text-[11px] leading-relaxed text-[var(--text-secondary)]"
+                        className="absolute right-0 top-7 z-40 w-60 sm:w-64 rounded-lg crm-elevated p-3 text-[12px] leading-[16px] leading-relaxed text-[var(--text-muted)]"
                       >
                         {kpi.tooltip}
                       </motion.div>
@@ -310,10 +310,10 @@ export function FinanceCostsSection({
                 </div>
               </div>
 
-              <p className="mt-2 font-mono text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+              <p className="mt-2 tabular-nums text-xl font-semibold tracking-tight text-[var(--text)]">
                 {kpi.value}
               </p>
-              <p className="mt-1 text-[11px] text-[var(--text-muted)] truncate">
+              <p className="mt-1 text-[12px] leading-[16px] text-[var(--text-muted)] truncate">
                 {kpi.sub}
               </p>
             </div>
@@ -328,16 +328,16 @@ export function FinanceCostsSection({
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+            <h3 className="font-display text-xs font-bold text-[var(--text)]">
               Premissas de Cálculo
             </h3>
-            <p className="font-mono text-[11px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
+            <p className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)] mt-0.5 leading-relaxed">
               Dólar efetivo:{" "}
-              <strong className="text-[var(--text-primary)]">
+              <strong className="text-[var(--text)]">
                 {formatCurrency(metrics.effectiveUsdRate)}
               </strong>{" "}
               · Capacidade mensal:{" "}
-              <strong className="text-[var(--text-primary)]">
+              <strong className="text-[var(--text)]">
                 {Math.round(metrics.billableHoursPerMonth)}h faturáveis
               </strong>{" "}
               de {Math.round(metrics.totalMonthlyHours)}h totais
@@ -348,7 +348,7 @@ export function FinanceCostsSection({
             type="submit"
             whileTap={{ scale: 0.98 }}
             disabled={!hasDirtyPremises || savingPremises}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-40 px-3.5 py-2 sm:py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer shrink-0"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] disabled:opacity-40 px-3.5 py-2 sm:py-1.5 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer shrink-0"
           >
             <Save className="h-3.5 w-3.5" />
             <span>
@@ -359,7 +359,7 @@ export function FinanceCostsSection({
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7 gap-3">
           <div className="space-y-1">
-            <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="block text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Dólar (R$)
             </label>
             <input
@@ -368,12 +368,12 @@ export function FinanceCostsSection({
               min="1"
               value={usdRate}
               onChange={(e) => setUsdRate(e.target.value)}
-              className="crm-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-2.5 py-1.5 tabular-nums text-xs"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="block text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               IOF / Spread (%)
             </label>
             <input
@@ -382,12 +382,12 @@ export function FinanceCostsSection({
               min="0"
               value={iofSpread}
               onChange={(e) => setIofSpread(e.target.value)}
-              className="crm-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-2.5 py-1.5 tabular-nums text-xs"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="block text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Horas / semana
             </label>
             <input
@@ -397,12 +397,12 @@ export function FinanceCostsSection({
               max="100"
               value={weeklyHours}
               onChange={(e) => setWeeklyHours(e.target.value)}
-              className="crm-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-2.5 py-1.5 tabular-nums text-xs"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="block text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               % Faturável
             </label>
             <input
@@ -412,12 +412,12 @@ export function FinanceCostsSection({
               max="100"
               value={billablePct}
               onChange={(e) => setBillablePct(e.target.value)}
-              className="crm-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-2.5 py-1.5 tabular-nums text-xs"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="block text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Pró-Labore (R$)
             </label>
             <input
@@ -426,12 +426,12 @@ export function FinanceCostsSection({
               min="0"
               value={proLabore}
               onChange={(e) => setProLabore(e.target.value)}
-              className="crm-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-2.5 py-1.5 tabular-nums text-xs"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="block text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Margem Lucro (%)
             </label>
             <input
@@ -440,12 +440,12 @@ export function FinanceCostsSection({
               min="0"
               value={profitMargin}
               onChange={(e) => setProfitMargin(e.target.value)}
-              className="crm-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-2.5 py-1.5 tabular-nums text-xs"
             />
           </div>
 
           <div className="space-y-1 col-span-2 sm:col-span-1">
-            <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="block text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Taxa Receb. (%)
             </label>
             <input
@@ -454,7 +454,7 @@ export function FinanceCostsSection({
               min="0"
               value={paymentFee}
               onChange={(e) => setPaymentFee(e.target.value)}
-              className="crm-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-2.5 py-1.5 tabular-nums text-xs"
             />
           </div>
         </div>
@@ -463,7 +463,7 @@ export function FinanceCostsSection({
       {/* Fixed Costs CRUD Section */}
       <section className="space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="inline-flex items-center rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-1 self-start overflow-x-auto max-w-full no-scrollbar">
+          <div className="inline-flex items-center rounded-lg bg-[var(--surface)] border border-[var(--border)] p-1 self-start overflow-x-auto max-w-full no-scrollbar">
             {[
               { id: "all" as const, label: `Todos (${fixedCosts.length})` },
               ...FIXED_COST_CATEGORIES,
@@ -476,15 +476,15 @@ export function FinanceCostsSection({
                   onClick={() => setCategoryFilter(cat.id)}
                   className={`relative rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer shrink-0 ${
                     active
-                      ? "text-[var(--text-primary)]"
-                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                      ? "text-[var(--text)]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="costs-cat-pill"
                       transition={APPLE_SPRING}
-                      className="absolute inset-0 rounded-md bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)]"
+                      className="absolute inset-0 rounded-md bg-[var(--surface-muted)] border border-[var(--border)]"
                     />
                   )}
                   <span className="relative z-10">{cat.label}</span>
@@ -500,7 +500,7 @@ export function FinanceCostsSection({
               setEditingCost(null);
               setModalOpen(true);
             }}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-2 sm:py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer shrink-0"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] px-3.5 py-2 sm:py-1.5 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer shrink-0"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Novo custo fixo</span>
@@ -521,7 +521,7 @@ export function FinanceCostsSection({
                   setEditingCost(null);
                   setModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Adicionar custo</span>
@@ -535,7 +535,7 @@ export function FinanceCostsSection({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[740px] text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] bg-[var(--surface-muted)] type-group-label">
                       <th className="py-3 px-4 font-medium">Item</th>
                       <th className="py-3 px-4 font-medium">Categoria</th>
                       <th className="py-3 px-4 font-medium">Base original</th>
@@ -551,7 +551,7 @@ export function FinanceCostsSection({
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--border-hairline)] text-xs">
+                  <tbody className="divide-y divide-[var(--border)] text-xs">
                     {visibleCosts.map((cost) => {
                       const monthlyBrl = getFixedCostMonthlyBRL(
                         cost,
@@ -562,32 +562,32 @@ export function FinanceCostsSection({
                       return (
                         <tr
                           key={cost.id}
-                          className={`hover:bg-[var(--bg-surface-hover)] transition-colors ${
+                          className={`hover:bg-[var(--surface-muted)] transition-colors ${
                             activeNow ? "" : "opacity-55"
                           }`}
                         >
-                          <td className="py-3 px-4">
-                            <p className="font-medium text-[var(--text-primary)]">
+                          <td className="py-3.5 px-4">
+                            <p className="font-medium text-[var(--text)]">
                               {cost.name}
                             </p>
                             {cost.notes && (
-                              <p className="text-[11px] text-[var(--text-muted)] truncate max-w-xs">
+                              <p className="text-[12px] leading-[16px] text-[var(--text-muted)] truncate max-w-xs">
                                 {cost.notes}
                               </p>
                             )}
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
-                            <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <span className="rounded-md bg-[var(--surface-muted)] border border-[var(--border)] px-2 py-0.5 text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
                               {CATEGORY_LABEL[cost.category]}
                             </span>
                           </td>
-                          <td className="py-3 px-4 font-mono text-[var(--text-secondary)] whitespace-nowrap">
+                          <td className="py-3.5 px-4 tabular-nums text-[var(--text-muted)] whitespace-nowrap">
                             {formatOriginalCost(cost)}
                           </td>
-                          <td className="py-3 px-4 font-mono font-medium text-[var(--text-primary)] whitespace-nowrap">
+                          <td className="py-3.5 px-4 tabular-nums font-medium text-[var(--text)] whitespace-nowrap">
                             {formatCurrency(monthlyBrl)}
                           </td>
-                          <td className="py-3 px-4 text-center">
+                          <td className="py-3.5 px-4 text-center">
                             <button
                               type="button"
                               onClick={() =>
@@ -598,14 +598,14 @@ export function FinanceCostsSection({
                               aria-label={`Alternar ${cost.name} no cenário Enxuto`}
                               className={`inline-flex h-5 w-5 items-center justify-center rounded border transition cursor-pointer ${
                                 cost.active_in_enxuto
-                                  ? "bg-[var(--accent-bg)] border-transparent text-[var(--accent-fg)]"
+                                  ? "bg-[var(--primary)] border-transparent text-[var(--primary-fg)]"
                                   : "bg-[var(--bg-input)] border-[var(--border-strong)] text-transparent"
                               }`}
                             >
                               <Check className="h-3 w-3 stroke-[2.5]" />
                             </button>
                           </td>
-                          <td className="py-3 px-4 text-center">
+                          <td className="py-3.5 px-4 text-center">
                             <button
                               type="button"
                               onClick={() =>
@@ -616,14 +616,14 @@ export function FinanceCostsSection({
                               aria-label={`Alternar ${cost.name} no cenário Escala`}
                               className={`inline-flex h-5 w-5 items-center justify-center rounded border transition cursor-pointer ${
                                 cost.active_in_escala
-                                  ? "bg-[var(--accent-bg)] border-transparent text-[var(--accent-fg)]"
+                                  ? "bg-[var(--primary)] border-transparent text-[var(--primary-fg)]"
                                   : "bg-[var(--bg-input)] border-[var(--border-strong)] text-transparent"
                               }`}
                             >
                               <Check className="h-3 w-3 stroke-[2.5]" />
                             </button>
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-3.5 px-4 whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1">
                               <button
                                 type="button"
@@ -632,7 +632,7 @@ export function FinanceCostsSection({
                                   setModalOpen(true);
                                 }}
                                 title="Editar custo"
-                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                               </button>
@@ -643,10 +643,10 @@ export function FinanceCostsSection({
                                     await onDeleteCost(cost.id);
                                     setDeletingId(null);
                                   }}
-                                  className="rounded-md border px-2 py-1 text-[10px] font-medium cursor-pointer"
+                                  className="rounded-md border px-2 py-1 text-[12px] leading-[16px] font-medium cursor-pointer"
                                   style={{
-                                    color: "var(--status-danger-text)",
-                                    backgroundColor: "var(--status-danger-bg)",
+                                    color: "var(--danger-soft-text)",
+                                    backgroundColor: "var(--danger-soft)",
                                     borderColor: "var(--status-danger-border)",
                                   }}
                                 >
@@ -657,7 +657,7 @@ export function FinanceCostsSection({
                                   type="button"
                                   onClick={() => setDeletingId(cost.id)}
                                   title="Excluir custo"
-                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -690,25 +690,25 @@ export function FinanceCostsSection({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h4 className="font-display text-xs font-semibold text-[var(--text-primary)] truncate">
+                        <h4 className="font-display text-xs font-semibold text-[var(--text)] truncate">
                           {cost.name}
                         </h4>
-                        <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                        <p className="mt-0.5 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                           {CATEGORY_LABEL[cost.category]} ·{" "}
                           {formatOriginalCost(cost)}
                         </p>
                         {cost.notes && (
-                          <p className="mt-1 text-[11px] text-[var(--text-secondary)] line-clamp-2">
+                          <p className="mt-1 text-[12px] leading-[16px] text-[var(--text-muted)] line-clamp-2">
                             {cost.notes}
                           </p>
                         )}
                       </div>
-                      <p className="font-mono text-sm font-semibold text-[var(--text-primary)] shrink-0">
+                      <p className="tabular-nums text-sm font-semibold text-[var(--text)] shrink-0">
                         {formatCurrency(monthlyBrl)}
                       </p>
                     </div>
 
-                    <div className="pt-2.5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
+                    <div className="pt-2.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
@@ -717,10 +717,10 @@ export function FinanceCostsSection({
                               active_in_enxuto: !cost.active_in_enxuto,
                             })
                           }
-                          className={`rounded-md border px-2 py-0.5 text-[10px] font-medium cursor-pointer transition-colors ${
+                          className={`rounded-md border px-2 py-0.5 text-[12px] leading-[16px] font-medium cursor-pointer transition-colors ${
                             cost.active_in_enxuto
-                              ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] border-transparent"
-                              : "border-[var(--border-hairline)] text-[var(--text-muted)]"
+                              ? "bg-[var(--primary)] text-[var(--primary-fg)] border-transparent"
+                              : "border-[var(--border)] text-[var(--text-muted)]"
                           }`}
                         >
                           Enxuto
@@ -732,10 +732,10 @@ export function FinanceCostsSection({
                               active_in_escala: !cost.active_in_escala,
                             })
                           }
-                          className={`rounded-md border px-2 py-0.5 text-[10px] font-medium cursor-pointer transition-colors ${
+                          className={`rounded-md border px-2 py-0.5 text-[12px] leading-[16px] font-medium cursor-pointer transition-colors ${
                             cost.active_in_escala
-                              ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] border-transparent"
-                              : "border-[var(--border-hairline)] text-[var(--text-muted)]"
+                              ? "bg-[var(--primary)] text-[var(--primary-fg)] border-transparent"
+                              : "border-[var(--border)] text-[var(--text-muted)]"
                           }`}
                         >
                           Escala
@@ -750,7 +750,7 @@ export function FinanceCostsSection({
                             setModalOpen(true);
                           }}
                           aria-label={`Editar ${cost.name}`}
-                          className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] cursor-pointer"
+                          className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] cursor-pointer"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
@@ -761,10 +761,10 @@ export function FinanceCostsSection({
                               await onDeleteCost(cost.id);
                               setDeletingId(null);
                             }}
-                            className="rounded-md border px-2 py-1 text-[10px] font-medium cursor-pointer"
+                            className="rounded-md border px-2 py-1 text-[12px] leading-[16px] font-medium cursor-pointer"
                             style={{
-                              color: "var(--status-danger-text)",
-                              backgroundColor: "var(--status-danger-bg)",
+                              color: "var(--danger-soft-text)",
+                              backgroundColor: "var(--danger-soft)",
                               borderColor: "var(--status-danger-border)",
                             }}
                           >
@@ -775,7 +775,7 @@ export function FinanceCostsSection({
                             type="button"
                             onClick={() => setDeletingId(cost.id)}
                             aria-label={`Excluir ${cost.name}`}
-                            className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] cursor-pointer"
+                            className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -903,7 +903,7 @@ function FixedCostFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-[var(--border-hairline)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="rounded-lg border border-[var(--border)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
           >
             Cancelar
           </button>
@@ -912,7 +912,7 @@ function FixedCostFormModal({
             form="fixed-cost-form"
             whileTap={{ scale: 0.98 }}
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer"
           >
             {editingCost ? (
               <Save className="h-3.5 w-3.5" />
@@ -926,7 +926,7 @@ function FixedCostFormModal({
     >
       <form id="fixed-cost-form" onSubmit={handleSubmit} className="space-y-3.5">
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+          <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
             Nome do custo *
           </label>
           <input
@@ -942,7 +942,7 @@ function FixedCostFormModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Categoria
             </label>
             <select
@@ -961,7 +961,7 @@ function FixedCostFormModal({
           </div>
 
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Moeda
             </label>
             <select
@@ -969,7 +969,7 @@ function FixedCostFormModal({
               onChange={(e) =>
                 setCurrency(e.target.value as FixedCostCurrency)
               }
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             >
               <option value="BRL">BRL (R$)</option>
               <option value="USD">USD (US$)</option>
@@ -979,7 +979,7 @@ function FixedCostFormModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Valor original ({currency === "USD" ? "US$" : "R$"}) *
             </label>
             <input
@@ -989,12 +989,12 @@ function FixedCostFormModal({
               min="0"
               value={originalValue}
               onChange={(e) => setOriginalValue(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Periodicidade
             </label>
             <select
@@ -1020,7 +1020,7 @@ function FixedCostFormModal({
         {(periodicity === "amortizacao_meses" ||
           periodicity === "rateio_pct") && (
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               {periodicity === "amortizacao_meses"
                 ? "Meses de amortização (ex: 36)"
                 : "Fator de rateio (ex: 0.50 para 50%)"}
@@ -1031,13 +1031,13 @@ function FixedCostFormModal({
               min="0.01"
               value={factor}
               onChange={(e) => setFactor(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
         )}
 
         <div className="flex flex-wrap items-center gap-4 pt-1">
-          <label className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)] cursor-pointer">
             <input
               type="checkbox"
               checked={activeEnxuto}
@@ -1046,7 +1046,7 @@ function FixedCostFormModal({
             />
             Ativo no Enxuto
           </label>
-          <label className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)] cursor-pointer">
             <input
               type="checkbox"
               checked={activeEscala}
@@ -1058,7 +1058,7 @@ function FixedCostFormModal({
         </div>
 
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+          <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
             Observação
           </label>
           <input

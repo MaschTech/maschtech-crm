@@ -69,19 +69,19 @@ export function ExecutiveKPIs({
   const deadlineStatusStyle =
     nearestDays !== null && nearestDays < 0
       ? {
-          color: "var(--status-danger-text)",
-          backgroundColor: "var(--status-danger-bg)",
+          color: "var(--danger-soft-text)",
+          backgroundColor: "var(--danger-soft)",
           borderColor: "var(--status-danger-border)",
         }
       : nearestDays !== null && nearestDays <= 5
       ? {
-          color: "var(--status-warn-text)",
-          backgroundColor: "var(--status-warn-bg)",
+          color: "var(--warning-soft-text)",
+          backgroundColor: "var(--warning-soft)",
           borderColor: "var(--status-warn-border)",
         }
       : {
-          color: "var(--status-ok-text)",
-          backgroundColor: "var(--status-ok-bg)",
+          color: "var(--success-soft-text)",
+          backgroundColor: "var(--success-soft)",
           borderColor: "var(--status-ok-border)",
         };
 
@@ -100,36 +100,36 @@ export function ExecutiveKPIs({
       aria-label="Resumo Operacional"
       className="crm-surface rounded-xl overflow-hidden"
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px bg-[var(--border-hairline)]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px bg-[var(--border)]">
         {/* 1. MRR Ativo */}
         <motion.button
           type="button"
           whileTap={{ scale: 0.995 }}
           onClick={() => onSelectTab("recurring")}
-          className="text-left bg-[var(--bg-surface)] px-4 sm:px-5 py-4 hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+          className="text-left bg-[var(--surface)] px-4 sm:px-5 py-4 hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            <span className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
               MRR Ativo
             </span>
             {activeClients.length > 0 && (
               <span
-                className="font-mono text-[11px] font-medium shrink-0"
+                className="tabular-nums text-[12px] leading-[16px] font-medium shrink-0"
                 style={{
                   color:
                     pendingCount > 0
-                      ? "var(--status-warn-text)"
-                      : "var(--status-ok-text)",
+                      ? "var(--warning-soft-text)"
+                      : "var(--success-soft-text)",
                 }}
               >
                 {paidCount}/{activeClients.length} em dia
               </span>
             )}
           </div>
-          <p className="mt-2 font-mono text-xl sm:text-[22px] font-semibold tracking-tight text-[var(--text-primary)]">
+          <p className="mt-2 tabular-nums text-xl sm:text-[22px] font-semibold tracking-tight text-[var(--text)]">
             {formatCurrency(mrr)}
           </p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)] truncate">
+          <p className="mt-1 text-[12px] leading-[16px] text-[var(--text-muted)] truncate">
             {activeClients.length === 0
               ? "Sem clientes recorrentes"
               : pendingCount > 0
@@ -147,21 +147,21 @@ export function ExecutiveKPIs({
           type="button"
           whileTap={{ scale: 0.995 }}
           onClick={() => onSelectTab("pipeline")}
-          className="text-left bg-[var(--bg-surface)] px-4 sm:px-5 py-4 hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+          className="text-left bg-[var(--surface)] px-4 sm:px-5 py-4 hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            <span className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
               Pipeline em Aberto
             </span>
-            <span className="font-mono text-[11px] text-[var(--text-muted)] shrink-0">
+            <span className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)] shrink-0">
               {negotiatingLeads.length}{" "}
               {negotiatingLeads.length === 1 ? "lead" : "leads"}
             </span>
           </div>
-          <p className="mt-2 font-mono text-xl sm:text-[22px] font-semibold tracking-tight text-[var(--text-primary)]">
+          <p className="mt-2 tabular-nums text-xl sm:text-[22px] font-semibold tracking-tight text-[var(--text)]">
             {formatCurrency(pipelineTotal)}
           </p>
-          <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)] truncate">
+          <p className="mt-1 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)] truncate">
             Setup {formatCurrencyCompact(pipelineSetup)} · Mensal{" "}
             {formatCurrencyCompact(pipelineMonthly)}
           </p>
@@ -172,15 +172,15 @@ export function ExecutiveKPIs({
           type="button"
           whileTap={{ scale: 0.995 }}
           onClick={() => onSelectTab("projects")}
-          className="text-left bg-[var(--bg-surface)] px-4 sm:px-5 py-4 hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+          className="text-left bg-[var(--surface)] px-4 sm:px-5 py-4 hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            <span className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
               Entregas Ativas
             </span>
             {nearestProject && nearestDays !== null && (
               <span
-                className="rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-medium shrink-0"
+                className="rounded-md border px-1.5 py-0.5 tabular-nums text-[12px] leading-[16px] font-medium shrink-0"
                 style={deadlineStatusStyle}
               >
                 {nearestDays < 0
@@ -193,10 +193,10 @@ export function ExecutiveKPIs({
               </span>
             )}
           </div>
-          <p className="mt-2 font-mono text-xl sm:text-[22px] font-semibold tracking-tight text-[var(--text-primary)]">
+          <p className="mt-2 tabular-nums text-xl sm:text-[22px] font-semibold tracking-tight text-[var(--text)]">
             {activeProjects.length}
           </p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)] truncate">
+          <p className="mt-1 text-[12px] leading-[16px] text-[var(--text-muted)] truncate">
             {nearestProject
               ? `Próx.: ${nearestProject.client_name}`
               : "Nenhuma entrega em andamento"}
@@ -208,18 +208,18 @@ export function ExecutiveKPIs({
           type="button"
           whileTap={{ scale: 0.995 }}
           onClick={() => onSelectTab("pipeline", { filterFollowups: true })}
-          className="text-left bg-[var(--bg-surface)] px-4 sm:px-5 py-4 hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+          className="text-left bg-[var(--surface)] px-4 sm:px-5 py-4 hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            <span className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
               Follow-ups Hoje
             </span>
             {overdueFollowups.length > 0 ? (
               <span
-                className="rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-medium shrink-0"
+                className="rounded-md border px-1.5 py-0.5 tabular-nums text-[12px] leading-[16px] font-medium shrink-0"
                 style={{
-                  color: "var(--status-danger-text)",
-                  backgroundColor: "var(--status-danger-bg)",
+                  color: "var(--danger-soft-text)",
+                  backgroundColor: "var(--danger-soft)",
                   borderColor: "var(--status-danger-border)",
                 }}
               >
@@ -228,10 +228,10 @@ export function ExecutiveKPIs({
               </span>
             ) : dueFollowups.length > 0 ? (
               <span
-                className="rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-medium shrink-0"
+                className="rounded-md border px-1.5 py-0.5 tabular-nums text-[12px] leading-[16px] font-medium shrink-0"
                 style={{
-                  color: "var(--status-warn-text)",
-                  backgroundColor: "var(--status-warn-bg)",
+                  color: "var(--warning-soft-text)",
+                  backgroundColor: "var(--warning-soft)",
                   borderColor: "var(--status-warn-border)",
                 }}
               >
@@ -239,17 +239,17 @@ export function ExecutiveKPIs({
               </span>
             ) : (
               <span
-                className="font-mono text-[11px] font-medium shrink-0"
-                style={{ color: "var(--status-ok-text)" }}
+                className="tabular-nums text-[12px] leading-[16px] font-medium shrink-0"
+                style={{ color: "var(--success-soft-text)" }}
               >
                 Em dia
               </span>
             )}
           </div>
-          <p className="mt-2 font-mono text-xl sm:text-[22px] font-semibold tracking-tight text-[var(--text-primary)]">
+          <p className="mt-2 tabular-nums text-xl sm:text-[22px] font-semibold tracking-tight text-[var(--text)]">
             {dueFollowups.length}
           </p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)] truncate">
+          <p className="mt-1 text-[12px] leading-[16px] text-[var(--text-muted)] truncate">
             {dueFollowups.length === 0
               ? "Nenhum contato pendente hoje"
               : "Abrir fila filtrada no funil"}

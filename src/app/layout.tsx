@@ -1,37 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  weight: ["600", "700"],
   variable: "--font-jakarta",
   display: "swap",
 });
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-inter",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "MaschTech — CRM Operacional",
   description:
-    "CRM interno da MaschTech para prospecção, entregas no prazo e carteira recorrente.",
+    "CRM interno da MaschTech para clientes, prospecção, tarefas, produção, contas do mês e propostas comerciais.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090D16",
+  themeColor: "#0E1117",
   width: "device-width",
   initialScale: 1,
 };
@@ -46,7 +39,7 @@ const appInitScript = `
       root.classList.add(theme);
       root.dataset.theme = theme;
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', theme === 'light' ? '#F8FAFC' : '#090D16');
+      if (meta) meta.setAttribute('content', theme === 'light' ? '#F6F7F9' : '#0E1117');
     } catch (e) {
       root.classList.add('dark');
       root.dataset.theme = 'dark';
@@ -76,14 +69,14 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable} dark`}
+      className={`${plusJakartaSans.variable} ${inter.variable} dark`}
       data-sidebar-mode="expanded"
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: appInitScript }} />
       </head>
-      <body className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] selection:bg-[#94A3B8]/25 selection:text-[var(--text-primary)]">
+      <body className="min-h-screen bg-[var(--bg)] text-[var(--text)] antialiased selection:bg-[var(--primary-soft)] selection:text-[var(--primary)]">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

@@ -24,28 +24,22 @@ export function EmptyState({
     <div
       className={`flex flex-col items-center justify-center text-center ${
         bordered ? "crm-surface rounded-xl" : ""
-      } ${compact ? "px-4 py-7" : "px-6 py-12"}`}
+      } ${compact ? "px-4 py-8" : "px-6 py-12"}`}
     >
       <div
-        className={`flex items-center justify-center rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[var(--text-muted)] ${
-          compact ? "h-8 w-8 mb-2.5" : "h-10 w-10 mb-3"
+        className={`flex items-center justify-center rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] text-[var(--text-muted)] ${
+          compact ? "h-9 w-9 mb-3" : "h-11 w-11 mb-3.5"
         }`}
       >
-        <Icon className={compact ? "h-4 w-4" : "h-4.5 w-4.5"} />
+        <Icon className={compact ? "h-4 w-4" : "h-5 w-5"} />
       </div>
-      <p
-        className={`font-display font-semibold text-[var(--text-primary)] ${
-          compact ? "text-xs" : "text-[13px]"
-        }`}
-      >
-        {title}
-      </p>
+      <p className="type-card-title text-[var(--text)]">{title}</p>
       {description && (
-        <p className="mt-1 max-w-xs text-[11px] leading-relaxed text-[var(--text-muted)]">
+        <p className="mt-1 max-w-sm type-secondary text-[var(--text-muted)]">
           {description}
         </p>
       )}
-      {action && <div className="mt-3.5">{action}</div>}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }

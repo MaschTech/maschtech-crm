@@ -49,20 +49,20 @@ const SYSTEM_STATUS_UI: Record<
 > = {
   online: {
     label: "Online",
-    color: "var(--status-ok-text)",
-    bg: "var(--status-ok-bg)",
+    color: "var(--success-soft-text)",
+    bg: "var(--success-soft)",
     border: "var(--status-ok-border)",
   },
   manutencao: {
     label: "Manutenção",
-    color: "var(--status-warn-text)",
-    bg: "var(--status-warn-bg)",
+    color: "var(--warning-soft-text)",
+    bg: "var(--warning-soft)",
     border: "var(--status-warn-border)",
   },
   instavel: {
     label: "Instável",
-    color: "var(--status-danger-text)",
-    bg: "var(--status-danger-bg)",
+    color: "var(--danger-soft-text)",
+    bg: "var(--danger-soft)",
     border: "var(--status-danger-border)",
   },
 };
@@ -110,10 +110,10 @@ export function RecurringSection({
       <section className="space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-center gap-2">
-            <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+            <h2 className="font-display text-sm font-bold text-[var(--text)]">
               Carteira recorrente
             </h2>
-            <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+            <span className="rounded-md bg-[var(--surface-muted)] border border-[var(--border)] px-1.5 py-0.5 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
               {activeClients.length}
             </span>
           </div>
@@ -124,7 +124,7 @@ export function RecurringSection({
               whileTap={{ scale: 0.98 }}
               onClick={() => onOpenNewTicket(activeClients[0]?.id)}
               disabled={activeClients.length === 0}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-strong)] disabled:opacity-40 px-3 py-2 sm:py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-muted)] hover:border-[var(--border-strong)] disabled:opacity-40 px-3 py-2 sm:py-1.5 text-xs font-medium text-[var(--text)] transition-colors cursor-pointer"
             >
               <LifeBuoy className="h-3.5 w-3.5" />
               <span>Abrir chamado</span>
@@ -133,7 +133,7 @@ export function RecurringSection({
               type="button"
               whileTap={{ scale: 0.98 }}
               onClick={onOpenNewClient}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-2 sm:py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] px-3.5 py-2 sm:py-1.5 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Novo cliente</span>
@@ -152,7 +152,7 @@ export function RecurringSection({
                 type="button"
                 whileTap={{ scale: 0.98 }}
                 onClick={onOpenNewClient}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Cadastrar cliente</span>
@@ -166,7 +166,7 @@ export function RecurringSection({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[740px] text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] bg-[var(--surface-muted)] type-group-label">
                       <th className="py-3 px-4 font-medium">Cliente</th>
                       <th className="py-3 px-4 font-medium">Plano</th>
                       <th className="py-3 px-4 font-medium">Mensal</th>
@@ -178,7 +178,7 @@ export function RecurringSection({
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--border-hairline)] text-xs">
+                  <tbody className="divide-y divide-[var(--border)] text-xs">
                     {activeClients.map((client) => {
                       const sys =
                         SYSTEM_STATUS_UI[client.system_status] ??
@@ -200,11 +200,11 @@ export function RecurringSection({
                       return (
                         <tr
                           key={client.id}
-                          className="hover:bg-[var(--bg-surface-hover)] transition-colors"
+                          className="hover:bg-[var(--surface-muted)] transition-colors"
                         >
-                          <td className="py-3 px-4">
+                          <td className="py-3.5 px-4">
                             <div className="flex items-center gap-1.5">
-                              <span className="font-medium text-[var(--text-primary)]">
+                              <span className="font-medium text-[var(--text)]">
                                 {client.client_name}
                               </span>
                               {liveHref && (
@@ -213,17 +213,17 @@ export function RecurringSection({
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   title="Abrir sistema"
-                                  className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+                                  className="text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
                                 >
                                   <ExternalLink className="h-3 w-3" />
                                 </a>
                               )}
                               {openForClient > 0 && (
                                 <span
-                                  className="rounded-md border px-1.5 py-0.5 font-mono text-[10px]"
+                                  className="rounded-md border px-1.5 py-0.5 tabular-nums text-[12px] leading-[16px]"
                                   style={{
-                                    color: "var(--status-warn-text)",
-                                    backgroundColor: "var(--status-warn-bg)",
+                                    color: "var(--warning-soft-text)",
+                                    backgroundColor: "var(--warning-soft)",
                                     borderColor: "var(--status-warn-border)",
                                   }}
                                 >
@@ -232,53 +232,53 @@ export function RecurringSection({
                               )}
                             </div>
                             {client.contact_name && (
-                              <p className="text-[11px] text-[var(--text-muted)]">
+                              <p className="text-[12px] leading-[16px] text-[var(--text-muted)]">
                                 {client.contact_name}
                               </p>
                             )}
                           </td>
-                          <td className="py-3 px-4 text-[var(--text-secondary)]">
+                          <td className="py-3.5 px-4 text-[var(--text-muted)]">
                             {client.plan_service}
                           </td>
-                          <td className="py-3 px-4 font-mono font-medium text-[var(--text-primary)] whitespace-nowrap">
+                          <td className="py-3.5 px-4 tabular-nums font-medium text-[var(--text)] whitespace-nowrap">
                             {formatCurrency(Number(client.monthly_value || 0))}
                           </td>
-                          <td className="py-3 px-4 font-mono text-[var(--text-secondary)] whitespace-nowrap">
+                          <td className="py-3.5 px-4 tabular-nums text-[var(--text-muted)] whitespace-nowrap">
                             <span
                               style={
                                 isLate
-                                  ? { color: "var(--status-danger-text)" }
+                                  ? { color: "var(--danger-soft-text)" }
                                   : undefined
                               }
                             >
                               Dia {String(client.billing_day).padStart(2, "0")}
                             </span>
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-3.5 px-4 whitespace-nowrap">
                             <motion.button
                               type="button"
                               whileTap={{ scale: 0.96 }}
                               onClick={() => onTogglePayment(client)}
                               title="Alternar Pago / Pendente"
-                              className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium transition cursor-pointer"
+                              className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 tabular-nums text-[12px] leading-[16px] font-medium transition cursor-pointer"
                               style={
                                 client.payment_status === "pago"
                                   ? {
-                                      color: "var(--status-ok-text)",
-                                      backgroundColor: "var(--status-ok-bg)",
+                                      color: "var(--success-soft-text)",
+                                      backgroundColor: "var(--success-soft)",
                                       borderColor: "var(--status-ok-border)",
                                     }
                                   : isLate
                                   ? {
-                                      color: "var(--status-danger-text)",
+                                      color: "var(--danger-soft-text)",
                                       backgroundColor:
-                                        "var(--status-danger-bg)",
+                                        "var(--danger-soft)",
                                       borderColor:
                                         "var(--status-danger-border)",
                                     }
                                   : {
-                                      color: "var(--status-warn-text)",
-                                      backgroundColor: "var(--status-warn-bg)",
+                                      color: "var(--warning-soft-text)",
+                                      backgroundColor: "var(--warning-soft)",
                                       borderColor: "var(--status-warn-border)",
                                     }
                               }
@@ -298,13 +298,13 @@ export function RecurringSection({
                               )}
                             </motion.button>
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-3.5 px-4 whitespace-nowrap">
                             <motion.button
                               type="button"
                               whileTap={{ scale: 0.96 }}
                               onClick={() => onCycleSystemStatus(client)}
                               title="Alternar status do sistema"
-                              className="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium transition cursor-pointer"
+                              className="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 tabular-nums text-[12px] leading-[16px] font-medium transition cursor-pointer"
                               style={{
                                 color: sys.color,
                                 backgroundColor: sys.bg,
@@ -318,7 +318,7 @@ export function RecurringSection({
                               <span>{sys.label}</span>
                             </motion.button>
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-3.5 px-4 whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1">
                               {waUrl && (
                                 <a
@@ -326,7 +326,7 @@ export function RecurringSection({
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   title="WhatsApp"
-                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
                                 >
                                   <MessageCircle className="h-3.5 w-3.5" />
                                 </a>
@@ -335,7 +335,7 @@ export function RecurringSection({
                                 type="button"
                                 onClick={() => onOpenNewTicket(client.id)}
                                 title="Registrar chamado"
-                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                               >
                                 <LifeBuoy className="h-3.5 w-3.5" />
                               </button>
@@ -343,7 +343,7 @@ export function RecurringSection({
                                 type="button"
                                 onClick={() => onEditClient(client)}
                                 title="Editar cliente"
-                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                               </button>
@@ -354,10 +354,10 @@ export function RecurringSection({
                                     await onDeleteClient(client.id);
                                     setDeletingClientId(null);
                                   }}
-                                  className="rounded-md border px-2 py-1 text-[10px] font-medium cursor-pointer"
+                                  className="rounded-md border px-2 py-1 text-[12px] leading-[16px] font-medium cursor-pointer"
                                   style={{
-                                    color: "var(--status-danger-text)",
-                                    backgroundColor: "var(--status-danger-bg)",
+                                    color: "var(--danger-soft-text)",
+                                    backgroundColor: "var(--danger-soft)",
                                     borderColor: "var(--status-danger-border)",
                                   }}
                                 >
@@ -368,7 +368,7 @@ export function RecurringSection({
                                   type="button"
                                   onClick={() => setDeletingClientId(client.id)}
                                   title="Remover cliente"
-                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -410,7 +410,7 @@ export function RecurringSection({
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <h3 className="font-display text-sm font-semibold text-[var(--text-primary)] truncate">
+                          <h3 className="font-display text-sm font-semibold text-[var(--text)] truncate">
                             {client.client_name}
                           </h3>
                           {liveHref && (
@@ -419,17 +419,17 @@ export function RecurringSection({
                               target="_blank"
                               rel="noopener noreferrer"
                               title="Abrir sistema"
-                              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0"
+                              className="text-[var(--text-muted)] hover:text-[var(--text)] shrink-0"
                             >
                               <ExternalLink className="h-3 w-3" />
                             </a>
                           )}
                           {openForClient > 0 && (
                             <span
-                              className="rounded-md border px-1.5 py-0.5 font-mono text-[10px] shrink-0"
+                              className="rounded-md border px-1.5 py-0.5 tabular-nums text-[12px] leading-[16px] shrink-0"
                               style={{
-                                color: "var(--status-warn-text)",
-                                backgroundColor: "var(--status-warn-bg)",
+                                color: "var(--warning-soft-text)",
+                                backgroundColor: "var(--warning-soft)",
                                 borderColor: "var(--status-warn-border)",
                               }}
                             >
@@ -437,14 +437,14 @@ export function RecurringSection({
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 text-[11px] text-[var(--text-muted)] truncate">
+                        <p className="mt-0.5 text-[12px] leading-[16px] text-[var(--text-muted)] truncate">
                           {client.plan_service}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => onCycleSystemStatus(client)}
-                        className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 tabular-nums text-[12px] leading-[16px] font-medium shrink-0 cursor-pointer"
                         style={{
                           color: sys.color,
                           backgroundColor: sys.bg,
@@ -459,17 +459,17 @@ export function RecurringSection({
                       </button>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[var(--border-hairline)]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[var(--border)]">
                       <div>
-                        <p className="font-mono text-sm font-semibold text-[var(--text-primary)]">
+                        <p className="tabular-nums text-sm font-semibold text-[var(--text)]">
                           {formatCurrency(Number(client.monthly_value || 0))}
                         </p>
-                        <p className="font-mono text-[10px] text-[var(--text-muted)]">
+                        <p className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                           Venc.{" "}
                           <span
                             style={
                               isLate
-                                ? { color: "var(--status-danger-text)" }
+                                ? { color: "var(--danger-soft-text)" }
                                 : undefined
                             }
                           >
@@ -483,23 +483,23 @@ export function RecurringSection({
                           type="button"
                           whileTap={{ scale: 0.96 }}
                           onClick={() => onTogglePayment(client)}
-                          className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 font-mono text-[11px] font-medium cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 tabular-nums text-[12px] leading-[16px] font-medium cursor-pointer"
                           style={
                             client.payment_status === "pago"
                               ? {
-                                  color: "var(--status-ok-text)",
-                                  backgroundColor: "var(--status-ok-bg)",
+                                  color: "var(--success-soft-text)",
+                                  backgroundColor: "var(--success-soft)",
                                   borderColor: "var(--status-ok-border)",
                                 }
                               : isLate
                               ? {
-                                  color: "var(--status-danger-text)",
-                                  backgroundColor: "var(--status-danger-bg)",
+                                  color: "var(--danger-soft-text)",
+                                  backgroundColor: "var(--danger-soft)",
                                   borderColor: "var(--status-danger-border)",
                                 }
                               : {
-                                  color: "var(--status-warn-text)",
-                                  backgroundColor: "var(--status-warn-bg)",
+                                  color: "var(--warning-soft-text)",
+                                  backgroundColor: "var(--warning-soft)",
                                   borderColor: "var(--status-warn-border)",
                                 }
                           }
@@ -523,7 +523,7 @@ export function RecurringSection({
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="WhatsApp"
-                            className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
+                            className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)]"
                           >
                             <MessageCircle className="h-3.5 w-3.5" />
                           </a>
@@ -532,7 +532,7 @@ export function RecurringSection({
                           type="button"
                           onClick={() => onOpenNewTicket(client.id)}
                           aria-label="Abrir chamado"
-                          className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] cursor-pointer"
+                          className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] cursor-pointer"
                         >
                           <LifeBuoy className="h-3.5 w-3.5" />
                         </button>
@@ -540,7 +540,7 @@ export function RecurringSection({
                           type="button"
                           onClick={() => onEditClient(client)}
                           aria-label="Editar cliente"
-                          className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] cursor-pointer"
+                          className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] cursor-pointer"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
@@ -551,10 +551,10 @@ export function RecurringSection({
                               await onDeleteClient(client.id);
                               setDeletingClientId(null);
                             }}
-                            className="rounded-md border px-2 py-1 text-[10px] font-medium cursor-pointer"
+                            className="rounded-md border px-2 py-1 text-[12px] leading-[16px] font-medium cursor-pointer"
                             style={{
-                              color: "var(--status-danger-text)",
-                              backgroundColor: "var(--status-danger-bg)",
+                              color: "var(--danger-soft-text)",
+                              backgroundColor: "var(--danger-soft)",
                               borderColor: "var(--status-danger-border)",
                             }}
                           >
@@ -565,7 +565,7 @@ export function RecurringSection({
                             type="button"
                             onClick={() => setDeletingClientId(client.id)}
                             aria-label="Remover cliente"
-                            className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] cursor-pointer"
+                            className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -584,15 +584,15 @@ export function RecurringSection({
       <section className="space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-center gap-2">
-            <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+            <h2 className="font-display text-sm font-bold text-[var(--text)]">
               Chamados &amp; pós-venda
             </h2>
-            <span className="rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+            <span className="rounded-md bg-[var(--surface-muted)] border border-[var(--border)] px-1.5 py-0.5 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
               {openTicketsCount} abertos
             </span>
           </div>
 
-          <div className="inline-flex items-center rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-1 self-start overflow-x-auto max-w-full no-scrollbar">
+          <div className="inline-flex items-center rounded-lg bg-[var(--surface)] border border-[var(--border)] p-1 self-start overflow-x-auto max-w-full no-scrollbar">
             {(
               [
                 { id: "aberto", label: "Abertos", count: openTicketsCount },
@@ -612,20 +612,20 @@ export function RecurringSection({
                   onClick={() => setTicketFilter(tab.id)}
                   className={`relative shrink-0 rounded-md px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? "text-[var(--text-primary)]"
-                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                      ? "text-[var(--text)]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="tickets-filter-pill"
                       transition={APPLE_SPRING}
-                      className="absolute inset-0 rounded-md bg-[var(--bg-surface-hover)] border border-[var(--border-hairline)]"
+                      className="absolute inset-0 rounded-md bg-[var(--surface-muted)] border border-[var(--border)]"
                     />
                   )}
                   <span className="relative z-10">
                     {tab.label}{" "}
-                    <span className="ml-1 font-mono text-[10px] opacity-75">
+                    <span className="ml-1 tabular-nums text-[12px] leading-[16px] opacity-75">
                       {tab.count}
                     </span>
                   </span>
@@ -671,30 +671,30 @@ export function RecurringSection({
                           {ticket.priority === "urgente" && (
                             <AlertTriangle
                               className="h-3.5 w-3.5 shrink-0"
-                              style={{ color: "var(--status-danger-text)" }}
+                              style={{ color: "var(--danger-soft-text)" }}
                             />
                           )}
-                          <h3 className="font-display text-xs font-semibold text-[var(--text-primary)] truncate">
+                          <h3 className="font-display text-xs font-semibold text-[var(--text)] truncate">
                             {ticket.title}
                           </h3>
                         </div>
-                        <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                        <p className="text-[12px] leading-[16px] text-[var(--text-muted)] mt-0.5">
                           {client?.client_name ?? "Cliente removido"}
                         </p>
                       </div>
 
                       <span
-                        className="shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-medium"
+                        className="shrink-0 rounded-md border px-1.5 py-0.5 tabular-nums text-[12px] leading-[16px] font-medium"
                         style={
                           isOpen
                             ? {
-                                color: "var(--status-warn-text)",
-                                backgroundColor: "var(--status-warn-bg)",
+                                color: "var(--warning-soft-text)",
+                                backgroundColor: "var(--warning-soft)",
                                 borderColor: "var(--status-warn-border)",
                               }
                             : {
-                                color: "var(--status-ok-text)",
-                                backgroundColor: "var(--status-ok-bg)",
+                                color: "var(--success-soft-text)",
+                                backgroundColor: "var(--success-soft)",
                                 borderColor: "var(--status-ok-border)",
                               }
                         }
@@ -703,13 +703,13 @@ export function RecurringSection({
                       </span>
                     </div>
 
-                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed whitespace-pre-wrap">
+                    <p className="text-xs text-[var(--text-muted)] leading-relaxed whitespace-pre-wrap">
                       {ticket.description}
                     </p>
                   </div>
 
-                  <div className="pt-2.5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                  <div className="pt-2.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                       <span>{formatDateTimeBR(ticket.opened_at)}</span>
                       <span>·</span>
                       <span>
@@ -723,7 +723,7 @@ export function RecurringSection({
                         type="button"
                         whileTap={{ scale: 0.96 }}
                         onClick={() => onToggleTicketStatus(ticket)}
-                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-hover)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-muted)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)] px-2.5 py-1 text-[12px] leading-[16px] font-medium text-[var(--text)] transition-colors cursor-pointer"
                       >
                         {isOpen ? (
                           <>
@@ -742,7 +742,7 @@ export function RecurringSection({
                         onClick={() => onDeleteTicket(ticket.id)}
                         title="Excluir chamado"
                         aria-label="Excluir chamado"
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>

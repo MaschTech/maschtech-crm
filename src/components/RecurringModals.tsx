@@ -114,7 +114,7 @@ export function ClientFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-[var(--border-hairline)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="rounded-lg border border-[var(--border)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
           >
             Cancelar
           </button>
@@ -123,7 +123,7 @@ export function ClientFormModal({
             form="client-form"
             whileTap={{ scale: 0.98 }}
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer"
           >
             {editingClient ? (
               <Save className="h-3.5 w-3.5" />
@@ -144,7 +144,7 @@ export function ClientFormModal({
       <form id="client-form" onSubmit={handleSubmit} className="space-y-3.5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Cliente *
             </label>
             <input
@@ -158,7 +158,7 @@ export function ClientFormModal({
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Contato
             </label>
             <input
@@ -173,7 +173,7 @@ export function ClientFormModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Plano / Serviço *
             </label>
             <input
@@ -185,7 +185,7 @@ export function ClientFormModal({
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               WhatsApp
             </label>
             <input
@@ -193,14 +193,14 @@ export function ClientFormModal({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="11999998888"
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Mensal (R$) *
             </label>
             <input
@@ -210,11 +210,11 @@ export function ClientFormModal({
               step="0.01"
               value={monthlyValue}
               onChange={(e) => setMonthlyValue(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Dia venc. *
             </label>
             <input
@@ -224,11 +224,11 @@ export function ClientFormModal({
               max="31"
               value={billingDay}
               onChange={(e) => setBillingDay(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Sistema
             </label>
             <select
@@ -244,7 +244,7 @@ export function ClientFormModal({
         </div>
 
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+          <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
             URL em produção
           </label>
           <input
@@ -322,7 +322,7 @@ export function SupportTicketModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-[var(--border-hairline)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="rounded-lg border border-[var(--border)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
           >
             Cancelar
           </button>
@@ -331,7 +331,7 @@ export function SupportTicketModal({
             form="support-ticket-form"
             whileTap={{ scale: 0.98 }}
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>{submitting ? "Salvando..." : "Registrar"}</span>
@@ -346,7 +346,7 @@ export function SupportTicketModal({
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Cliente *
             </label>
             <select
@@ -363,7 +363,7 @@ export function SupportTicketModal({
             </select>
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Prioridade
             </label>
             <select
@@ -379,7 +379,7 @@ export function SupportTicketModal({
         </div>
 
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+          <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
             Assunto *
           </label>
           <input
@@ -394,7 +394,7 @@ export function SupportTicketModal({
         </div>
 
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+          <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
             Descrição *
           </label>
           <textarea

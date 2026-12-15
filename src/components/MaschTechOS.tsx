@@ -934,7 +934,7 @@ export function MaschTechOS({
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] flex">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex">
       {/* Smart Collapsible, Resizable Desktop Sidebar & Mobile/Tablet Drawer */}
       <AppSidebar
         navItems={NAV_ITEMS}
@@ -959,7 +959,7 @@ export function MaschTechOS({
       {/* Main Workspace */}
       <div className="flex-1 min-w-0 flex flex-col min-h-screen">
         {/* Top Bar */}
-        <header className="no-print sticky top-0 z-30 h-14 border-b border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-md">
+        <header className="no-print sticky top-0 z-30 h-16 border-b border-[var(--border)] bg-[var(--bg-glass)] backdrop-blur-md">
           <div className="mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-2.5 min-w-0">
               {/* Mobile & Tablet Hamburger (< 1024px) */}
@@ -968,7 +968,7 @@ export function MaschTechOS({
                 whileTap={{ scale: 0.94 }}
                 onClick={() => sidebar.setMobileOpen(true)}
                 aria-label="Abrir menu de navegação"
-                className="flex lg:hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="flex lg:hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-muted)] hover:border-[var(--border-strong)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
               >
                 <Menu className="h-4 w-4" />
               </motion.button>
@@ -983,12 +983,12 @@ export function MaschTechOS({
                 <BrandMark compact size="sm" />
               </div>
 
-              <div className="flex items-center gap-2 min-w-0">
-                <h1 className="font-display text-sm sm:text-[15px] font-bold tracking-[-0.025em] truncate text-[var(--text-primary)]">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <h1 className="type-section-title truncate text-[var(--text)]">
                   {currentNavItem?.label}
                 </h1>
                 {currentNavItem && (
-                  <span className="hidden sm:inline-flex items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)] shrink-0">
+                  <span className="hidden sm:inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 type-label text-[var(--text-muted)] shrink-0">
                     {currentNavItem.group === "operacao"
                       ? "Operação"
                       : "Financeiro"}
@@ -1004,7 +1004,7 @@ export function MaschTechOS({
                 onClick={refreshAll}
                 disabled={syncing}
                 title="Atualizar dados"
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] hover:border-[var(--border-strong)] disabled:opacity-50 px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-muted)] hover:border-[var(--border-strong)] disabled:opacity-50 px-2.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`}
@@ -1018,7 +1018,7 @@ export function MaschTechOS({
                 onClick={toggleTheme}
                 aria-label="Alternar tema"
                 title="Alternar tema"
-                className="flex lg:hidden h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="flex lg:hidden h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
               >
                 <span className="theme-dark-only items-center justify-center">
                   <Sun className="h-4 w-4" />
@@ -1037,25 +1037,25 @@ export function MaschTechOS({
             <div
               className="no-print rounded-xl border p-3.5 flex items-start gap-3 text-xs"
               style={{
-                backgroundColor: "var(--status-warn-bg)",
+                backgroundColor: "var(--warning-soft)",
                 borderColor: "var(--status-warn-border)",
               }}
             >
               <Database
                 className="h-4 w-4 shrink-0 mt-0.5"
-                style={{ color: "var(--status-warn-text)" }}
+                style={{ color: "var(--warning-soft-text)" }}
               />
               <div className="space-y-1">
                 <p
                   className="font-semibold flex items-center gap-1.5"
-                  style={{ color: "var(--status-warn-text)" }}
+                  style={{ color: "var(--warning-soft-text)" }}
                 >
                   <AlertTriangle className="h-3.5 w-3.5" />
                   Tabelas base do CRM ainda não criadas
                 </p>
-                <p className="text-[var(--text-secondary)]">
+                <p className="text-[var(--text-muted)]">
                   Execute{" "}
-                  <code className="font-mono text-[var(--text-primary)]">
+                  <code className="tabular-nums text-[var(--text)]">
                     supabase/schema.sql
                   </code>{" "}
                   no SQL Editor do Supabase e clique em Atualizar.
@@ -1068,25 +1068,25 @@ export function MaschTechOS({
             <div
               className="no-print rounded-xl border p-3.5 flex items-start gap-3 text-xs"
               style={{
-                backgroundColor: "var(--status-warn-bg)",
+                backgroundColor: "var(--warning-soft)",
                 borderColor: "var(--status-warn-border)",
               }}
             >
               <Database
                 className="h-4 w-4 shrink-0 mt-0.5"
-                style={{ color: "var(--status-warn-text)" }}
+                style={{ color: "var(--warning-soft-text)" }}
               />
               <div className="space-y-1">
                 <p
                   className="font-semibold flex items-center gap-1.5"
-                  style={{ color: "var(--status-warn-text)" }}
+                  style={{ color: "var(--warning-soft-text)" }}
                 >
                   <AlertTriangle className="h-3.5 w-3.5" />
                   Migração do módulo Financeiro &amp; Propostas pendente
                 </p>
-                <p className="text-[var(--text-secondary)]">
+                <p className="text-[var(--text-muted)]">
                   Cole e execute{" "}
-                  <code className="font-mono text-[var(--text-primary)]">
+                  <code className="tabular-nums text-[var(--text)]">
                     supabase/migrations/finance_and_proposals.sql
                   </code>{" "}
                   no SQL Editor do Supabase e clique em Atualizar para carregar

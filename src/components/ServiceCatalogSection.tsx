@@ -44,21 +44,21 @@ function getMarginStyle(pct: number | null) {
   if (pct === null) return undefined;
   if (pct < 0) {
     return {
-      color: "var(--status-danger-text)",
-      backgroundColor: "var(--status-danger-bg)",
+      color: "var(--danger-soft-text)",
+      backgroundColor: "var(--danger-soft)",
       borderColor: "var(--status-danger-border)",
     };
   }
   if (pct < 20) {
     return {
-      color: "var(--status-warn-text)",
-      backgroundColor: "var(--status-warn-bg)",
+      color: "var(--warning-soft-text)",
+      backgroundColor: "var(--warning-soft)",
       borderColor: "var(--status-warn-border)",
     };
   }
   return {
-    color: "var(--status-ok-text)",
-    backgroundColor: "var(--status-ok-bg)",
+    color: "var(--success-soft-text)",
+    backgroundColor: "var(--success-soft)",
     borderColor: "var(--status-ok-border)",
   };
 }
@@ -84,12 +84,12 @@ export function ServiceCatalogSection({
       {/* Responsive Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+          <h2 className="font-display text-sm font-bold text-[var(--text)]">
             Cardápio de Serviços &amp; Preço Piso
           </h2>
-          <p className="font-mono text-[11px] text-[var(--text-muted)] mt-0.5">
+          <p className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)] mt-0.5">
             Base de cálculo: Valor/Hora Mínimo{" "}
-            <strong className="text-[var(--text-primary)]">
+            <strong className="text-[var(--text)]">
               {formatCurrencyCompact(metrics.minHourlyRate)}/h
             </strong>{" "}
             (Cenário {settings.mode === "enxuto" ? "Enxuto" : "Escala"})
@@ -103,7 +103,7 @@ export function ServiceCatalogSection({
             setEditingService(null);
             setModalOpen(true);
           }}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer shrink-0"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer shrink-0"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Novo serviço</span>
@@ -125,7 +125,7 @@ export function ServiceCatalogSection({
                 setEditingService(null);
                 setModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Cadastrar serviço</span>
@@ -155,11 +155,11 @@ export function ServiceCatalogSection({
                   {/* Top Header */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                      <h3 className="font-display text-sm font-bold text-[var(--text)]">
                         {service.name}
                       </h3>
                       {service.description && (
-                        <p className="mt-1 text-xs text-[var(--text-secondary)] leading-relaxed">
+                        <p className="mt-1 text-xs text-[var(--text-muted)] leading-relaxed">
                           {service.description}
                         </p>
                       )}
@@ -167,7 +167,7 @@ export function ServiceCatalogSection({
 
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span
-                        className="rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium"
+                        className="rounded-md border px-2 py-0.5 tabular-nums text-[12px] leading-[16px] font-medium"
                         style={getMarginStyle(econ.overallMarginPct)}
                         title="Margem líquida acima do custo fixo + pró-labore (1º mês)"
                       >
@@ -181,7 +181,7 @@ export function ServiceCatalogSection({
                         }}
                         title="Editar serviço"
                         aria-label={`Editar ${service.name}`}
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
@@ -189,29 +189,29 @@ export function ServiceCatalogSection({
                   </div>
 
                   {/* Hours & Base Cost Row — responsive on mobile */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] p-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 rounded-lg bg-[var(--surface-muted)] border border-[var(--border)] p-3">
                     <div className="col-span-2 sm:col-span-1">
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                      <p className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                         Horas
                       </p>
-                      <p className="mt-0.5 font-mono text-xs font-medium text-[var(--text-primary)]">
+                      <p className="mt-0.5 tabular-nums text-xs font-medium text-[var(--text)]">
                         {Number(service.setup_hours)}h setup
                         {hasMonthly ? ` · ${Number(service.monthly_hours)}h/m` : ""}
                       </p>
                     </div>
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                      <p className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                         Custo Setup
                       </p>
-                      <p className="mt-0.5 font-mono text-xs font-medium text-[var(--text-primary)]">
+                      <p className="mt-0.5 tabular-nums text-xs font-medium text-[var(--text)]">
                         {formatCurrencyCompact(econ.setupBaseCost)}
                       </p>
                     </div>
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                      <p className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                         Custo Mensal
                       </p>
-                      <p className="mt-0.5 font-mono text-xs font-medium text-[var(--text-primary)]">
+                      <p className="mt-0.5 tabular-nums text-xs font-medium text-[var(--text)]">
                         {hasMonthly
                           ? formatCurrencyCompact(econ.monthlyBaseCost)
                           : "—"}
@@ -222,21 +222,21 @@ export function ServiceCatalogSection({
                   {/* Table Price vs Floor Price Comparison — stacked on mobile */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {/* Preço de Tabela */}
-                    <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-input)] p-3">
+                    <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-input)] p-3">
                       <div className="flex items-center justify-between gap-1">
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                        <span className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                           Preço de Tabela
                         </span>
                         {econ.setupNetMarginPct !== null && (
-                          <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                          <span className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                             {formatPct(econ.setupNetMarginPct, 0)} setup
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 font-mono text-base font-semibold text-[var(--text-primary)]">
+                      <p className="mt-1 tabular-nums text-base font-semibold text-[var(--text)]">
                         {formatCurrencyCompact(Number(service.table_setup_price))}
                         {hasMonthly && (
-                          <span className="text-xs font-normal text-[var(--text-secondary)]">
+                          <span className="text-xs font-normal text-[var(--text-muted)]">
                             {" "}
                             +{" "}
                             {formatCurrencyCompact(
@@ -249,24 +249,24 @@ export function ServiceCatalogSection({
                     </div>
 
                     {/* Preço Piso */}
-                    <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3">
+                    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3">
                       <div className="flex items-center justify-between gap-1">
                         <span
-                          className="font-mono text-[10px] uppercase tracking-wider font-medium"
-                          style={{ color: "var(--status-warn-text)" }}
+                          className="tabular-nums text-[12px] leading-[16px] font-medium"
+                          style={{ color: "var(--warning-soft-text)" }}
                         >
                           Preço Piso
                         </span>
                         {econ.monthlyNetMarginPct !== null && (
-                          <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                          <span className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                             {formatPct(econ.monthlyNetMarginPct, 0)} mensal
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 font-mono text-base font-semibold text-[var(--text-primary)]">
+                      <p className="mt-1 tabular-nums text-base font-semibold text-[var(--text)]">
                         {formatCurrencyCompact(Number(service.floor_setup_price))}
                         {hasMonthly && (
-                          <span className="text-xs font-normal text-[var(--text-secondary)]">
+                          <span className="text-xs font-normal text-[var(--text-muted)]">
                             {" "}
                             +{" "}
                             {formatCurrencyCompact(
@@ -281,14 +281,14 @@ export function ServiceCatalogSection({
 
                   {/* Deliverables preview */}
                   {service.deliverables.length > 0 && (
-                    <ul className="space-y-1 text-[11px] text-[var(--text-secondary)]">
+                    <ul className="space-y-1 text-[12px] leading-[16px] text-[var(--text-muted)]">
                       {service.deliverables.slice(0, 3).map((item, i) => (
                         <li key={i} className="truncate">
                           · {item}
                         </li>
                       ))}
                       {service.deliverables.length > 3 && (
-                        <li className="font-mono text-[10px] text-[var(--text-muted)]">
+                        <li className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                           +{service.deliverables.length - 3} entregáveis
                         </li>
                       )}
@@ -297,7 +297,7 @@ export function ServiceCatalogSection({
                 </div>
 
                 {/* Footer Actions */}
-                <div className="pt-3 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="pt-3 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2">
                     {deletingId === service.id ? (
                       <button
@@ -306,10 +306,10 @@ export function ServiceCatalogSection({
                           await onDeleteService(service.id);
                           setDeletingId(null);
                         }}
-                        className="rounded-md border px-2 py-1 text-[11px] font-medium cursor-pointer"
+                        className="rounded-md border px-2 py-1 text-[12px] leading-[16px] font-medium cursor-pointer"
                         style={{
-                          color: "var(--status-danger-text)",
-                          backgroundColor: "var(--status-danger-bg)",
+                          color: "var(--danger-soft-text)",
+                          backgroundColor: "var(--danger-soft)",
                           borderColor: "var(--status-danger-border)",
                         }}
                       >
@@ -321,14 +321,14 @@ export function ServiceCatalogSection({
                         onClick={() => setDeletingId(service.id)}
                         title="Excluir serviço"
                         aria-label={`Excluir ${service.name}`}
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     )}
 
                     {Number(service.extra_monthly_cost) > 0 && (
-                      <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                      <span className="tabular-nums text-[12px] leading-[16px] text-[var(--text-muted)]">
                         Extra:{" "}
                         {formatCurrencyCompact(
                           Number(service.extra_monthly_cost)
@@ -342,7 +342,7 @@ export function ServiceCatalogSection({
                     type="button"
                     whileTap={{ scale: 0.98 }}
                     onClick={() => onUseInNewProposal(service)}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] px-3.5 py-2 sm:py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer shrink-0"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] px-3.5 py-2 sm:py-1.5 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer shrink-0"
                   >
                     <FileText className="h-3.5 w-3.5" />
                     <span>Usar em Nova Proposta</span>
@@ -477,7 +477,7 @@ function ServiceFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-[var(--border-hairline)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="rounded-lg border border-[var(--border)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
           >
             Cancelar
           </button>
@@ -486,7 +486,7 @@ function ServiceFormModal({
             form="service-catalog-form"
             whileTap={{ scale: 0.98 }}
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--accent-fg)] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] disabled:opacity-50 px-3.5 py-1.5 font-display text-xs font-semibold text-[var(--primary-fg)] transition cursor-pointer"
           >
             {editingService ? (
               <Save className="h-3.5 w-3.5" />
@@ -504,7 +504,7 @@ function ServiceFormModal({
         className="space-y-3.5"
       >
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+          <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
             Nome do serviço *
           </label>
           <input
@@ -518,7 +518,7 @@ function ServiceFormModal({
         </div>
 
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+          <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
             Descrição curta
           </label>
           <input
@@ -531,7 +531,7 @@ function ServiceFormModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Horas Setup
             </label>
             <input
@@ -540,11 +540,11 @@ function ServiceFormModal({
               min="0"
               value={setupHours}
               onChange={(e) => setSetupHours(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Horas/Mês
             </label>
             <input
@@ -553,11 +553,11 @@ function ServiceFormModal({
               min="0"
               value={monthlyHours}
               onChange={(e) => setMonthlyHours(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Extra/Mês (R$)
             </label>
             <input
@@ -566,14 +566,14 @@ function ServiceFormModal({
               min="0"
               value={extraMonthlyCost}
               onChange={(e) => setExtraMonthlyCost(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Setup Tabela (R$)
             </label>
             <input
@@ -582,11 +582,11 @@ function ServiceFormModal({
               min="0"
               value={tableSetup}
               onChange={(e) => setTableSetup(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Setup Piso (R$)
             </label>
             <input
@@ -595,14 +595,14 @@ function ServiceFormModal({
               min="0"
               value={floorSetup}
               onChange={(e) => setFloorSetup(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Mensal Tabela (R$)
             </label>
             <input
@@ -611,11 +611,11 @@ function ServiceFormModal({
               min="0"
               value={tableMonthly}
               onChange={(e) => setTableMonthly(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
               Mensal Piso (R$)
             </label>
             <input
@@ -624,13 +624,13 @@ function ServiceFormModal({
               min="0"
               value={floorMonthly}
               onChange={(e) => setFloorMonthly(e.target.value)}
-              className="crm-input w-full rounded-lg px-3 py-2 font-mono text-xs"
+              className="crm-input w-full rounded-lg px-3 py-2 tabular-nums text-xs"
             />
           </div>
         </div>
 
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+          <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
             Entregáveis (1 por linha)
           </label>
           <textarea
@@ -642,7 +642,7 @@ function ServiceFormModal({
           />
         </div>
 
-        <label className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer">
+        <label className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)] cursor-pointer">
           <input
             type="checkbox"
             checked={active}
