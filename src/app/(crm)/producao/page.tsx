@@ -7,7 +7,10 @@ import { formatCurrencyCompact } from "@/lib/format";
 export default function ProducaoPage() {
   const {
     projects,
+    tasks,
+    clients,
     openNewProjectModal,
+    openNewTaskModal,
     updateProject,
     deleteProject,
     setCompletingProject,
@@ -34,11 +37,19 @@ export default function ProducaoPage() {
 
       <ProjectsSection
         projects={projects}
+        tasks={tasks}
+        clients={clients}
         onOpenNewProject={() => openNewProjectModal()}
         onEditProject={(project) => openNewProjectModal({ project })}
         onUpdateProject={updateProject}
         onDeleteProject={deleteProject}
         onOpenCompleteModal={(project) => setCompletingProject(project)}
+        onNewTaskForProject={(project) =>
+          openNewTaskModal({
+            projectId: project.id,
+            companyId: project.company_id ?? undefined,
+          })
+        }
       />
     </div>
   );

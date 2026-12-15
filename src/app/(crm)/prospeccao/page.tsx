@@ -1,27 +1,36 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCRM } from "@/context/CRMContext";
+import type { Company, LeadStage } from "@/types/database";
 import { KanbanBoard } from "@/components/KanbanBoard";
+import { LogInteractionModal } from "@/components/LogInteractionModal";
+import { LossReasonModal } from "@/components/LossReasonModal";
+import { CloseLeadFlowModal } from "@/components/CloseLeadFlowModal";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { formatCurrencyCompact } from "@/lib/format";
 
 function ProspeccaoContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const {
-    leads,
+    effectiveCompanies,
+    interactions,
     projects,
-    moveLead,
-    setSelectedLeadId,
+    services,
+    updateCompany,
+    createInteraction,
     openNewLeadModal,
-    openNewProjectModal,
-    startProposalFromLead,
+    startProposalFromCompany,
   } = useCRM();
 
   const [onlyFollowups, setOnlyFollowups] = useState(
     searchParams.get("followups") === "1"
   );
+  const [contactCompany, setContactCompany] = useState<Company | null>(null);
+  const [losingCompany, setLosingCompany] = useState<Company | null>(null);
+  const [closingCompany, setClosingCompany] = useState<Company | null>(null);
 
   useEffect(() => {
     if (searchParams.get("followups") === "1") {
@@ -29,11 +38,22 @@ function ProspeccaoContent() {
     }
   }, [searchParams]);
 
-  const activeLeads = leads.filter(
-    (l) => l.stage !== "fechado" && l.stage !== "perdido"
+  async function handleMoveCompany(company: Company, newStage: LeadStage) {
+    if (newStage === "perdido") {
+      setLosingCompany(company);
+      return;
+    }
+    await updateCompany(company.id, { stage: newStage });
+    if (newStage === "fechado") {
+      setClosingCompany({ ...company, stage: "fechado" });
+    }
+  }
+
+  const activeLeads = effectiveCompanies.filter(
+    (c) => c.stage !== "fechado" && c.stage !== "perdido"
   );
   const pipelineVal = activeLeads.reduce(
-    (acc, l) => acc + Number(l.setup_value || 0) + Number(l.monthly_value || 0),
+    (acc, c) => acc + Number(c.setup_value || 0) + Number(c.monthly_value || 0),
     0
   );
 
@@ -49,15 +69,45 @@ function ProspeccaoContent() {
       </div>
 
       <KanbanBoard
-        leads={leads}
+        companies={effectiveCompanies}
+        interactions={interactions}
         projects={projects}
         onlyFollowups={onlyFollowups}
         onToggleOnlyFollowups={() => setOnlyFollowups((v) => !v)}
-        onMoveLead={moveLead}
-        onSelectLead={(lead) => setSelectedLeadId(lead.id)}
+        onMoveCompany={handleMoveCompany}
+        onOpenCompany={(company) => router.push(`/clientes/${company.id}`)}
         onOpenNewLead={(stage) => openNewLeadModal(stage ?? "mapeado")}
-        onConvertLeadToProject={(lead) => openNewProjectModal({ lead })}
-        onGenerateProposalFromLead={startProposalFromLead}
+        onLogContact={(company) => setContactCompany(company)}
+        onConvertToProduction={(company) => setClosingCompany(company)}
+        onGenerateProposal={startProposalFromCompany}
+      />
+
+      <LogInteractionModal
+        open={Boolean(contactCompany)}
+        companyId={contactCompany?.id ?? null}
+        companyName={contactCompany?.name ?? ""}
+        onClose={() => setContactCompany(null)}
+        onSubmit={createInteraction}
+      />
+
+      <LossReasonModal
+        open={Boolean(losingCompany)}
+        companyName={losingCompany?.name ?? ""}
+        onClose={() => setLosingCompany(null)}
+        onConfirm={async (reason) => {
+          if (!losingCompany) return;
+          await updateCompany(losingCompany.id, {
+            stage: "perdido",
+            loss_reason: reason,
+          });
+          setLosingCompany(null);
+        }}
+      />
+
+      <CloseLeadFlowModal
+        company={closingCompany}
+        services={services}
+        onClose={() => setClosingCompany(null)}
       />
     </div>
   );

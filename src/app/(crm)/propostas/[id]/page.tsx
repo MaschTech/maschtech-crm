@@ -1,10 +1,12 @@
 "use client";
 
-import { use } from "react";
+import { use, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useCRM } from "@/context/CRMContext";
+import type { Proposal } from "@/types/database";
 import { ProposalsSection } from "@/components/ProposalsSection";
+import { ApproveProposalFlowModal } from "@/components/ApproveProposalFlowModal";
 
 export default function PropostaDetalhePage({
   params,
@@ -17,6 +19,7 @@ export default function PropostaDetalhePage({
     fixedCosts,
     services,
     leads,
+    effectiveCompanies,
     proposals,
     proposalDraftSeed,
     clearProposalDraftSeed,
@@ -25,6 +28,10 @@ export default function PropostaDetalhePage({
     deleteProposal,
     pushToast,
   } = useCRM();
+
+  const [approvingProposal, setApprovingProposal] = useState<Proposal | null>(
+    null
+  );
 
   const current = proposals.find((p) => p.id === id);
 
@@ -48,13 +55,21 @@ export default function PropostaDetalhePage({
         fixedCosts={fixedCosts}
         services={services}
         leads={leads}
+        companies={effectiveCompanies}
         proposals={proposals}
+        initialProposalId={id}
         draftSeed={proposalDraftSeed}
         onClearDraftSeed={clearProposalDraftSeed}
         onCreateProposal={createProposal}
         onUpdateProposal={updateProposal}
         onDeleteProposal={deleteProposal}
         onNotify={(type, msg) => pushToast(type, msg)}
+        onApprovedProposal={(prop) => setApprovingProposal(prop)}
+      />
+
+      <ApproveProposalFlowModal
+        proposal={approvingProposal}
+        onClose={() => setApprovingProposal(null)}
       />
     </div>
   );

@@ -85,6 +85,7 @@ export function CRMShell({ children }: { children: ReactNode }) {
     projectModalOpen,
     editingProject,
     convertingLead,
+    convertingCompany,
     openNewProjectModal,
     closeProjectModal,
     createProject,
@@ -475,6 +476,7 @@ export function CRMShell({ children }: { children: ReactNode }) {
         open={projectModalOpen}
         editingProject={editingProject}
         convertingLead={convertingLead}
+        convertingCompany={convertingCompany}
         onClose={closeProjectModal}
         onCreateProject={async (payload) => {
           await createProject(payload);

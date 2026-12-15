@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import {
   PROPOSAL_STATUSES,
+  type Company,
   type FinanceSettings,
   type FixedCost,
   type Lead,
@@ -47,6 +48,7 @@ import { EmptyState } from "./ui/EmptyState";
 export interface ProposalDraftSeed {
   key: string;
   lead?: Lead;
+  company?: Company;
   service?: ServiceCatalogItem;
 }
 
@@ -55,7 +57,9 @@ interface ProposalsSectionProps {
   fixedCosts: FixedCost[];
   services: ServiceCatalogItem[];
   leads: Lead[];
+  companies?: Company[];
   proposals: Proposal[];
+  initialProposalId?: string | null;
   draftSeed: ProposalDraftSeed | null;
   onClearDraftSeed: () => void;
   onCreateProposal: (
@@ -64,6 +68,7 @@ interface ProposalsSectionProps {
   onUpdateProposal: (id: string, patch: Partial<Proposal>) => Promise<void>;
   onDeleteProposal: (id: string) => Promise<void>;
   onNotify: (type: "success" | "error", message: string) => void;
+  onApprovedProposal?: (proposal: Proposal) => void;
 }
 
 function addDaysISO(days: number): string {
@@ -82,13 +87,16 @@ export function ProposalsSection({
   fixedCosts,
   services,
   leads,
+  companies = [],
   proposals,
+  initialProposalId = null,
   draftSeed,
   onClearDraftSeed,
   onCreateProposal,
   onUpdateProposal,
   onDeleteProposal,
   onNotify,
+  onApprovedProposal,
 }: ProposalsSectionProps) {
   const metrics = useMemo(
     () => computeFinanceMetrics(settings, fixedCosts),
@@ -101,6 +109,7 @@ export function ProposalsSection({
   );
 
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [companyId, setCompanyId] = useState<string>("");
   const [leadId, setLeadId] = useState<string>("");
   const [clientName, setClientName] = useState("");
   const [companyName, setCompanyName] = useState("");
@@ -129,6 +138,22 @@ export function ProposalsSection({
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!initialProposalId) return;
+    const found = proposals.find((p) => p.id === initialProposalId);
+    if (found && editingId !== found.id) {
+      setEditingId(found.id);
+      setCompanyId(found.company_id ?? "");
+      setLeadId(found.lead_id ?? "");
+      setClientName(found.client_name);
+      setCompanyName(found.company_name);
+      setStatus(found.status);
+      setValidUntil(found.valid_until ?? addDaysISO(7));
+      setNegotiationNotes(found.negotiation_notes ?? "");
+      setOptions(found.options_json ?? []);
+    }
+  }, [initialProposalId, proposals, editingId]);
+
+  useEffect(() => {
     if (!draftSeed) return;
 
     setEditingId(null);
@@ -136,7 +161,23 @@ export function ProposalsSection({
     setValidUntil(addDaysISO(7));
     setNegotiationNotes("");
 
-    if (draftSeed.lead) {
+    if (draftSeed.company) {
+      setCompanyId(draftSeed.company.id);
+      setLeadId(draftSeed.company.legacy_lead_id ?? "");
+      setClientName(draftSeed.company.contact_name);
+      setCompanyName(draftSeed.company.name);
+      if (activeServices.length >= 2) {
+        setOptions([
+          createProposalOptionFromService(activeServices[0], "Essencial", false),
+          createProposalOptionFromService(activeServices[1], "Recomendada", true),
+        ]);
+      } else if (activeServices.length === 1) {
+        setOptions([
+          createProposalOptionFromService(activeServices[0], "Recomendada", true),
+        ]);
+      }
+    } else if (draftSeed.lead) {
+      setCompanyId(draftSeed.lead.company_id ?? "");
       setLeadId(draftSeed.lead.id);
       setClientName(draftSeed.lead.decision_maker);
       setCompanyName(draftSeed.lead.company_name);
@@ -164,6 +205,7 @@ export function ProposalsSection({
 
   function resetNewProposal() {
     setEditingId(null);
+    setCompanyId("");
     setLeadId("");
     setClientName("");
     setCompanyName("");
@@ -186,6 +228,7 @@ export function ProposalsSection({
 
   function loadProposal(proposal: Proposal) {
     setEditingId(proposal.id);
+    setCompanyId(proposal.company_id ?? "");
     setLeadId(proposal.lead_id ?? "");
     setClientName(proposal.client_name);
     setCompanyName(proposal.company_name);
@@ -195,12 +238,20 @@ export function ProposalsSection({
     setOptions(proposal.options_json ?? []);
   }
 
-  function handleSelectLead(selectedId: string) {
-    setLeadId(selectedId);
-    const found = leads.find((l) => l.id === selectedId);
-    if (found) {
-      setClientName(found.decision_maker);
-      setCompanyName(found.company_name);
+  function handleSelectCompany(selectedId: string) {
+    setCompanyId(selectedId);
+    const foundCompany = companies.find((c) => c.id === selectedId);
+    if (foundCompany) {
+      setCompanyName(foundCompany.name);
+      setClientName(foundCompany.contact_name);
+      setLeadId(foundCompany.legacy_lead_id ?? "");
+      return;
+    }
+    const foundLead = leads.find((l) => l.id === selectedId);
+    if (foundLead) {
+      setLeadId(foundLead.id);
+      setClientName(foundLead.decision_maker);
+      setCompanyName(foundLead.company_name);
     }
   }
 
@@ -344,7 +395,12 @@ export function ProposalsSection({
 
     setSaving(true);
     try {
+      const prevStatus = editingId
+        ? proposals.find((p) => p.id === editingId)?.status
+        : null;
+
       const payload = {
+        company_id: companyId || null,
         lead_id: leadId || null,
         client_name: clientName.trim(),
         company_name: companyName.trim(),
@@ -356,9 +412,22 @@ export function ProposalsSection({
 
       if (editingId) {
         await onUpdateProposal(editingId, payload);
+        if (status === "aprovada" && prevStatus !== "aprovada" && onApprovedProposal) {
+          onApprovedProposal({
+            id: editingId,
+            ...payload,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          });
+        }
       } else {
         const created = await onCreateProposal(payload);
-        if (created) setEditingId(created.id);
+        if (created) {
+          setEditingId(created.id);
+          if (status === "aprovada" && onApprovedProposal) {
+            onApprovedProposal(created);
+          }
+        }
       }
     } finally {
       setSaving(false);
@@ -380,19 +449,32 @@ export function ProposalsSection({
     }
   }
 
+  const linkedCompany = companies.find((c) => c.id === companyId);
   const linkedLead = leads.find((l) => l.id === leadId);
   const directWaHref = useMemo(() => {
-    const rawDigits = (linkedLead?.phone ?? "").replace(/\D/g, "");
+    const rawDigits = (
+      linkedCompany?.whatsapp ??
+      linkedLead?.phone ??
+      ""
+    ).replace(/\D/g, "");
     if (!rawDigits) return null;
     const fullNumber = rawDigits.startsWith("55") ? rawDigits : `55${rawDigits}`;
     const text = buildProposalWhatsAppText({
-      client_name: clientName || linkedLead?.decision_maker || "Cliente",
-      company_name: companyName || linkedLead?.company_name || "Empresa",
+      client_name:
+        clientName ||
+        linkedCompany?.contact_name ||
+        linkedLead?.decision_maker ||
+        "Cliente",
+      company_name:
+        companyName ||
+        linkedCompany?.name ||
+        linkedLead?.company_name ||
+        "Empresa",
       options_json: options,
       valid_until: validUntil || null,
     });
     return `https://wa.me/${fullNumber}?text=${encodeURIComponent(text)}`;
-  }, [linkedLead, clientName, companyName, options, validUntil]);
+  }, [linkedCompany, linkedLead, clientName, companyName, options, validUntil]);
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
@@ -589,19 +671,25 @@ export function ProposalsSection({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
             <div className="space-y-1">
               <label className="text-[12px] leading-[16px] font-medium text-[var(--text-muted)]">
-                Vincular Lead (opcional)
+                Vincular Empresa
               </label>
               <select
-                value={leadId}
-                onChange={(e) => handleSelectLead(e.target.value)}
+                value={companyId || leadId}
+                onChange={(e) => handleSelectCompany(e.target.value)}
                 className="crm-input w-full rounded-lg px-2.5 py-2 text-xs"
               >
-                <option value="">Sem vínculo</option>
-                {leads.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.company_name} ({l.decision_maker})
-                  </option>
-                ))}
+                <option value="">Selecionar empresa...</option>
+                {companies.length > 0
+                  ? companies.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({c.contact_name})
+                      </option>
+                    ))
+                  : leads.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.company_name} ({l.decision_maker})
+                      </option>
+                    ))}
               </select>
             </div>
 
